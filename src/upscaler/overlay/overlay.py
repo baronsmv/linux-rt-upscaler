@@ -20,6 +20,7 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QApplication
 
 from .coordinates import CoordinateMapper
+from .cursor import CursorTracker
 from .events import X11EventForwarder
 from .opacity import OpacityController
 from .utils import is_relative_output_geometry, is_valid_overlay_size
@@ -29,7 +30,7 @@ from ..window import WindowInfo
 
 logger = logging.getLogger(__name__)
 
-# Interval for sending synthetic motion events to maintain hover state.
+#: Interval for sending synthetic motion events to maintain hover state.
 HOVER_KEEPALIVE_INTERVAL_MS = 100
 
 
@@ -129,6 +130,7 @@ class OverlayWindow(QMainWindow):
         # Initialize subcomponents
         self._mapper = CoordinateMapper()
         self._forwarder = X11EventForwarder()
+        self._cursor_tracker: Optional[CursorTracker] = None
 
         # Send MotionNotify every 100 ms
         self._hover_keepalive_timer = QTimer(self)
@@ -212,6 +214,7 @@ class OverlayWindow(QMainWindow):
 
         # Install event filter for mouse forwarding
         if self._should_forward and self._forwarder.conn is not None:
+            self._cursor_tracker = CursorTracker(self, self._forwarder, config)
             self.installEventFilter(self)
         elif self._should_forward and self._forwarder.conn is None:
             logger.warning(
@@ -381,6 +384,8 @@ class OverlayWindow(QMainWindow):
         self._cursor_hide_timer.stop()
         self._cursor_hidden = False
         self._stop_keepalive()
+        if self._cursor_tracker:
+            self._cursor_tracker.reset()
         super().hideEvent(event)
 
     def showEvent(self, event) -> None:
@@ -426,6 +431,9 @@ class OverlayWindow(QMainWindow):
         """
         self._cursor_hide_timer.stop()
         self._stop_keepalive()
+        if self._cursor_tracker:
+            self._cursor_tracker.stop()
+            self._cursor_tracker = None
         if self._config.overlay_mode == OverlayMode.WINDOWED.value:
             self._settings.setValue("overlay/windowed_position", self.pos())
             self._settings.setValue("overlay/windowed_size", self.size())
@@ -586,7 +594,13 @@ class OverlayWindow(QMainWindow):
         hc = self._config.hide_cursor
         if hc is not None and hc > 0:
             if self._cursor_hidden:
-                self.setCursor(Qt.ArrowCursor)
+                last = (
+                    self._cursor_tracker.last_cursor if self._cursor_tracker else None
+                )
+                if last:
+                    self.setCursor(last)
+                else:
+                    self.setCursor(Qt.ArrowCursor)
                 self._cursor_hidden = False
             self._cursor_hide_timer.start(hc)
 
