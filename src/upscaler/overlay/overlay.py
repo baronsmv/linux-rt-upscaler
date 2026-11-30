@@ -468,8 +468,9 @@ class OverlayWindow(QMainWindow):
         self.scale_mode = self._geometry.scale_mode
         self._update_mapper()
 
-        # Update forwarding target (this also resets inside state and origin cache)
         self._forwarder.set_target_handle(win_info.handle)
+        if self._cursor_tracker:
+            QTimer.singleShot(50, self._cursor_tracker.request_refresh)
 
         self._opacity_controller.update_target_info(
             win_info.handle,
@@ -591,16 +592,15 @@ class OverlayWindow(QMainWindow):
 
     def _on_mouse_activity(self) -> None:
         """Called whenever the user moves the mouse or presses a button."""
+        if self._cursor_tracker:
+            self._cursor_tracker.notify_activity()
         hc = self._config.hide_cursor
         if hc is not None and hc > 0:
             if self._cursor_hidden:
                 last = (
                     self._cursor_tracker.last_cursor if self._cursor_tracker else None
                 )
-                if last:
-                    self.setCursor(last)
-                else:
-                    self.setCursor(Qt.ArrowCursor)
+                self.setCursor(last or Qt.ArrowCursor)
                 self._cursor_hidden = False
             self._cursor_hide_timer.start(hc)
 

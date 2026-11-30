@@ -4,10 +4,12 @@ import ctypes
 import ctypes.util
 import logging
 import struct
+import time
 from typing import Optional, Tuple
 
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QImage, QPixmap, QCursor
+from PySide6.QtWidgets import QApplication
 
 from .events import X11EventForwarder
 
@@ -119,6 +121,9 @@ class CursorFetcher:
                 ctypes.c_ulong,  # time
             ]
 
+            self._x11.XSync.restype = ctypes.c_int
+            self._x11.XSync.argtypes = [ctypes.POINTER(Display), ctypes.c_int]
+
             self.available = True
             logger.debug("CursorFetcher initialized successfully")
 
@@ -163,6 +168,7 @@ class CursorFetcher:
             return self._fetch_cursor_image()
         finally:
             self._x11.XUngrabPointer(self._display, CURRENT_TIME)
+            self._x11.XSync(self._display, 0)
 
     def _fetch_cursor_image(self) -> Tuple[int, Optional[QCursor]]:
         """Fetch the currently displayed cursor via XFixes (grab must be active)."""
@@ -205,16 +211,17 @@ class CursorFetcher:
 
 class CursorTracker:
     """
-    Periodically applies the target window's cursor to the overlay.
+    Applies the target window's cursor to the overlay, without disrupting events.
 
     Coordination with ``hide_cursor``:
-      - ``None``  → custom cursor is always shown.
-      - ``0``     → custom cursor is ignored (blank cursor is set by the overlay).
-      - ``> 0``   → custom cursor is shown; the overlay's auto-hide timer
-                    will blank it after inactivity and restore it on activity.
+      - ``None`` - custom cursor always shown.
+      - ``0``    - tracker disabled (BlankCursor set by the overlay).
+      - ``> 0``  - custom cursor shown; overlay's auto-hide blank/restore
+                   continues to work via ``last_cursor``.
     """
 
-    POLL_INTERVAL_MS = 100
+    IDLE_FETCH_DELAY_MS = 1500  # grab only after this much inactivity
+    MIN_COOLDOWN_MS = 1000  # minimum spacing between grab-fetches
     MAX_CONSECUTIVE_FAILURES = 20
 
     def __init__(
@@ -227,26 +234,61 @@ class CursorTracker:
         self._forwarder = forwarder
         self._config = config
         self._fetcher = CursorFetcher()
-        self._last_serial: Optional[int] = None
-        self.last_cursor: Optional[QCursor] = None
-        self._enabled = self._fetcher.available and config.hide_cursor != 0
-        self._consecutive_failures = 0
 
-        self._timer = QTimer()
-        self._timer.setInterval(self.POLL_INTERVAL_MS)
-        self._timer.timeout.connect(self._poll)
+        self.last_cursor: Optional[QCursor] = None
+        self._last_serial: Optional[int] = None
+        self._last_fetch_mono = 0.0
+        self._consecutive_failures = 0
+        self._enabled = self._fetcher.available and config.hide_cursor != 0
+
+        self._idle_timer = QTimer()
+        self._idle_timer.setSingleShot(True)
+        self._idle_timer.setInterval(self.IDLE_FETCH_DELAY_MS)
+        self._idle_timer.timeout.connect(self._on_idle)
 
         if self._enabled:
-            self._timer.start()
+            QTimer.singleShot(0, self._grab_fetch)
             logger.debug(
-                "CursorTracker started (interval=%d ms)", self.POLL_INTERVAL_MS
+                "CursorTracker started (idle=%d ms, cooldown=%d ms)",
+                self.IDLE_FETCH_DELAY_MS,
+                self.MIN_COOLDOWN_MS,
             )
 
-    # ------------------------------------------------------------------
-    def _poll(self) -> None:
-        if not self._enabled or not self._forwarder.enabled:
-            return
+    def notify_activity(self) -> None:
+        """Called by the overlay on every mouse event. Restarts the idle timer."""
+        if self._enabled:
+            self._idle_timer.start()
 
+    def request_refresh(self) -> None:
+        """Request a fetch soon (respects cooldown). Used on target changes."""
+        if self._enabled:
+            QTimer.singleShot(0, self._grab_fetch_if_cooldown_ok)
+
+    def reset(self) -> None:
+        """Restore the default arrow (called on overlay hide)."""
+        self._last_serial = None
+        self._idle_timer.stop()
+        self._overlay.setCursor(Qt.ArrowCursor)
+
+    def stop(self) -> None:
+        self._idle_timer.stop()
+        self._fetcher.close()
+        logger.debug("CursorTracker stopped")
+
+    def _on_idle(self) -> None:
+        """User has been idle; safe to grab."""
+        # Never grab while a mouse button is held — would break drags.
+        if QApplication.mouseButtons() != Qt.NoButton:
+            return
+        self._grab_fetch_if_cooldown_ok()
+
+    def _grab_fetch_if_cooldown_ok(self) -> None:
+        now = time.monotonic()
+        if now - self._last_fetch_mono < self.MIN_COOLDOWN_MS / 1000.0:
+            return
+        self._grab_fetch()
+
+    def _grab_fetch(self) -> None:
         handle = self._forwarder.target_handle
         if not handle:
             return
@@ -257,29 +299,19 @@ class CursorTracker:
             self._consecutive_failures += 1
             if self._consecutive_failures >= self.MAX_CONSECUTIVE_FAILURES:
                 logger.warning(
-                    "Too many consecutive cursor fetch failures "
-                    "(is the pointer grabbed by another client?); "
-                    "disabling cursor tracker"
+                    "Cursor tracker disabled after %d consecutive failures "
+                    "(pointer likely held by another client)",
+                    self._consecutive_failures,
                 )
-                self._timer.stop()
                 self._enabled = False
+                self._idle_timer.stop()
             return
 
         self._consecutive_failures = 0
+        self._last_fetch_mono = time.monotonic()
+
         if serial == self._last_serial:
             return
-
         self._last_serial = serial
         self.last_cursor = cursor
         self._overlay.setCursor(cursor)
-
-    def reset(self) -> None:
-        """Restore the default arrow (called on overlay hide)."""
-        self._last_serial = None
-        self._overlay.setCursor(Qt.ArrowCursor)
-
-    def stop(self) -> None:
-        """Stop polling and release X11 resources."""
-        self._timer.stop()
-        self._fetcher.close()
-        logger.debug("CursorTracker stopped")
