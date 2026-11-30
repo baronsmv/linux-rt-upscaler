@@ -6,8 +6,8 @@ import logging
 import struct
 from typing import Optional, Tuple
 
-from PySide6.QtCore import QTimer
-from PySide6.QtGui import QImage, QPixmap, QCursor, Qt
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QImage, QPixmap, QCursor
 
 from .events import X11EventForwarder
 
@@ -15,6 +15,17 @@ logger = logging.getLogger(__name__)
 
 PIXEL_DATA_PTR = ctypes.POINTER(ctypes.c_ulong)
 Atom = ctypes.c_ulong
+
+GRAB_SUCCESS = 0
+GRAB_ALREADY_GRABBED = 1
+GRAB_INVALID_TIME = 2
+GRAB_NOT_VIEWABLE = 3
+GRAB_FROZEN = 4
+
+GRAB_MODE_SYNC = 0
+GRAB_MODE_ASYNC = 1
+
+CURRENT_TIME = 0
 
 
 class XFixesCursorImage(ctypes.Structure):
@@ -42,26 +53,16 @@ class Display(ctypes.Structure):
 
 class CursorFetcher:
     """
-    Fetches the current cursor image using libXfixes via ctypes.
+    Fetches the cursor of a specific target window via XFixes + XGrabPointer.
 
-    This class opens its own X display connection and provides a method to
-    retrieve the cursor as a ``QCursor``. It is designed to be used from the
-    main (Qt) thread. All resources are released in :meth:`close`.
-
-    Attributes:
-        available: True if the Xfixes library and display could be loaded.
+    Parameters
+    ----------
+    display_name : bytes, optional
+        X display name (e.g. ``b":0"``). ``None`` uses the default.
     """
 
     def __init__(self, display_name: Optional[bytes] = None) -> None:
-        """
-        Open a connection to the X server and load libXfixes.
-
-        Args:
-            display_name: Optional display name (e.g., b":0"). If None, the
-                          default display is used.
-        """
         self._display: Optional[ctypes.POINTER(Display)] = None
-        self.last_cursor: Optional[QCursor] = None
         self._xfixes: Optional[ctypes.CDLL] = None
         self._x11: Optional[ctypes.CDLL] = None
         self.available = False
@@ -71,15 +72,12 @@ class CursorFetcher:
         """Load libXfixes and libX11, and open the display."""
         try:
             xfixes_name = ctypes.util.find_library("Xfixes")
-            if not xfixes_name:
-                logger.warning("libXfixes not found; custom cursor support disabled")
-                return
-            self._xfixes = ctypes.cdll.LoadLibrary(xfixes_name)
-
             x11_name = ctypes.util.find_library("X11")
-            if not x11_name:
-                logger.warning("libX11 not found; custom cursor support disabled")
+            if not xfixes_name or not x11_name:
+                logger.warning("libXfixes/libX11 missing; cursor support disabled")
                 return
+
+            self._xfixes = ctypes.cdll.LoadLibrary(xfixes_name)
             self._x11 = ctypes.cdll.LoadLibrary(x11_name)
 
             # Configure XOpenDisplay
@@ -87,7 +85,7 @@ class CursorFetcher:
             self._x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
             self._display = self._x11.XOpenDisplay(display_name)
             if not self._display:
-                logger.warning("XOpenDisplay failed; custom cursor support disabled")
+                logger.warning("XOpenDisplay failed: custom cursor disabled")
                 return
 
             # Configure XFixesGetCursorImage
@@ -100,66 +98,104 @@ class CursorFetcher:
             self._x11.XFree.restype = ctypes.c_int
             self._x11.XFree.argtypes = [ctypes.c_void_p]
 
+            self._x11.XCloseDisplay.restype = ctypes.c_int
+            self._x11.XCloseDisplay.argtypes = [ctypes.POINTER(Display)]
+
+            self._x11.XGrabPointer.restype = ctypes.c_int
+            self._x11.XGrabPointer.argtypes = [
+                ctypes.POINTER(Display),
+                ctypes.c_ulong,  # grab_window
+                ctypes.c_int,  # owner_events (Bool)
+                ctypes.c_uint,  # event_mask
+                ctypes.c_int,  # pointer_mode
+                ctypes.c_int,  # keyboard_mode
+                ctypes.c_ulong,  # confine_to
+                ctypes.c_ulong,  # cursor
+                ctypes.c_ulong,  # time
+            ]
+            self._x11.XUngrabPointer.restype = ctypes.c_int
+            self._x11.XUngrabPointer.argtypes = [
+                ctypes.POINTER(Display),
+                ctypes.c_ulong,  # time
+            ]
+
             self.available = True
-            logger.debug("CursorFetcher initialised successfully")
+            logger.debug("CursorFetcher initialized successfully")
 
         except Exception as e:
-            logger.error("Failed to initialise CursorFetcher: %s", e)
+            logger.error("Failed to initialize CursorFetcher: %s", e)
             self._xfixes = None
             self._x11 = None
             self._display = None
             self.available = False
 
-    def fetch(self) -> Tuple[int, Optional[QCursor]]:
+    def fetch_from_target(self, target_handle: int) -> Tuple[int, Optional[QCursor]]:
         """
-        Retrieve the current cursor image and return a ``QCursor``.
+        Retrieve the cursor of ``target_handle`` by briefly grabbing the pointer.
 
-        Returns:
-            A tuple ``(serial, cursor)`` where *serial* is the cursor serial
-            number (or a hash of the pixel data if the serial is 0), and
-            *cursor* is a ``QCursor``. If fetching fails, returns ``(0, None)``.
-
-        Notes:
-            The caller must **not** free the returned ``QCursor``; Qt owns it.
-            The underlying X11 image is freed internally before returning.
+        Returns
+        -------
+        (serial, cursor)
+            ``serial`` is a stable identifier for the cursor image (used for
+            caching); ``cursor`` is the decoded ``QCursor``. Returns
+            ``(0, None)`` on failure (e.g. another client holds the pointer).
         """
-        if not self.available or self._display is None or self._xfixes is None:
+        if not self.available or self._display is None or not target_handle:
             return 0, None
 
+        status = self._x11.XGrabPointer(
+            self._display,
+            target_handle,  # grab_window
+            1,  # owner_events = True
+            0,  # event_mask = 0
+            GRAB_MODE_ASYNC,  # pointer_mode
+            GRAB_MODE_ASYNC,  # keyboard_mode
+            0,  # confine_to = None
+            0,  # cursor = None (→ use grab_window's cursor)
+            CURRENT_TIME,
+        )
+
+        if status != GRAB_SUCCESS:
+            logger.debug("XGrabPointer failed (status=%d), skipping poll", status)
+            return 0, None
+
+        try:
+            return self._fetch_cursor_image()
+        finally:
+            self._x11.XUngrabPointer(self._display, CURRENT_TIME)
+
+    def _fetch_cursor_image(self) -> Tuple[int, Optional[QCursor]]:
+        """Fetch the currently displayed cursor via XFixes (grab must be active)."""
         cursor_ptr = self._xfixes.XFixesGetCursorImage(self._display)
         if not cursor_ptr:
             return 0, None
 
         try:
-            cursor = cursor_ptr.contents
-            width = cursor.width
-            height = cursor.height
-            if width <= 0 or height <= 0:
+            c = cursor_ptr.contents
+            w, h = c.width, c.height
+            if w <= 0 or h <= 0:
                 return 0, None
 
-            num_pixels = width * height
-            longs = (ctypes.c_ulong * num_pixels).from_address(
-                ctypes.addressof(cursor.pixels.contents)
+            n = w * h
+            longs = (ctypes.c_ulong * n).from_address(
+                ctypes.addressof(c.pixels.contents)
             )
-            raw_data = struct.pack(f"<{num_pixels}I", *[v & 0xFFFFFFFF for v in longs])
+            raw_data = struct.pack(f"<{n}I", *[v & 0xFFFFFFFF for v in longs])
 
-            serial = cursor.cursor_serial
+            serial = c.cursor_serial
             if serial == 0:
-                serial = hash(raw_data)
+                serial = hash(raw_data) or 1
 
             image = QImage(
-                raw_data, width, height, width * 4, QImage.Format_ARGB32_Premultiplied
+                raw_data, w, h, w * 4, QImage.Format_ARGB32_Premultiplied
             ).copy()
-
             pixmap = QPixmap.fromImage(image)
-            qcursor = QCursor(pixmap, cursor.xhot, cursor.yhot)
-            return serial, qcursor
+            return serial, QCursor(pixmap, c.xhot, c.yhot)
         finally:
-            if self._x11 is not None:
-                self._x11.XFree(cursor_ptr)
+            self._x11.XFree(cursor_ptr)
 
     def close(self) -> None:
-        """Close the X display connection and release resources."""
+        """Release the X display connection."""
         if self._display is not None and self._x11 is not None:
             self._x11.XCloseDisplay(self._display)
             self._display = None
@@ -169,61 +205,76 @@ class CursorFetcher:
 
 class CursorTracker:
     """
-    Polls the target window's cursor and applies it to the overlay.
+    Periodically applies the target window's cursor to the overlay.
 
-    This tracker is intentionally lightweight: it fetches the cursor image
-    only when the serial number changes (or when the fallback hash changes),
-    so the overhead is negligible for static cursors. For animated cursors,
-    the polling interval can be reduced.
-
-    It coordinates with ``OverlayWindow._config.hide_cursor``:
-    - If ``hide_cursor is None`` (default): the custom cursor is always shown.
-    - If ``hide_cursor == 0``: the cursor is always hidden (custom cursor ignored).
-    - If ``hide_cursor > 0``: the custom cursor is shown, and the existing
-      auto-hide timer will replace it with a blank cursor after inactivity.
+    Coordination with ``hide_cursor``:
+      - ``None``  → custom cursor is always shown.
+      - ``0``     → custom cursor is ignored (blank cursor is set by the overlay).
+      - ``> 0``   → custom cursor is shown; the overlay's auto-hide timer
+                    will blank it after inactivity and restore it on activity.
     """
 
-    POLL_INTERVAL_MS = 50  # 20 Hz; sufficient for most cursors
+    POLL_INTERVAL_MS = 100
+    MAX_CONSECUTIVE_FAILURES = 20
 
     def __init__(
         self,
         overlay: "OverlayWindow",
         forwarder: X11EventForwarder,
-        config,  # Config
+        config,
     ) -> None:
         self._overlay = overlay
         self._forwarder = forwarder
         self._config = config
         self._fetcher = CursorFetcher()
         self._last_serial: Optional[int] = None
+        self.last_cursor: Optional[QCursor] = None
         self._enabled = self._fetcher.available and config.hide_cursor != 0
+        self._consecutive_failures = 0
+
         self._timer = QTimer()
         self._timer.setInterval(self.POLL_INTERVAL_MS)
         self._timer.timeout.connect(self._poll)
+
         if self._enabled:
             self._timer.start()
             logger.debug(
                 "CursorTracker started (interval=%d ms)", self.POLL_INTERVAL_MS
             )
 
+    # ------------------------------------------------------------------
     def _poll(self) -> None:
-        """Fetch the cursor and update the overlay if it has changed."""
         if not self._enabled or not self._forwarder.enabled:
             return
-        serial, cursor = self._fetcher.fetch()
-        if cursor is None or serial == self._last_serial:
+
+        handle = self._forwarder.target_handle
+        if not handle:
             return
 
-        self.last_cursor = cursor
-        self._last_serial = serial
+        serial, cursor = self._fetcher.fetch_from_target(handle)
 
-        if self._config.hide_cursor is None:
-            self._overlay.setCursor(cursor)
-        elif self._config.hide_cursor > 0:
-            self._overlay.setCursor(cursor)
+        if cursor is None:
+            self._consecutive_failures += 1
+            if self._consecutive_failures >= self.MAX_CONSECUTIVE_FAILURES:
+                logger.warning(
+                    "Too many consecutive cursor fetch failures "
+                    "(is the pointer grabbed by another client?); "
+                    "disabling cursor tracker"
+                )
+                self._timer.stop()
+                self._enabled = False
+            return
+
+        self._consecutive_failures = 0
+        if serial == self._last_serial:
+            return
+
+        self._last_serial = serial
+        self.last_cursor = cursor
+        self._overlay.setCursor(cursor)
 
     def reset(self) -> None:
-        """Reset the overlay cursor to the default arrow."""
+        """Restore the default arrow (called on overlay hide)."""
         self._last_serial = None
         self._overlay.setCursor(Qt.ArrowCursor)
 
