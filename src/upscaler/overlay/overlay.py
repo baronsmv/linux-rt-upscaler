@@ -73,6 +73,7 @@ class OverlayWindow(QMainWindow):
         super().__init__()
         self._config = config
         self._last_emitted_size: Optional[Tuple[int, int]] = None
+        self.pointer_inside_content: bool = False
 
         self.setWindowTitle(
             QCoreApplication.translate(
@@ -384,6 +385,7 @@ class OverlayWindow(QMainWindow):
         self._cursor_hide_timer.stop()
         self._cursor_hidden = False
         self._stop_keepalive()
+        self.pointer_inside_content = False
         if self._cursor_tracker:
             self._cursor_tracker.reset()
         super().hideEvent(event)
@@ -565,6 +567,7 @@ class OverlayWindow(QMainWindow):
 
         pos = event.position().toPoint()
         target_x, target_y, inside = self._mapper.map(pos.x(), pos.y())
+        self.pointer_inside_content = inside
 
         if not inside:
             self._forwarder.forward_leave()
