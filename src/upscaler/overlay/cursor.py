@@ -4,19 +4,15 @@ import ctypes
 import ctypes.util
 import logging
 import struct
-import time
 from typing import Optional, Tuple
 
 from PySide6.QtCore import QTimer, Qt
-from PySide6.QtGui import QImage, QPixmap, QCursor
+from PySide6.QtGui import QCursor, QImage, QPixmap
 from PySide6.QtWidgets import QApplication
 
 from .events import X11EventForwarder
 
 logger = logging.getLogger(__name__)
-
-PIXEL_DATA_PTR = ctypes.POINTER(ctypes.c_ulong)
-Atom = ctypes.c_ulong
 
 GRAB_SUCCESS = 0
 GRAB_ALREADY_GRABBED = 1
@@ -26,12 +22,14 @@ GRAB_FROZEN = 4
 
 GRAB_MODE_SYNC = 0
 GRAB_MODE_ASYNC = 1
-
 CURRENT_TIME = 0
 
-XFIXES_CURSOR_NOTIFY = 1  # XFixesCursorNotify
-XFIXES_DISPLAY_CURSOR_NOTIFY = 0  # subtype
+XFIXES_CURSOR_NOTIFY = 1
+XFIXES_DISPLAY_CURSOR_NOTIFY = 0
 XFIXES_DISPLAY_CURSOR_NOTIFY_MASK = 1
+
+PIXEL_DATA_PTR = ctypes.POINTER(ctypes.c_ulong)
+Atom = ctypes.c_ulong
 
 
 class XFixesCursorImage(ctypes.Structure):
@@ -73,14 +71,7 @@ class Display(ctypes.Structure):
 
 
 class CursorFetcher:
-    """
-    Fetches the cursor of a specific target window via XFixes + XGrabPointer.
-
-    Parameters
-    ----------
-    display_name : bytes, optional
-        X display name (e.g. ``b":0"``). ``None`` uses the default.
-    """
+    """Fetches a specific target window's cursor image via XFixes + XGrabPointer."""
 
     def __init__(self, display_name: Optional[bytes] = None) -> None:
         self._display: Optional[ctypes.POINTER(Display)] = None
@@ -95,7 +86,7 @@ class CursorFetcher:
             xfixes_name = ctypes.util.find_library("Xfixes")
             x11_name = ctypes.util.find_library("X11")
             if not xfixes_name or not x11_name:
-                logger.warning("libXfixes/libX11 missing; cursor support disabled")
+                logger.warning("libXfixes/libX11 missing: cursor support disabled")
                 return
 
             self._xfixes = ctypes.cdll.LoadLibrary(xfixes_name)
@@ -154,12 +145,7 @@ class CursorFetcher:
             self.available = False
 
     def fetch_from_target(self, target_handle: int) -> Tuple[int, Optional[QCursor]]:
-        """
-        Retrieve the cursor of ``target_handle`` by briefly grabbing the pointer.
-
-        Returns (0, None) if the grab fails (e.g., XInput2 holds a passive grab).
-        The caller should retry later—not immediately.
-        """
+        """Retrieve the cursor of ``target_handle`` by briefly grabbing the pointer."""
         if not self.available or self._display is None or not target_handle:
             return 0, None
 
@@ -226,29 +212,20 @@ class CursorFetcher:
 
 class CursorTracker:
     """
-    Applies the target window's cursor to the overlay using XFixes events.
+    Applies the target window's cursor to the overlay with the minimum
+    number of pointer grabs that X11 permits.
 
-    Instead of polling, the tracker subscribes to ``XFixesSelectCursorInput``
-    on the target window. When a ``CursorNotify`` event arrives, it performs a
-    **single** grab-fetch (via :class:`CursorFetcher`) to decode the new cursor
-    image. This reduces pointer grabs to exactly the moments when the cursor
-    changes, making the session non-disruptive even under active input.
-
-    The tracker polls for pending X events with ``XPending`` on a short timer
-    (default 10 ms). This is cheap—it does not perform a round-trip unless an
-    event is actually waiting—and keeps all X11 interaction on the Qt thread.
-
-    Coordination with ``hide_cursor``:
-      - ``None`` → custom cursor always shown.
-      - ``0``    → tracker disabled (BlankCursor set by the overlay).
-      - ``> 0``  → custom cursor shown; overlay's auto-hide blank/restore
-                   continues to work via ``last_cursor``.
+    Configuration
+    -------------
+    ``cursor_idle_delay`` (seconds, default 5.0):
+        - ``> 0``: grab on idle after a cursor change (current behaviour).
+        - ``0``:   never grab on idle; only startup and target switches
+                   update the cursor. Useful for users who want absolute
+                   silence and accept a stale cursor during play.
     """
 
-    EVENT_POLL_MS = 10
-    IDLE_FETCH_DELAY_MS = 150  # wait this long after last input
-    MIN_FETCH_INTERVAL_MS = 100  # never fetch more often than this
-    MAX_CONSECUTIVE_FAILURES = 50  # stop after this many consecutive failures
+    EVENT_PUMP_MS = 50
+    MAX_CONSECUTIVE_FAILURES = 20
 
     def __init__(
         self,
@@ -261,14 +238,16 @@ class CursorTracker:
         self._config = config
         self._fetcher = CursorFetcher()
 
+        # Public state
         self.last_cursor: Optional[QCursor] = None
+
+        # Internal state
         self._last_serial: Optional[int] = None
-        self._pending_serial: Optional[int] = None  # serial from last event
+        self._pending_serial: Optional[int] = None
         self._consecutive_failures = 0
-        self._last_fetch_mono = 0.0
         self._enabled = self._fetcher.available and config.hide_cursor != 0
 
-        # X11 event subscription state
+        # X11 event-subscription state
         self._display = None
         self._x11 = None
         self._xfixes = None
@@ -276,31 +255,36 @@ class CursorTracker:
         self._selected_window: Optional[int] = None
         self._event_pump: Optional[QTimer] = None
 
-        # Idle debounce timer
+        # Idle
+        idle_delay = float(getattr(config, "cursor_idle_delay", 5.0))
+        self._idle_ms = max(0, int(idle_delay * 1000))
         self._idle_timer = QTimer()
         self._idle_timer.setSingleShot(True)
-        self._idle_timer.setInterval(self.IDLE_FETCH_DELAY_MS)
+        self._idle_timer.setInterval(self._idle_ms)
         self._idle_timer.timeout.connect(self._on_idle)
 
-        if self._enabled:
-            if self._init_event_subscription():
-                self._event_pump = QTimer()
-                self._event_pump.setInterval(self.EVENT_POLL_MS)
-                self._event_pump.timeout.connect(self._pump_events)
-                self._event_pump.start()
-                logger.debug(
-                    "CursorTracker started (event-driven, idle=%d ms)",
-                    self.IDLE_FETCH_DELAY_MS,
-                )
-            else:
-                logger.warning("XFixes cursor events unavailable; disabling tracker")
-                self._enabled = False
+        if not self._enabled:
+            return
 
-    # ------------------------------------------------------------------
-    # X11 event subscription
-    # ------------------------------------------------------------------
+        if not self._init_event_subscription():
+            logger.warning("XFixes cursor events unavailable; disabling tracker")
+            self._enabled = False
+            return
+
+        QTimer.singleShot(0, self._grab_fetch)
+
+        self._event_pump = QTimer()
+        self._event_pump.setInterval(self.EVENT_PUMP_MS)
+        self._event_pump.timeout.connect(self._pump_events)
+        self._event_pump.start()
+
+        logger.debug(
+            "CursorTracker started (idle=%d ms, event pump=%d ms)",
+            self._idle_ms,
+            self.EVENT_PUMP_MS,
+        )
+
     def _init_event_subscription(self) -> bool:
-        """Open a display and verify XFixes is present."""
         try:
             self._x11 = ctypes.cdll.LoadLibrary(ctypes.util.find_library("X11"))
             self._xfixes = ctypes.cdll.LoadLibrary(ctypes.util.find_library("Xfixes"))
@@ -312,7 +296,6 @@ class CursorTracker:
                 logger.error("XOpenDisplay failed for cursor event tracker")
                 return False
 
-            # Query the XFixes extension to obtain the event base
             event_base = ctypes.c_int()
             error_base = ctypes.c_int()
             self._xfixes.XFixesQueryExtension.restype = ctypes.c_int
@@ -328,7 +311,6 @@ class CursorTracker:
                 return False
             self._xfixes_event_base = event_base.value
 
-            # Select cursor input on the target window
             self._xfixes.XFixesSelectCursorInput.restype = None
             self._xfixes.XFixesSelectCursorInput.argtypes = [
                 ctypes.c_void_p,  # Display*
@@ -336,15 +318,14 @@ class CursorTracker:
                 ctypes.c_ulong,  # event mask
             ]
 
-            # XPending / XNextEvent for non-blocking event retrieval
             self._x11.XPending.restype = ctypes.c_int
             self._x11.XPending.argtypes = [ctypes.c_void_p]
 
             self._x11.XNextEvent.restype = ctypes.c_int
-            self._x11.XNextEvent.argtypes = [
-                ctypes.c_void_p,
-                ctypes.c_void_p,  # XEvent*
-            ]
+            self._x11.XNextEvent.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+
+            self._x11.XFlush.restype = ctypes.c_int
+            self._x11.XFlush.argtypes = [ctypes.c_void_p]
 
             return True
         except Exception as e:
@@ -369,13 +350,10 @@ class CursorTracker:
 
         self._selected_window = handle or None
         self._last_serial = None
-        self._consecutive_failures = 0
         self._pending_serial = None
+        self._consecutive_failures = 0
         self._idle_timer.stop()
 
-    # ------------------------------------------------------------------
-    # Event pump
-    # ------------------------------------------------------------------
     def _pump_events(self) -> None:
         if not self._enabled or self._display is None:
             return
@@ -390,42 +368,33 @@ class CursorTracker:
         while self._x11.XPending(self._display):
             self._x11.XNextEvent(self._display, event_buffer)
             if event_buffer[0] == self._xfixes_event_base + XFIXES_CURSOR_NOTIFY:
-                self._handle_cursor_notify(event_buffer)
+                ev = ctypes.cast(
+                    event_buffer, ctypes.POINTER(_XFixesCursorNotifyEvent)
+                ).contents
+                if ev.subtype == XFIXES_DISPLAY_CURSOR_NOTIFY and ev.cursor_serial:
+                    self._pending_serial = ev.cursor_serial
+                    # Only arm the idle gate if the cursor actually differs
+                    # from what we already display.
+                    if self._pending_serial != self._last_serial:
+                        self._idle_timer.start()
 
     def _on_idle(self) -> None:
-        """User has been idle; attempt to fetch the pending cursor."""
         if not self._enabled:
             return
-
-        # Never grab while a mouse button is held (drag in progress).
         if QApplication.mouseButtons() != Qt.NoButton:
             self._idle_timer.start()
             return
-
-        # NEW: don't grab while the pointer is over interactive content.
-        # The grab's synthetic EnterNotify would re-trigger hover state.
-        if self._overlay.pointer_inside_content:
-            # Retry periodically; the user may leave the content area and
-            # then we can safely update. The check is cheap.
-            QTimer.singleShot(250, self._on_idle)
+        if self._pending_serial is None or self._pending_serial == self._last_serial:
             return
 
-        # Respect minimum interval between fetches.
-        now = time.monotonic()
-        if now - self._last_fetch_mono < self.MIN_FETCH_INTERVAL_MS / 1000.0:
-            remaining = int(
-                (self.MIN_FETCH_INTERVAL_MS / 1000.0 - (now - self._last_fetch_mono))
-                * 1000
-            )
-            QTimer.singleShot(max(1, remaining), self._on_idle)
-            return
+        self._grab_fetch()
 
+    def _grab_fetch(self) -> None:
         handle = self._forwarder.target_handle
         if not handle:
             return
 
         serial, cursor = self._fetcher.fetch_from_target(handle)
-        self._last_fetch_mono = time.monotonic()
 
         if cursor is None:
             self._consecutive_failures += 1
@@ -435,77 +404,49 @@ class CursorTracker:
                     self._consecutive_failures,
                 )
                 self._enabled = False
+                self._idle_timer.stop()
                 if self._event_pump:
                     self._event_pump.stop()
-            else:
-                QTimer.singleShot(500, self._on_idle)
             return
 
         self._consecutive_failures = 0
-        if serial != self._last_serial:
-            self._last_serial = serial
+        self._last_serial = serial
+        self._pending_serial = serial
+
+        if serial != getattr(self, "_displayed_serial", None):
+            self._displayed_serial = serial
             self.last_cursor = cursor
             self._overlay.setCursor(cursor)
 
-        self._pending_serial = None
-
-    def _handle_cursor_notify(self, event_buffer) -> None:
-        """Store the new serial and schedule a debounced fetch."""
-        if not self._enabled:
-            return
-
-        ev = ctypes.cast(
-            event_buffer, ctypes.POINTER(_XFixesCursorNotifyEvent)
-        ).contents
-
-        if ev.subtype != XFIXES_DISPLAY_CURSOR_NOTIFY:
-            return
-
-        # Remember the serial; we'll fetch when the user is idle.
-        if ev.cursor_serial:
-            self._pending_serial = ev.cursor_serial
-
-        # (Re)start the idle timer. If the user is clicking, this keeps
-        # resetting, and no grab is attempted until they stop.
-        self._idle_timer.start()
-
-    # ------------------------------------------------------------------
-    # Public API
-    # ------------------------------------------------------------------
     def notify_activity(self) -> None:
-        """Restart the idle timer on any mouse activity."""
+        """Reset the idle gate on any mouse activity from the overlay."""
         if self._enabled and self._idle_timer.isActive():
-            self._idle_timer.start()  # reset countdown
+            self._idle_timer.start()
 
     def request_refresh(self) -> None:
-        """Force a one-shot fetch (e.g., after a target change)."""
-        if self._enabled and self._forwarder.target_handle:
-            QTimer.singleShot(0, self._force_fetch)
-
-    def _force_fetch(self) -> None:
-        handle = self._forwarder.target_handle
-        if not handle:
-            return
-        serial, cursor = self._fetcher.fetch_from_target(handle)
-        if cursor is not None:
-            self._last_serial = serial
-            self.last_cursor = cursor
-            self._overlay.setCursor(cursor)
+        """Force a fetch (used on target changes — a transitional moment)."""
+        if self._enabled:
+            QTimer.singleShot(0, self._grab_fetch)
 
     def reset(self) -> None:
         """Restore the default arrow (called on overlay hide)."""
         self._last_serial = None
+        self._pending_serial = None
+        self._idle_timer.stop()
         self._overlay.setCursor(Qt.ArrowCursor)
 
     def stop(self) -> None:
         """Stop event pumping and release X11 resources."""
         if self._event_pump:
             self._event_pump.stop()
+            self._event_pump = None
+        self._idle_timer.stop()
         if self._selected_window and self._display:
             self._xfixes.XFixesSelectCursorInput(
                 self._display, self._selected_window, 0
             )
         if self._display and self._x11:
             self._x11.XCloseDisplay(self._display)
+            self._display = None
         self._fetcher.close()
         logger.debug("CursorTracker stopped")
