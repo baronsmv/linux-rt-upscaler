@@ -181,6 +181,18 @@ scale_factor: null
 # Default: always-on-top
 overlay_mode: always-on-top
 
+# Enable the target window's cursor in the overlay.
+# When true, the upscaler reads the target's cursor image and uses it.
+# Default: true
+custom_cursor: true
+
+# Seconds of mouse inactivity before a pending cursor change is fetched from
+# the target window. This is disabled if hide_cursor is not null.
+# The fetch requires a pointer grab, which can generate a EnterNotify
+# on the target (usually imperceptible).
+# Default: 5.0
+cursor_idle_delay: 5.0
+
 # Milliseconds of inactivity before the cursor is hidden (0 = always hidden).
 # Default: null (never hide)
 hide_cursor: null

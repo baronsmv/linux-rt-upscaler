@@ -244,8 +244,13 @@ class CursorTracker:
         # Internal state
         self._last_serial: Optional[int] = None
         self._pending_serial: Optional[int] = None
+        self._displayed_serial: Optional[int] = None
         self._consecutive_failures = 0
-        self._enabled = self._fetcher.available and config.hide_cursor != 0
+        self._enabled = (
+            self._fetcher.available
+            and config.hide_cursor != 0
+            and config.custom_cursor == True
+        )
 
         # X11 event-subscription state
         self._display = None
@@ -256,14 +261,22 @@ class CursorTracker:
         self._event_pump: Optional[QTimer] = None
 
         # Idle
-        idle_delay = float(getattr(config, "cursor_idle_delay", 5.0))
-        self._idle_ms = max(0, int(idle_delay * 1000))
+        self._idle_ms = max(0, int(config.cursor_idle_delay * 1000))
+        self._idle_enabled = self._idle_ms > 0
         self._idle_timer = QTimer()
         self._idle_timer.setSingleShot(True)
         self._idle_timer.setInterval(self._idle_ms)
         self._idle_timer.timeout.connect(self._on_idle)
 
         if not self._enabled:
+            logger.debug(
+                "CursorTracker disabled (available=%s, hide_cursor=%s, "
+                "custom_cursor=%s, idle_ms=%d)",
+                self._fetcher.available,
+                config.hide_cursor,
+                getattr(config, "custom_cursor", True),
+                self._idle_ms,
+            )
             return
 
         if not self._init_event_subscription():
@@ -373,13 +386,11 @@ class CursorTracker:
                 ).contents
                 if ev.subtype == XFIXES_DISPLAY_CURSOR_NOTIFY and ev.cursor_serial:
                     self._pending_serial = ev.cursor_serial
-                    # Only arm the idle gate if the cursor actually differs
-                    # from what we already display.
-                    if self._pending_serial != self._last_serial:
+                    if self._idle_enabled and self._pending_serial != self._last_serial:
                         self._idle_timer.start()
 
     def _on_idle(self) -> None:
-        if not self._enabled:
+        if not not self._idle_enabled or not self._enabled:
             return
         if QApplication.mouseButtons() != Qt.NoButton:
             self._idle_timer.start()
@@ -413,7 +424,7 @@ class CursorTracker:
         self._last_serial = serial
         self._pending_serial = serial
 
-        if serial != getattr(self, "_displayed_serial", None):
+        if serial != self._displayed_serial:
             self._displayed_serial = serial
             self.last_cursor = cursor
             self._overlay.setCursor(cursor)

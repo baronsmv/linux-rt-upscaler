@@ -121,6 +121,8 @@ class Config:
         offset_y: Vertical content offset in pixels.
         overlay_mode: Overlay window behavior.
         hide_cursor: Milliseconds of inactivity before hiding cursor.
+        custom_cursor: Display the target window's cursor in the overlay.
+        cursor_idle_delay: Seconds before fetching the custom cursor of the window.
         overlay_opacity_min: Minimum overlay opacity.
         overlay_opacity_max: Maximum overlay opacity.
         screenshot_dir: Directory for screenshots.
@@ -235,6 +237,8 @@ class Config:
     # Overlay
     overlay_mode: str = OverlayMode.ALWAYS_ON_TOP.value
     hide_cursor: Optional[int] = None
+    custom_cursor: bool = True
+    cursor_idle_delay: float = 5.0
     overlay_opacity_min: float = 0.2  # Not in argparser
     overlay_opacity_max: float = 1.0  # Not in argparser
 

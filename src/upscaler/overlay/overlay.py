@@ -215,7 +215,8 @@ class OverlayWindow(QMainWindow):
 
         # Install event filter for mouse forwarding
         if self._should_forward and self._forwarder.conn is not None:
-            self._cursor_tracker = CursorTracker(self, self._forwarder, config)
+            if config.custom_cursor:
+                self._cursor_tracker = CursorTracker(self, self._forwarder, config)
             self.installEventFilter(self)
         elif self._should_forward and self._forwarder.conn is None:
             logger.warning(
@@ -457,10 +458,9 @@ class OverlayWindow(QMainWindow):
         """Apply a new runtime configuration, restarting cursor hiding if needed."""
         self._config = config
         hc = config.hide_cursor
-        last = self._cursor_tracker.last_cursor if self._cursor_tracker else None
         if hc is not None and hc > 0:
             self._cursor_hide_timer.stop()
-            self.setCursor(last or Qt.ArrowCursor)
+            self.setCursor(Qt.ArrowCursor)
             self._cursor_hidden = False
             self._cursor_hide_timer.start(hc)
         elif hc == 0:
@@ -469,8 +469,21 @@ class OverlayWindow(QMainWindow):
             self._cursor_hidden = True
         else:  # None
             self._cursor_hide_timer.stop()
-            self.setCursor(last or Qt.ArrowCursor)
+            self.setCursor(Qt.ArrowCursor)
             self._cursor_hidden = False
+
+        if not config.custom_cursor and self._cursor_tracker is not None:
+            self._cursor_tracker.stop()
+            self._cursor_tracker = None
+            self.setCursor(Qt.ArrowCursor)
+            self._cursor_hidden = False
+        elif (
+            config.custom_cursor
+            and self._cursor_tracker is None
+            and self._should_forward
+            and self._forwarder.conn is not None
+        ):
+            self._cursor_tracker = CursorTracker(self, self._forwarder, config)
 
     @Slot(WindowInfo)
     def _update_geometry(self, win_info: WindowInfo) -> None:

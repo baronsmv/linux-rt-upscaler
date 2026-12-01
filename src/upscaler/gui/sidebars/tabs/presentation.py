@@ -73,6 +73,17 @@ class PresentationTab(SettingsTab):
         # ---- Cursor ----
         self._add_section(self.tr("Cursor", "Settings section"))
         self._add_cb(
+            self.tr("Custom cursor", "Label of setting (must be short)"),
+            self._config.custom_cursor,
+            self._on_custom_cursor_toggle,
+            baseline=self.baseline_config.custom_cursor,
+            field="custom_cursor",
+            help=self.tr(
+                "Display the target window's cursor in the overlay."
+                "Description of a setting (tooltip)",
+            ),
+        )
+        self._add_cb(
             self.tr("Hide cursor", "Label of setting (must be short)"),
             self._config.hide_cursor is not None,
             self._on_hide_cursor_toggle,
@@ -231,6 +242,10 @@ class PresentationTab(SettingsTab):
         if self._hide_cursor_timeout.isEnabled():
             self._config.hide_cursor = int(value * 1000)
             self.config_changed.emit()
+
+    def _on_custom_cursor_toggle(self, value: int) -> None:
+        self._config.custom_cursor = bool(value)
+        self.config_changed.emit()
 
     def _on_geometry_changed(self, text: str) -> None:
         self._config.output_geometry = text

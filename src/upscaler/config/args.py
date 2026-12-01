@@ -500,6 +500,22 @@ Modes:
         default=DEFAULT_CONFIG.hide_cursor,
         help="Hide the mouse cursor after inactivity (milliseconds).",
     )
+    overlay_group.add_argument(
+        "--no-custom-cursor",
+        action="store_false",
+        dest="custom_cursor",
+        help="Disable the window's custom cursor in the overlay.",
+    )
+    overlay_group.add_argument(
+        "--cursor-idle-delay",
+        type=float,
+        default=DEFAULT_CONFIG.cursor_idle_delay,
+        help="""Seconds of mouse inactivity before a custom cursor fetch.
+Default: %(default)s.
+
+With 0 (or if --hide-cursor is active), the cursor will
+only update at startup and on window switches.""",
+    )
 
     # ----------------------------------------------------------------------
     # Presentation options

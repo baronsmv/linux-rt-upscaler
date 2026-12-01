@@ -237,6 +237,7 @@ _VALIDATORS: Dict[str, Tuple] = {
     "scale_factor": (validate_number, 0, None, False),
     # Overlay
     "hide_cursor": (validate_number, 0),
+    "cursor_idle_delay": (validate_number, 0),
     # Presentation
     "output_geometry": (validate_geometry,),
     "crop_top": (validate_number, 0),
