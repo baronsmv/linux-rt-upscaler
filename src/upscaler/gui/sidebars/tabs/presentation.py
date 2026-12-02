@@ -79,7 +79,7 @@ class PresentationTab(SettingsTab):
             baseline=self.baseline_config.custom_cursor,
             field="custom_cursor",
             help=self.tr(
-                "Display the target window's cursor in the overlay."
+                "Display the target window's cursor in the overlay.",
                 "Description of a setting (tooltip)",
             ),
         )
