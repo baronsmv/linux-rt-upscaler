@@ -422,6 +422,14 @@ class CursorTracker:
         self._consecutive_failures = 0
         self._last_serial = serial
         self._pending_serial = serial
+        logger.debug(
+            "Cursor fetch: serial=%s size=%dx%d auto_scale=%.2f dpr=%.2f",
+            serial,
+            pixmap.width(),
+            pixmap.height(),
+            self._overlay.cursor_auto_scale,
+            self._overlay.display_scale_factor,
+        )
 
         if serial == self._displayed_serial:
             return

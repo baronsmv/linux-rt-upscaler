@@ -296,4 +296,5 @@ def compute_overlay_geometry(
         crop_height=crop_height,
         offset_x=offset_x,
         offset_y=offset_y,
+        scale_factor=scale,
     )
