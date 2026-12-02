@@ -1319,34 +1319,62 @@ Desactiva esta opción para seleccionar manualmente una ventana de la cuadrícul
       <location filename="../sidebars/tabs/presentation.py" line="76" />
       <source>Custom cursor</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Cursor personalizado</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/presentation.py" line="81" />
       <source>Display the target window's cursor in the overlay.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Muestra el cursor de la ventana objetivo en la ventana de escalado.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/presentation.py" line="87" />
+      <source>Manual cursor scale</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Escala manual del cursor</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="92" />
+      <source>Override the automatic cursor scale.
+When disabled, the cursor is scaled proportionally to the upscaled content, capped at 2x (recommended).</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Anular el escalado automático del cursor.
+Cuando está desactivado, el cursor se escala proporcionalmente al contenido ampliado, con un límite de 2× (recomendado).</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="109" />
+      <source>Cursor scale</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Escala del cursor</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="117" />
+      <source>Manual cursor scale factor.
+Examples: 1.0 for native size, 2.0 for double (matches a 2x upscale).</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Factor de escala manual del cursor.
+Ejemplos: 1.0 para tamaño nativo, 2.0 para el doble (equivale a un escalado de 2×).</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="127" />
       <source>Hide cursor</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Esconder cursor</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="92" />
+      <location filename="../sidebars/tabs/presentation.py" line="132" />
       <source>Automatically hide the mouse cursor after a period of inactivity.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Ocultar automáticamente el cursor del ratón tras un periodo de inactividad.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="105" />
+      <location filename="../sidebars/tabs/presentation.py" line="145" />
       <source>Hide timeout (s)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Periodo de inactividad (s)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="113" />
+      <location filename="../sidebars/tabs/presentation.py" line="153" />
       <source>Time in seconds after which the cursor disappears.
 Set to 0.00 to always hide the cursor.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -1354,103 +1382,103 @@ Set to 0.00 to always hide the cursor.</source>
 Un valor de 0.00 mantiene el cursor siempre oculto.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="122" />
+      <location filename="../sidebars/tabs/presentation.py" line="162" />
       <source>Crop</source>
       <comment>Settings section</comment>
       <translation>Recorte de bordes</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="124" />
+      <location filename="../sidebars/tabs/presentation.py" line="164" />
       <source>Top</source>
       <comment>Crop border label</comment>
       <translation>Superior</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="131" />
+      <location filename="../sidebars/tabs/presentation.py" line="171" />
       <source>Pixels to crop from the top border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde superior de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="137" />
+      <location filename="../sidebars/tabs/presentation.py" line="177" />
       <source>Bottom</source>
       <comment>Crop border label</comment>
       <translation>Inferior</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="144" />
+      <location filename="../sidebars/tabs/presentation.py" line="184" />
       <source>Pixels to crop from the bottom border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde inferior de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="150" />
+      <location filename="../sidebars/tabs/presentation.py" line="190" />
       <source>Left</source>
       <comment>Crop border label</comment>
       <translation>Izquierdo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="157" />
+      <location filename="../sidebars/tabs/presentation.py" line="197" />
       <source>Pixels to crop from the left border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde izquierdo de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="163" />
+      <location filename="../sidebars/tabs/presentation.py" line="203" />
       <source>Right</source>
       <comment>Crop border label</comment>
       <translation>Derecho</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="170" />
+      <location filename="../sidebars/tabs/presentation.py" line="210" />
       <source>Pixels to crop from the right border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde derecho de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="177" />
+      <location filename="../sidebars/tabs/presentation.py" line="217" />
       <source>Offset</source>
       <comment>Settings section</comment>
       <translation>Desplazamiento</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="180" />
+      <location filename="../sidebars/tabs/presentation.py" line="220" />
       <source>X offset</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Desplazamiento X</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="185" />
+      <location filename="../sidebars/tabs/presentation.py" line="225" />
       <source>Y offset</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Desplazamiento Y</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="199" />
+      <location filename="../sidebars/tabs/presentation.py" line="239" />
       <source>Horizontal offset in pixels (positive moves right, negative moves left).</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Desplazamiento horizontal en píxeles (positivo mueve a la derecha, negativo mueve a la izquierda).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="204" />
+      <location filename="../sidebars/tabs/presentation.py" line="244" />
       <source>Vertical offset in pixels (positive moves down, negative moves up).</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Desplazamiento vertical en píxeles (positivo mueve hacia abajo, negativo mueve hacia arriba).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="212" />
+      <location filename="../sidebars/tabs/presentation.py" line="252" />
       <source>Background color</source>
       <comment>Settings section</comment>
       <translation>Color de fondo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="216" />
+      <location filename="../sidebars/tabs/presentation.py" line="256" />
       <source>Color</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Color</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="221" />
+      <location filename="../sidebars/tabs/presentation.py" line="261" />
       <source>Background color behind the upscaled image (letterbox bars).
 Supports transparency.</source>
       <comment>Description of a setting (tooltip)</comment>
