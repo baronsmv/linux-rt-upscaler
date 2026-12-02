@@ -489,6 +489,7 @@ Modes:
                     (mouse passes to window below).
   fullscreen      - Fullscreen window without decorations.
   windowed        - Resizable window with decorations.
+
 """,
     )
     overlay_group.add_argument(

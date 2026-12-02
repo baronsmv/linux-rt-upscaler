@@ -1280,16 +1280,16 @@ Desactiva esta opción para seleccionar manualmente una ventana de la cuadrícul
     <message>
       <location filename="../sidebars/tabs/presentation.py" line="44" />
       <source>Overlay window behaviour:
-• always-on-top: always visible above other windows, keeps focus on the target window (recommended)
-• top-transparent: same as always-on-top, but click-through (mouse passes to window below)
-• fullscreen: covers entire monitor, keyboard may not reach the target window
-• windowed: normal window with decorations, keyboard may not reach the target window</source>
+• always-on-top: always visible above other windows (recommended)
+• top-transparent: same as always-on-top, but click-through (mouse passes to the window below)
+• fullscreen: fullscreen window without decorations
+• windowed: resizable window with decorations</source>
       <comment>Description of a setting (tooltip). Do not translate 'always-on-top', 'top-transparent', 'fullscreen', 'windowed': they are internal overlay mode identifiers.</comment>
       <translation>Comportamiento de la ventana de escalado:
-• 'always-on-top': siempre visible encima de otras ventanas, mantiene el foco en la ventana de destino (recomendado)
+• 'always-on-top': siempre visible encima de otras ventanas (recomendado)
 • 'top-transparent': igual que 'always-on-top', pero los clicks del mouse pasan a la ventana debajo
-• 'fullscreen': cubre todo el monitor, es posible que los eventos de teclado no lleguen a la ventana de destino
-• 'windowed': ventana normal con decoraciones, es posible que los eventos de teclado no lleguen a la ventana de destino</translation>
+• 'fullscreen': ventana a pantalla completa sin decoraciones
+• 'windowed': ventana redimensionable con decoraciones</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/presentation.py" line="56" />
