@@ -511,7 +511,8 @@ Modes:
         type=float,
         default=DEFAULT_CONFIG.cursor_scale,
         help="""Manual scale multiplier for the custom cursor.
-Omit for automatic (proportional to the upscaled content).
+Omit for automatic (proportional to the upscaled content,
+capped at 2x).
 Example: --cursor-scale 1.5 (150%%).""",
     )
     overlay_group.add_argument(

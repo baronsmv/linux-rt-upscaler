@@ -275,15 +275,15 @@ class OverlayWindow(QMainWindow):
 
     @property
     def cursor_auto_scale(self) -> float:
-        """Scale factor that makes cursors proportional to the upscaled content."""
+        """Scale factor that makes cursors proportional to content, capped."""
+        dpr = self._geometry.scale_factor
         if self._geometry.crop_width <= 0:
-            return 1.0
+            return dpr
         content_logical = self._mapper.content_width
         if content_logical <= 0:
-            return 1.0
-        return (
-            content_logical * self._geometry.scale_factor
-        ) / self._geometry.crop_width
+            return dpr
+        content_upscale = (content_logical * dpr) / self._geometry.crop_width
+        return max(dpr, min(content_upscale, 2.0))
 
     @property
     def display_scale_factor(self) -> float:

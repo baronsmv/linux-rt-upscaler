@@ -92,7 +92,7 @@ class PresentationTab(SettingsTab):
             help=self.tr(
                 "Override the automatic cursor scale.\n"
                 "When disabled, the cursor is scaled proportionally to the "
-                "upscaled content (recommended).",
+                "upscaled content, capped at 2x (recommended).",
                 "Description of a setting (tooltip)",
             ),
         )
@@ -116,7 +116,7 @@ class PresentationTab(SettingsTab):
             field="cursor_scale",
             help=self.tr(
                 "Manual cursor scale factor.\n"
-                "1.0 for native size, 2.0 for double (matches a 2× upscale).",
+                "Examples: 1.0 for native size, 2.0 for double (matches a 2x upscale).",
                 "Description of a setting (tooltip)",
             ),
         )
