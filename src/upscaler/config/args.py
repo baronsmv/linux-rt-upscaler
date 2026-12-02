@@ -148,6 +148,7 @@ Default: '~/.config/linux-rt-upscaler/config.yaml'.""",
     # ----------------------------------------------------------------------
     target_selection_group = parser.add_argument_group("TARGET SELECTION OPTIONS")
     target_selection_group.add_argument(
+        "-l",
         "--list-windows",
         action="store_true",
         help="List visible windows and exit.",
@@ -443,6 +444,7 @@ If not set, the best available device is chosen automatically.""",
         help="List available monitors and exit.",
     )
     display_group.add_argument(
+        "-M",
         "--monitor",
         type=str,
         default=DEFAULT_CONFIG.monitor,
@@ -473,28 +475,24 @@ required when --monitor is set to 'all'.
     # ----------------------------------------------------------------------
     overlay_group = parser.add_argument_group("OVERLAY OPTIONS")
     overlay_group.add_argument(
+        "-O",
         "--overlay-mode",
         choices=[e.value for e in OverlayMode],
         default=DEFAULT_CONFIG.overlay_mode,
         help="""Overlay window behaviour.
 Default: %(default)s.
 
-Note: Keyboard events are NOT forwarded, so it's best to
-keep the target window focused (if on a single monitor,
-always-on-top works well for this).
-
 Modes:
   always-on-top   - Floating overlay above all windows
                     and not focusable (bypasses WM).
   top-transparent - Same as above but click-through
                     (mouse passes to window below).
-  fullscreen      - Fullscreen window without decorations
-                    (covers entire monitor).
-  windowed        - Normal window with decorations, fixed
-                    size.
+  fullscreen      - Fullscreen window without decorations.
+  windowed        - Resizable window with decorations.
 """,
     )
     overlay_group.add_argument(
+        "-H",
         "--hide-cursor",
         type=int,
         default=DEFAULT_CONFIG.hide_cursor,
@@ -520,10 +518,9 @@ Example: --cursor-scale 1.5 (150%%).""",
         type=float,
         default=DEFAULT_CONFIG.cursor_idle_delay,
         help="""Seconds of mouse inactivity before a custom cursor fetch.
-Default: %(default)s.
-
 With 0 (or if --hide-cursor is active), the cursor will
-only update at startup and on window switches.""",
+only update at startup and on window switches.
+Default: %(default)s.""",
     )
 
     # ----------------------------------------------------------------------
@@ -541,9 +538,6 @@ Common modes:
   fit     - Letterbox, preserve aspect ratio
   stretch - Fill, ignore aspect ratio
   cover   - Fill and crop to fit
-
-Note: Custom modes (e.g., x1440p, 50%%) can be combined with
---overlay-mode windowed to define the overlay window size.
 
 """,
     )
@@ -572,6 +566,7 @@ Note: Custom modes (e.g., x1440p, 50%%) can be combined with
         help="Pixels to crop from right border of the target window.",
     )
     presentation_group.add_argument(
+        "-b",
         "--background-color",
         default=DEFAULT_CONFIG.background_color,
         help="""Color for letterbox bars (supports transparency).

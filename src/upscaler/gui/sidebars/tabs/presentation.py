@@ -43,10 +43,10 @@ class PresentationTab(SettingsTab):
             field="overlay_mode",
             help=self.tr(
                 "Overlay window behaviour:\n"
-                "• always-on-top: always visible above other windows, keeps focus on the target window (recommended)\n"
-                "• top-transparent: same as always-on-top, but click-through (mouse passes to window below)\n"
-                "• fullscreen: covers entire monitor, keyboard may not reach the target window\n"
-                "• windowed: normal window with decorations, keyboard may not reach the target window",
+                "• always-on-top: always visible above other windows (recommended)\n"
+                "• top-transparent: same as always-on-top, but click-through (mouse passes to the window below)\n"
+                "• fullscreen: fullscreen window without decorations\n"
+                "• windowed: resizable window with decorations",
                 "Description of a setting (tooltip). "
                 "Do not translate 'always-on-top', 'top-transparent', 'fullscreen', 'windowed': "
                 "they are internal overlay mode identifiers.",

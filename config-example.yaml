@@ -171,13 +171,11 @@ scale_factor: null
 # ------------------------------------------------------------------------------
 
 # Overlay window behavior.
-#   - "always-on-top"   : floating, unmanaged overlay above all other windows.
-#                         Mouse events are forwarded to the target window.
+#   - "always-on-top"   : floating overlay above all other windows
 #   - "top-transparent" : same as above, but click-through (mouse events pass
-#                         to the window below).
-#   - "fullscreen"      : borderless fullscreen window that covers the entire
-#                         monitor. Mouse events are forwarded.
-#   - "windowed"        : normal window with decorations, fixed size.
+#                         to the window below)
+#   - "fullscreen"      : fullscreen window without decorations
+#   - "windowed"        : resizable window with decorations
 # Default: always-on-top
 overlay_mode: always-on-top
 
