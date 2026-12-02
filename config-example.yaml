@@ -186,6 +186,13 @@ overlay_mode: always-on-top
 # Default: true
 custom_cursor: true
 
+# Manual scale multiplier for the target window's cursor.
+#   - null  : match the upscaled content's scale (recommended)
+#   - 1.0   : native, no scaling (the source cursor's physical size)
+#   - float : manual multiplier (e.g. 1.5, 2.0)
+# Default: null (auto-scale)
+cursor_scale: null
+
 # Seconds of mouse inactivity before a pending cursor change is fetched from
 # the target window. This is disabled if hide_cursor is not null.
 # The fetch requires a pointer grab, which can generate a EnterNotify

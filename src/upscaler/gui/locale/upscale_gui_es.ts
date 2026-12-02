@@ -1148,7 +1148,7 @@ Desactiva esta opción para seleccionar manualmente una ventana de la cuadrícul
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../overlay/overlay.py" line="202" />
+      <location filename="../../overlay/overlay.py" line="79" />
       <location filename="../main.py" line="96" />
       <source>Real-Time Upscaler</source>
       <comment>Name of the application</comment>
@@ -1317,24 +1317,36 @@ Desactiva esta opción para seleccionar manualmente una ventana de la cuadrícul
     </message>
     <message>
       <location filename="../sidebars/tabs/presentation.py" line="76" />
+      <source>Custom cursor</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="81" />
+      <source>Display the target window's cursor in the overlay.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="87" />
       <source>Hide cursor</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Esconder cursor</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="81" />
+      <location filename="../sidebars/tabs/presentation.py" line="92" />
       <source>Automatically hide the mouse cursor after a period of inactivity.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Ocultar automáticamente el cursor del ratón tras un periodo de inactividad.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="94" />
+      <location filename="../sidebars/tabs/presentation.py" line="105" />
       <source>Hide timeout (s)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Periodo de inactividad (s)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="102" />
+      <location filename="../sidebars/tabs/presentation.py" line="113" />
       <source>Time in seconds after which the cursor disappears.
 Set to 0.00 to always hide the cursor.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -1342,103 +1354,103 @@ Set to 0.00 to always hide the cursor.</source>
 Un valor de 0.00 mantiene el cursor siempre oculto.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="111" />
+      <location filename="../sidebars/tabs/presentation.py" line="122" />
       <source>Crop</source>
       <comment>Settings section</comment>
       <translation>Recorte de bordes</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="113" />
+      <location filename="../sidebars/tabs/presentation.py" line="124" />
       <source>Top</source>
       <comment>Crop border label</comment>
       <translation>Superior</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="120" />
+      <location filename="../sidebars/tabs/presentation.py" line="131" />
       <source>Pixels to crop from the top border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde superior de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="126" />
+      <location filename="../sidebars/tabs/presentation.py" line="137" />
       <source>Bottom</source>
       <comment>Crop border label</comment>
       <translation>Inferior</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="133" />
+      <location filename="../sidebars/tabs/presentation.py" line="144" />
       <source>Pixels to crop from the bottom border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde inferior de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="139" />
+      <location filename="../sidebars/tabs/presentation.py" line="150" />
       <source>Left</source>
       <comment>Crop border label</comment>
       <translation>Izquierdo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="146" />
+      <location filename="../sidebars/tabs/presentation.py" line="157" />
       <source>Pixels to crop from the left border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde izquierdo de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="152" />
+      <location filename="../sidebars/tabs/presentation.py" line="163" />
       <source>Right</source>
       <comment>Crop border label</comment>
       <translation>Derecho</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="159" />
+      <location filename="../sidebars/tabs/presentation.py" line="170" />
       <source>Pixels to crop from the right border of the target window.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Píxeles a recortar desde el borde derecho de la ventana de destino.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="166" />
+      <location filename="../sidebars/tabs/presentation.py" line="177" />
       <source>Offset</source>
       <comment>Settings section</comment>
       <translation>Desplazamiento</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="169" />
+      <location filename="../sidebars/tabs/presentation.py" line="180" />
       <source>X offset</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Desplazamiento X</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="174" />
+      <location filename="../sidebars/tabs/presentation.py" line="185" />
       <source>Y offset</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Desplazamiento Y</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="188" />
+      <location filename="../sidebars/tabs/presentation.py" line="199" />
       <source>Horizontal offset in pixels (positive moves right, negative moves left).</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Desplazamiento horizontal en píxeles (positivo mueve a la derecha, negativo mueve a la izquierda).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="193" />
+      <location filename="../sidebars/tabs/presentation.py" line="204" />
       <source>Vertical offset in pixels (positive moves down, negative moves up).</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Desplazamiento vertical en píxeles (positivo mueve hacia abajo, negativo mueve hacia arriba).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="201" />
+      <location filename="../sidebars/tabs/presentation.py" line="212" />
       <source>Background color</source>
       <comment>Settings section</comment>
       <translation>Color de fondo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="205" />
+      <location filename="../sidebars/tabs/presentation.py" line="216" />
       <source>Color</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Color</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="210" />
+      <location filename="../sidebars/tabs/presentation.py" line="221" />
       <source>Background color behind the upscaled image (letterbox bars).
 Supports transparency.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2171,289 +2183,289 @@ Los radios más altos reducen el aliasing, pero aumentan la carga de la GPU.</tr
   <context>
     <name>StyleTab</name>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="97" />
+      <location filename="../sidebars/tabs/style.py" line="104" />
       <source>GUI Style</source>
       <comment>Name of a settings tab</comment>
       <translation>Estilo de la interfaz</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="110" />
+      <location filename="../sidebars/tabs/style.py" line="117" />
       <source>Background &amp; surfaces</source>
       <comment>Settings section</comment>
       <translation>Fondo y superficies</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="114" />
+      <location filename="../sidebars/tabs/style.py" line="121" />
       <source>Primary background</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Fondo principal</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="117" />
+      <location filename="../sidebars/tabs/style.py" line="124" />
       <source>Main background color of the application window and dialogs.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo principal de la ventana de la aplicación y los diálogos.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="124" />
+      <location filename="../sidebars/tabs/style.py" line="131" />
       <source>Input background</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Fondo de entrada</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="125" />
+      <location filename="../sidebars/tabs/style.py" line="132" />
       <source>Background color of text fields, combo boxes, and editable areas.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo de los campos de texto, cuadros combinados y áreas editables.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="132" />
+      <location filename="../sidebars/tabs/style.py" line="139" />
       <source>Input background (hover)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Fondo de entrada (hover)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="136" />
+      <location filename="../sidebars/tabs/style.py" line="143" />
       <source>Background color when the mouse hovers over an input field.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo cuando el ratón pasa por encima de un campo de entrada.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="143" />
+      <location filename="../sidebars/tabs/style.py" line="150" />
       <source>Input background (disabled)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Fondo de entrada (deshabilitado)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="147" />
+      <location filename="../sidebars/tabs/style.py" line="154" />
       <source>Background color for disabled (greyed-out) input fields.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo para los campos de entrada deshabilitados (atenuados).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="154" />
+      <location filename="../sidebars/tabs/style.py" line="161" />
       <source>Button background</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Fondo de botones</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="157" />
+      <location filename="../sidebars/tabs/style.py" line="164" />
       <source>Background color of buttons.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo de los botones.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="164" />
+      <location filename="../sidebars/tabs/style.py" line="171" />
       <source>Button background (hover)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Fondo de botones (hover)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="168" />
+      <location filename="../sidebars/tabs/style.py" line="175" />
       <source>Background color of a button when the mouse hovers over it.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo de un botón al pasar el ratón por encima.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="175" />
+      <location filename="../sidebars/tabs/style.py" line="182" />
       <source>Caption background</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Fondo de rótulo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="178" />
+      <location filename="../sidebars/tabs/style.py" line="185" />
       <source>Semi-transparent background color of the central grid window titles.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo semitransparente de los títulos de las ventanas de la cuadrícula central.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="186" />
+      <location filename="../sidebars/tabs/style.py" line="193" />
       <source>Text &amp; icons</source>
       <comment>Settings section</comment>
       <translation>Texto e íconos</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="190" />
+      <location filename="../sidebars/tabs/style.py" line="197" />
       <source>Primary text</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Texto principal</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="191" />
+      <location filename="../sidebars/tabs/style.py" line="198" />
       <source>Text color of body text and labels.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color del texto del cuerpo y las etiquetas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="198" />
+      <location filename="../sidebars/tabs/style.py" line="205" />
       <source>Primary text (hover)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Texto principal (hover)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="201" />
+      <location filename="../sidebars/tabs/style.py" line="208" />
       <source>Text color when the mouse hovers over clickable items.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color del texto cuando el ratón pasa por encima de elementos clicables.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="208" />
+      <location filename="../sidebars/tabs/style.py" line="215" />
       <source>Secondary text</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Texto secundario</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="209" />
+      <location filename="../sidebars/tabs/style.py" line="216" />
       <source>Text color for secondary information, captions, and section headers.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color del texto para información secundaria, rótulos y encabezados de sección.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="216" />
+      <location filename="../sidebars/tabs/style.py" line="223" />
       <source>Icon fill</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Relleno de ícono</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="217" />
+      <location filename="../sidebars/tabs/style.py" line="224" />
       <source>Fill color of sidebar and toolbar icons.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de relleno de los íconos de la barra lateral y la barra de herramientas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="225" />
+      <location filename="../sidebars/tabs/style.py" line="232" />
       <source>Borders &amp; separators</source>
       <comment>Settings section</comment>
       <translation>Bordes y separadores</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="229" />
+      <location filename="../sidebars/tabs/style.py" line="236" />
       <source>Border</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Borde</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="230" />
+      <location filename="../sidebars/tabs/style.py" line="237" />
       <source>Border color for input fields, buttons, and panels.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color del borde de los campos de entrada, botones y paneles.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="237" />
+      <location filename="../sidebars/tabs/style.py" line="244" />
       <source>Border (hover)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Borde (hover)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="238" />
+      <location filename="../sidebars/tabs/style.py" line="245" />
       <source>Border color when hovering over interactive elements.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color del borde al pasar el ratón por encima de elementos interactivos.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="246" />
+      <location filename="../sidebars/tabs/style.py" line="253" />
       <source>Controls &amp; highlights</source>
       <comment>Settings section</comment>
       <translation>Controles y resaltados</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="250" />
+      <location filename="../sidebars/tabs/style.py" line="257" />
       <source>Accent</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Acento</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="251" />
+      <location filename="../sidebars/tabs/style.py" line="258" />
       <source>Primary accent color for checkboxes, sliders and other interactive controls.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de acento principal para las casillas de verificación, los deslizadores y otros controles interactivos.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="258" />
+      <location filename="../sidebars/tabs/style.py" line="265" />
       <source>Accent (hover)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Acento (hover)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="259" />
+      <location filename="../sidebars/tabs/style.py" line="266" />
       <source>Accent color when the mouse hovers over an interactive control.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de acento cuando el ratón pasa por encima de un control interactivo.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="266" />
+      <location filename="../sidebars/tabs/style.py" line="273" />
       <source>Reset button</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Botón de restablecer</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="267" />
+      <location filename="../sidebars/tabs/style.py" line="274" />
       <source>Background color of the 'Reset' button.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo del botón 'Restablecer'.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="274" />
+      <location filename="../sidebars/tabs/style.py" line="281" />
       <source>Reset button (hover)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Botón de restablecer (hover)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="277" />
+      <location filename="../sidebars/tabs/style.py" line="284" />
       <source>'Reset' button background color on hover.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de fondo del botón 'Restablecer' al pasar el ratón.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="284" />
+      <location filename="../sidebars/tabs/style.py" line="291" />
       <source>Handle</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Tirador</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="285" />
+      <location filename="../sidebars/tabs/style.py" line="292" />
       <source>Fill color of scrollbar handles and other small controls.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de relleno de los tiradores de las barras de desplazamiento y otros controles pequeños.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="292" />
+      <location filename="../sidebars/tabs/style.py" line="299" />
       <source>Handle (hover)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Tirador (hover)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="293" />
+      <location filename="../sidebars/tabs/style.py" line="300" />
       <source>Fill color of scrollbar handles when hovered.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Color de relleno de los tiradores de las barras de desplazamiento al pasar el ratón.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="309" />
+      <location filename="../sidebars/tabs/style.py" line="316" />
       <source>Interface</source>
       <comment>Settings section</comment>
       <translation>Interfaz</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="311" />
+      <location filename="../sidebars/tabs/style.py" line="318" />
       <source>Zoom (%)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Zoom (%)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="317" />
+      <location filename="../sidebars/tabs/style.py" line="324" />
       <source>Scales the entire interface.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Escala toda la interfaz.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="323" />
+      <location filename="../sidebars/tabs/style.py" line="330" />
       <source>Font scale (%)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Escala de fuente (%)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="329" />
+      <location filename="../sidebars/tabs/style.py" line="336" />
       <source>Multiplies every text size in the interface.
 Unlike zoom, this affects only fonts, not layout.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2461,103 +2473,103 @@ Unlike zoom, this affects only fonts, not layout.</source>
 A diferencia del zoom, solo afecta a las fuentes, no al diseño.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="336" />
+      <location filename="../sidebars/tabs/style.py" line="343" />
       <source>Font family</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Familia de fuentes</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="341" />
+      <location filename="../sidebars/tabs/style.py" line="348" />
       <source>Font used across the entire interface.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Fuente utilizada en toda la interfaz.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="348" />
+      <location filename="../sidebars/tabs/style.py" line="355" />
       <source>Palette</source>
       <comment>Settings section</comment>
       <translation>Paleta</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="350" />
+      <location filename="../sidebars/tabs/style.py" line="357" />
       <source>Preset</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Preajuste</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="354" />
+      <location filename="../sidebars/tabs/style.py" line="361" />
       <source>Select a pre-built color scheme for the GUI.</source>
       <comment>Description of a setting (tooltip). Preset names are not translated.</comment>
       <translation>Selecciona un esquema de color predefinido para la interfaz.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="380" />
+      <location filename="../sidebars/tabs/style.py" line="387" />
       <source>Sidebars</source>
       <comment>Settings section</comment>
       <translation>Barras laterales</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="382" />
+      <location filename="../sidebars/tabs/style.py" line="389" />
       <source>Profiles sidebar width</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Ancho de perfiles</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="388" />
+      <location filename="../sidebars/tabs/style.py" line="395" />
       <source>Width in pixels of the left profiles sidebar.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Ancho en píxeles de la barra lateral izquierda de perfiles.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="394" />
+      <location filename="../sidebars/tabs/style.py" line="401" />
       <source>Settings sidebar width</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Ancho de configuración</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="400" />
+      <location filename="../sidebars/tabs/style.py" line="407" />
       <source>Width in pixels of the right settings sidebar.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Ancho en píxeles de la barra lateral derecha de configuración.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="407" />
+      <location filename="../sidebars/tabs/style.py" line="414" />
       <source>Window Grid</source>
       <comment>Settings section</comment>
       <translation>Cuadrícula de ventanas</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="409" />
+      <location filename="../sidebars/tabs/style.py" line="416" />
       <source>Columns</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Columnas</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="415" />
+      <location filename="../sidebars/tabs/style.py" line="422" />
       <source>Number of window preview tiles per row.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Número de vistas previas de ventanas por fila.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="421" />
+      <location filename="../sidebars/tabs/style.py" line="428" />
       <source>Aspect ratio</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Relación de aspecto</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="426" />
+      <location filename="../sidebars/tabs/style.py" line="433" />
       <source>Shape of each window preview tile.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Forma de cada vista previa de ventana.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="432" />
+      <location filename="../sidebars/tabs/style.py" line="439" />
       <source>Show window title</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Mostrar título de la ventana</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="436" />
+      <location filename="../sidebars/tabs/style.py" line="443" />
       <source>Display the window title on each tile.
 When hidden, the title appears as a tooltip on hover.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2565,13 +2577,13 @@ When hidden, the title appears as a tooltip on hover.</source>
 Cuando está oculto, el título aparece en un tooltip al pasar el ratón.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="443" />
+      <location filename="../sidebars/tabs/style.py" line="450" />
       <source>Show profile indicator</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Mostrar indicador de perfil</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="447" />
+      <location filename="../sidebars/tabs/style.py" line="454" />
       <source>Display a small badge on tiles whose window matches a profile.
 Only shown when no profile is manually selected (Global).</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2579,19 +2591,19 @@ Only shown when no profile is manually selected (Global).</source>
 Solo se muestra cuando no hay ningún perfil seleccionado manualmente (Global).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="455" />
+      <location filename="../sidebars/tabs/style.py" line="462" />
       <source>Performance</source>
       <comment>Settings section</comment>
       <translation>Rendimiento</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="457" />
+      <location filename="../sidebars/tabs/style.py" line="464" />
       <source>Refresh (ms)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Actualización (ms)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="463" />
+      <location filename="../sidebars/tabs/style.py" line="470" />
       <source>How often the window list is rescanned for new or closed windows.
 Lower values are more responsive but use more CPU.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2599,13 +2611,13 @@ Lower values are more responsive but use more CPU.</source>
 Los valores más bajos responden más rápido, pero consumen más CPU.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="470" />
+      <location filename="../sidebars/tabs/style.py" line="477" />
       <source>Preview (ms)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Vista previa (ms)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/style.py" line="476" />
+      <location filename="../sidebars/tabs/style.py" line="483" />
       <source>How often each tile's live preview is refreshed.
 Lower values result in smoother previews but use more CPU.</source>
       <comment>Description of a setting (tooltip)</comment>

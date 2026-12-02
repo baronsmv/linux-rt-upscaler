@@ -4,13 +4,17 @@ import ctypes
 import ctypes.util
 import logging
 import struct
-from typing import Optional, Tuple
+from typing import Optional, Tuple, TYPE_CHECKING
 
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QCursor, QImage, QPixmap
 from PySide6.QtWidgets import QApplication
 
 from .events import X11EventForwarder
+
+if TYPE_CHECKING:
+    from .overlay import OverlayWindow
+    from ..config import Config
 
 logger = logging.getLogger(__name__)
 
@@ -144,10 +148,12 @@ class CursorFetcher:
             self._display = None
             self.available = False
 
-    def fetch_from_target(self, target_handle: int) -> Tuple[int, Optional[QCursor]]:
+    def fetch_from_target(
+        self, target_handle: int
+    ) -> Tuple[int, Optional[QPixmap], int, int]:
         """Retrieve the cursor of ``target_handle`` by briefly grabbing the pointer."""
         if not self.available or self._display is None or not target_handle:
-            return 0, None
+            return 0, None, 0, 0
 
         status = self._x11.XGrabPointer(
             self._display,
@@ -163,7 +169,7 @@ class CursorFetcher:
 
         if status != GRAB_SUCCESS:
             logger.debug("XGrabPointer failed (status=%d)", status)
-            return 0, None
+            return 0, None, 0, 0
 
         try:
             return self._fetch_cursor_image()
@@ -171,17 +177,17 @@ class CursorFetcher:
             self._x11.XUngrabPointer(self._display, CURRENT_TIME)
             self._x11.XSync(self._display, 0)
 
-    def _fetch_cursor_image(self) -> Tuple[int, Optional[QCursor]]:
-        """Fetch the currently displayed cursor via XFixes (grab must be active)."""
+    def _fetch_cursor_image(
+        self,
+    ) -> Tuple[int, Optional[QPixmap], int, int]:
         cursor_ptr = self._xfixes.XFixesGetCursorImage(self._display)
         if not cursor_ptr:
-            return 0, None
-
+            return 0, None, 0, 0
         try:
             c = cursor_ptr.contents
             w, h = c.width, c.height
             if w <= 0 or h <= 0:
-                return 0, None
+                return 0, None, 0, 0
 
             n = w * h
             longs = (ctypes.c_ulong * n).from_address(
@@ -189,15 +195,11 @@ class CursorFetcher:
             )
             raw_data = struct.pack(f"<{n}I", *[v & 0xFFFFFFFF for v in longs])
 
-            serial = c.cursor_serial
-            if serial == 0:
-                serial = hash(raw_data) or 1
-
+            serial = c.cursor_serial or (hash(raw_data) or 1)
             image = QImage(
                 raw_data, w, h, w * 4, QImage.Format_ARGB32_Premultiplied
             ).copy()
-            pixmap = QPixmap.fromImage(image)
-            return serial, QCursor(pixmap, c.xhot, c.yhot)
+            return serial, QPixmap.fromImage(image), c.xhot, c.yhot
         finally:
             self._x11.XFree(cursor_ptr)
 
@@ -229,9 +231,9 @@ class CursorTracker:
 
     def __init__(
         self,
-        overlay: "OverlayWindow",
+        overlay: OverlayWindow,
         forwarder: X11EventForwarder,
-        config,
+        config: Config,
     ) -> None:
         self._overlay = overlay
         self._forwarder = forwarder
@@ -247,9 +249,7 @@ class CursorTracker:
         self._displayed_serial: Optional[int] = None
         self._consecutive_failures = 0
         self._enabled = (
-            self._fetcher.available
-            and config.hide_cursor != 0
-            and config.custom_cursor == True
+            self._fetcher.available and config.hide_cursor != 0 and config.custom_cursor
         )
 
         # X11 event-subscription state
@@ -274,7 +274,7 @@ class CursorTracker:
                 "custom_cursor=%s, idle_ms=%d)",
                 self._fetcher.available,
                 config.hide_cursor,
-                getattr(config, "custom_cursor", True),
+                config.custom_cursor,
                 self._idle_ms,
             )
             return
@@ -390,7 +390,7 @@ class CursorTracker:
                         self._idle_timer.start()
 
     def _on_idle(self) -> None:
-        if not not self._idle_enabled or not self._enabled:
+        if not self._idle_enabled or not self._enabled:
             return
         if QApplication.mouseButtons() != Qt.NoButton:
             self._idle_timer.start()
@@ -405,9 +405,8 @@ class CursorTracker:
         if not handle:
             return
 
-        serial, cursor = self._fetcher.fetch_from_target(handle)
-
-        if cursor is None:
+        serial, pixmap, xhot, yhot = self._fetcher.fetch_from_target(handle)
+        if pixmap is None:
             self._consecutive_failures += 1
             if self._consecutive_failures >= self.MAX_CONSECUTIVE_FAILURES:
                 logger.warning(
@@ -424,10 +423,38 @@ class CursorTracker:
         self._last_serial = serial
         self._pending_serial = serial
 
-        if serial != self._displayed_serial:
-            self._displayed_serial = serial
-            self.last_cursor = cursor
-            self._overlay.setCursor(cursor)
+        if serial == self._displayed_serial:
+            return
+
+        self._displayed_serial = serial
+        self.last_cursor = self._build_cursor(pixmap, xhot, yhot)
+        self._overlay.setCursor(self.last_cursor)
+
+    def _resolve_cursor_scale(self) -> float:
+        """Return the scale multiplier for the cursor pixmap."""
+        scale = self._config.cursor_scale
+        if self._config.cursor_scale is None:
+            return self._overlay.cursor_auto_scale
+        try:
+            return max(0.1, float(scale))  # type: ignore
+        except (TypeError, ValueError):
+            logger.warning("Invalid cursor_scale %r, using 1.0", scale)
+            return 1.0
+
+    def _build_cursor(self, pixmap: QPixmap, xhot: int, yhot: int) -> QCursor:
+        scale = self._resolve_cursor_scale()
+        dpr = self._overlay.display_scale_factor
+
+        if scale != 1.0:
+            w = max(1, int(round(pixmap.width() * scale)))
+            h = max(1, int(round(pixmap.height() * scale)))
+            pixmap = pixmap.scaled(w, h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            xhot = int(round(xhot * scale))
+            yhot = int(round(yhot * scale))
+
+        pixmap.setDevicePixelRatio(dpr)
+
+        return QCursor(pixmap, xhot, yhot)
 
     def notify_activity(self) -> None:
         """Reset the idle gate on any mouse activity from the overlay."""

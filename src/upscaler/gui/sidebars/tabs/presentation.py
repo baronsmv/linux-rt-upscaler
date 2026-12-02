@@ -83,6 +83,46 @@ class PresentationTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
+        self._cursor_scale_cb = self._add_cb(
+            self.tr("Manual cursor scale", "Label of setting (must be short)"),
+            self._config.cursor_scale is not None,
+            self._on_custom_cursor_scale_toggle,
+            baseline=self.baseline_config.cursor_scale is not None,
+            field="cursor_scale",
+            help=self.tr(
+                "Override the automatic cursor scale.\n"
+                "When disabled, the cursor is scaled proportionally to the "
+                "upscaled content (recommended).",
+                "Description of a setting (tooltip)",
+            ),
+        )
+        self._cursor_scale_cb.setEnabled(self._config.custom_cursor)
+        scale_current = (
+            self._config.cursor_scale if self._config.cursor_scale is not None else 1.0
+        )
+        scale_baseline = (
+            self.baseline_config.cursor_scale
+            if self.baseline_config.cursor_scale is not None
+            else 1.0
+        )
+        self._cursor_scale_slider = self._add_slider(
+            self.tr("Cursor scale", "Label of setting (must be short)"),
+            50,
+            300,
+            int(round(scale_current * 100)),
+            scale_factor=100,
+            float_slot=self._on_cursor_scale,
+            baseline=scale_baseline,
+            field="cursor_scale",
+            help=self.tr(
+                "Manual cursor scale factor.\n"
+                "1.0 for native size, 2.0 for double (matches a 2× upscale).",
+                "Description of a setting (tooltip)",
+            ),
+        )
+        self._cursor_scale_slider.setEnabled(
+            self._config.custom_cursor and self._config.cursor_scale is not None
+        )
         self._add_cb(
             self.tr("Hide cursor", "Label of setting (must be short)"),
             self._config.hide_cursor is not None,
@@ -243,9 +283,28 @@ class PresentationTab(SettingsTab):
             self._config.hide_cursor = int(value * 1000)
             self.config_changed.emit()
 
-    def _on_custom_cursor_toggle(self, value: int) -> None:
-        self._config.custom_cursor = bool(value)
+    def _on_custom_cursor_toggle(self, state: int) -> None:
+        enabled = bool(state)
+        self._config.custom_cursor = enabled
+        self._cursor_scale_cb.setEnabled(enabled)
+        self._cursor_scale_slider.setEnabled(
+            enabled and self._cursor_scale_cb.isChecked()
+        )
         self.config_changed.emit()
+
+    def _on_custom_cursor_scale_toggle(self, state: int) -> None:
+        enabled = bool(state)
+        self._cursor_scale_slider.setEnabled(enabled)
+        if enabled:
+            self._config.cursor_scale = self._cursor_scale_slider.value() / 100.0
+        else:
+            self._config.cursor_scale = None
+        self.config_changed.emit()
+
+    def _on_cursor_scale(self, value: float) -> None:
+        if self._cursor_scale_slider.isEnabled():
+            self._config.cursor_scale = value
+            self.config_changed.emit()
 
     def _on_geometry_changed(self, text: str) -> None:
         self._config.output_geometry = text

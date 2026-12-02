@@ -273,6 +273,22 @@ class OverlayWindow(QMainWindow):
     def scaling_rect(self, rect: List[int]) -> None:
         self._mapper.set_scaling_rect(rect)
 
+    @property
+    def cursor_auto_scale(self) -> float:
+        """Scale factor that makes cursors proportional to the upscaled content."""
+        if self._geometry.crop_width <= 0:
+            return 1.0
+        content_logical = self._mapper.content_width
+        if content_logical <= 0:
+            return 1.0
+        return (
+            content_logical * self._geometry.scale_factor
+        ) / self._geometry.crop_width
+
+    @property
+    def display_scale_factor(self) -> float:
+        return self._geometry.scale_factor
+
     # ----------------------------------------------------------------------
     # Internal setup
     # ----------------------------------------------------------------------
@@ -394,32 +410,7 @@ class OverlayWindow(QMainWindow):
     def showEvent(self, event) -> None:
         """Restart cursor hiding and keepalive when overlay becomes visible."""
         if self._should_forward:
-            hc = self._config.hide_cursor
-            if hc is None:
-                # Only touch the cursor if it was hidden
-                if self._cursor_hidden:
-                    last = (
-                        self._cursor_tracker.last_cursor
-                        if self._cursor_tracker
-                        else None
-                    )
-                    self.setCursor(last or Qt.ArrowCursor)
-                    self._cursor_hidden = False
-            elif hc == 0:
-                # Always hidden
-                if not self._cursor_hidden:
-                    self.setCursor(Qt.BlankCursor)
-                    self._cursor_hidden = True
-            else:
-                # Auto-hide
-                self._cursor_hide_timer.stop()
-                last = (
-                    self._cursor_tracker.last_cursor if self._cursor_tracker else None
-                )
-                self.setCursor(last or Qt.ArrowCursor)
-                self._cursor_hidden = False
-                self._cursor_hide_timer.start(hc)
-
+            self._apply_current_cursor()
             self._start_keepalive()
         super().showEvent(event)
 
@@ -455,28 +446,10 @@ class OverlayWindow(QMainWindow):
 
     @Slot(Config)
     def _update_config(self, config: Config) -> None:
-        """Apply a new runtime configuration, restarting cursor hiding if needed."""
         self._config = config
-        hc = config.hide_cursor
-        if hc is not None and hc > 0:
-            self._cursor_hide_timer.stop()
-            self.setCursor(Qt.ArrowCursor)
-            self._cursor_hidden = False
-            self._cursor_hide_timer.start(hc)
-        elif hc == 0:
-            self._cursor_hide_timer.stop()
-            self.setCursor(Qt.BlankCursor)
-            self._cursor_hidden = True
-        else:  # None
-            self._cursor_hide_timer.stop()
-            self.setCursor(Qt.ArrowCursor)
-            self._cursor_hidden = False
-
         if not config.custom_cursor and self._cursor_tracker is not None:
             self._cursor_tracker.stop()
             self._cursor_tracker = None
-            self.setCursor(Qt.ArrowCursor)
-            self._cursor_hidden = False
         elif (
             config.custom_cursor
             and self._cursor_tracker is None
@@ -484,6 +457,8 @@ class OverlayWindow(QMainWindow):
             and self._forwarder.conn is not None
         ):
             self._cursor_tracker = CursorTracker(self, self._forwarder, config)
+
+        self._apply_current_cursor()
 
     @Slot(WindowInfo)
     def _update_geometry(self, win_info: WindowInfo) -> None:
@@ -631,15 +606,19 @@ class OverlayWindow(QMainWindow):
             self._cursor_hide_timer.start(hc)
 
     def _apply_current_cursor(self) -> None:
-        """Set the overlay cursor according to current hide_cursor + tracker state."""
+        """Set the overlay cursor and (re)arm the auto-hide timer per config."""
         hc = self._config.hide_cursor
         if hc == 0:
+            self._cursor_hide_timer.stop()
             self.setCursor(Qt.BlankCursor)
             self._cursor_hidden = True
             return
         last = self._cursor_tracker.last_cursor if self._cursor_tracker else None
         self.setCursor(last or Qt.ArrowCursor)
         self._cursor_hidden = False
+        self._cursor_hide_timer.stop()
+        if hc is not None and hc > 0:
+            self._cursor_hide_timer.start(hc)
 
     def _hide_cursor(self) -> None:
         """Hide the cursor."""
