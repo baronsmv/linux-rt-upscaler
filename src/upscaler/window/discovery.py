@@ -192,7 +192,7 @@ def find_window_by_pid(
         WindowInfo as soon as a matching, viewable window is found.
 
     Raises:
-        TimeoutError: If no matching window appears within the total timeout.
+        WindowNotFound: If no matching window appears within the total timeout.
     """
     # Gather all PIDs in the process tree
     try:

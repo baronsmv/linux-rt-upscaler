@@ -82,25 +82,41 @@ def find_window_by_pid(
     starting_phase: int = 1,
 ) -> WindowInfo:
     """
-    Wait for and return a window belonging to the given process ID.
+    Locate a window by process ID (and optionally by class hint) using a
+    two-phase search.
 
-    This function uses a two-phase search (PID and optionally WM_CLASS) as
-    described in the internal `_find_by_pid`. It blocks until a matching
-    viewable window is found or the total timeout expires.
+    The search alternates between:
+
+      1. **Phase 1 (PID+class)** — look for windows whose ``_NET_WM_PID``
+         belongs to the process tree rooted at *pid*, optionally also
+         filtering by *class_hint*. Runs for *pid_timeout* seconds.
+      2. **Phase 2 (class only)** — if *class_hint* is given, look purely
+         by WM_CLASS for *class_timeout* seconds. Ignored when
+         *class_hint* is ``None`` (Phase 1 simply restarts).
+
+    Phases repeat until a window is found or *total_timeout* expires.
 
     Args:
         pid: Process ID of the launched program.
-        pid_timeout: Seconds to spend in the PID-based phase before switching.
-        class_hint: Optional substring to match against WM_CLASS (instance/class).
-        class_timeout: Seconds to spend in the pure-class phase.
+        pid_timeout: Seconds to spend in Phase 1 before switching to
+            Phase 2.
+        class_hint: Optional substring to match against WM_CLASS
+            (instance or class, case-insensitive).
+        class_timeout: Seconds to spend in Phase 2 before switching back
+            to Phase 1. Ignored when *class_hint* is ``None``.
         total_timeout: Maximum total search time. ``None`` means no limit.
-        starting_phase: 1 for PID+class first, 2 for pure class first.
+        starting_phase: ``1`` (default) to start with PID+class, ``2`` to
+            start with class-only matching. Use ``2`` when you have a PID
+            you suspect belongs to a launcher that has already handed off
+            to a running client — class matching will find the real
+            window faster.
 
     Returns:
         WindowInfo of the first matching window.
 
     Raises:
-        WindowNotFound: If no matching window appears within the total timeout.
+        WindowNotFound: If no matching window appears within the total
+            timeout.
     """
     return _find_window_by_pid(
         pid,
