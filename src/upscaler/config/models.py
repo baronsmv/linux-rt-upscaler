@@ -79,9 +79,7 @@ class Config:
         pipeline_poll_interval: Seconds between pipeline idle checks.
         target_delay: Seconds to wait before capturing the active window.
         pid_timeout: Seconds for PID-based window detection.
-        class_timeout: Seconds for WM_CLASS-based detection.
         total_timeout: Maximum seconds to wait for a window.
-        starting_phase: Which detection phase to try first (1 or 2).
         model: SRCNN model name.
         double_upscale: If True, chain two 2x passes for 4x upscaling.
         upsampler: Final upsampling filter (lanczos, fsr, nis).
@@ -170,9 +168,7 @@ class Config:
     # Window detection
     target_delay: float = 5
     pid_timeout: float = 5
-    class_timeout: float = 5
     total_timeout: float = 60
-    starting_phase: int = 1
 
     # Upscaling
     model: str = "fast"

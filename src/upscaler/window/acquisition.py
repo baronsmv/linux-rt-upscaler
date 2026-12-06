@@ -207,9 +207,7 @@ def acquire_target_window(
             program=config.program,
             pid_timeout=config.pid_timeout,
             class_hint=config.program[0],
-            class_timeout=config.class_timeout,
             total_timeout=config.total_timeout,
-            starting_phase=config.starting_phase,
         )
         logger.debug(
             f"Window acquired via program launch in {time.perf_counter() - start_time:.2f}s"

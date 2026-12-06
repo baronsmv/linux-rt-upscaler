@@ -211,7 +211,6 @@ _VALIDATORS: Dict[str, Tuple] = {
     # Window
     "target_delay": (validate_number, 0),
     "pid_timeout": (validate_number, 0),
-    "class_timeout": (validate_number, 0),
     "total_timeout": (validate_number, 0),
     # Sampler
     "blur": (validate_number, 0, 2, False),

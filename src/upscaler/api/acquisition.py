@@ -165,34 +165,32 @@ def launch_window(
     program: List[str],
     pid_timeout: float = 5.0,
     class_hint: Optional[str] = None,
-    class_timeout: float = 5.0,
     total_timeout: Optional[float] = 60.0,
-    starting_phase: int = 1,
 ) -> Tuple[WindowInfo, subprocess.Popen]:
     """
     Launch a program and wait for its main window to appear.
 
-    If the window cannot be found within the timeout, the launched process
-    is terminated.
+    Launcher-aware: works with Steam, Heroic, Lutris, Epic, and
+    Wine/Proton titles, even though those launchers hand off launching
+    to a long-running client process and usually exit before the game
+    window is created.
+
+    If the window cannot be found within the timeout, the launched
+    process is terminated.
 
     Args:
         program: List of command and arguments
-            (e.g., `["steam", "steam://rungameid/802880"]`).
-        pid_timeout: Upper bound for the initial process-tree search. Kept
-            short (capped at ~2 s internally) because launchers fail over
+            (e.g., ``["steam", "steam://rungameid/802880"]``).
+        pid_timeout: Upper bound for the initial process-tree search.
+            Capped internally at ~2 s because launchers fail over
             almost immediately.
-        class_hint: WM_CLASS substring for the class-based fallback.
+        class_hint: WM_CLASS substring for the class-hint fallback.
             Defaults to the basename of ``program[0]``.
-        class_timeout: Retained for API compatibility. Unused; the whole
-            search is bounded by ``total_timeout``.
         total_timeout: Maximum total wait time. ``None`` is treated as
             ``60.0``.
-        starting_phase: Retained for API compatibility. ``1`` (default)
-            runs the full phased search; ``2`` skips the process-tree
-            phase.
 
     Returns:
-        A tuple `(WindowInfo, subprocess.Popen)`.
+        A tuple ``(WindowInfo, subprocess.Popen)``.
 
     Raises:
         WindowNotFound: If no window appears within the timeout or the
@@ -207,7 +205,5 @@ def launch_window(
         program=program,
         pid_timeout=pid_timeout,
         class_hint=class_hint,
-        class_timeout=class_timeout,
         total_timeout=total_timeout,
-        starting_phase=starting_phase,
     )

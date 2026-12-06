@@ -247,14 +247,9 @@ Default: %(default)s.""",
         "--pid-timeout",
         type=float,
         default=DEFAULT_CONFIG.pid_timeout,
-        help="""Seconds to try PID-based window detection.
-Default: %(default)s.""",
-    )
-    window_detection_group.add_argument(
-        "--class-timeout",
-        type=float,
-        default=DEFAULT_CONFIG.class_timeout,
-        help="""Seconds to try class-based window detection.
+        help="""Seconds to spend on process-tree detection before switching
+to signature-based search. Capped internally at 2s because
+launchers hand off almost immediately.
 Default: %(default)s.""",
     )
     window_detection_group.add_argument(
@@ -262,14 +257,6 @@ Default: %(default)s.""",
         type=float,
         default=DEFAULT_CONFIG.total_timeout,
         help="""Total seconds before giving up.
-Default: %(default)s.""",
-    )
-    window_detection_group.add_argument(
-        "--starting-phase",
-        type=int,
-        choices=[1, 2],
-        default=DEFAULT_CONFIG.starting_phase,
-        help="""Start with phase 1 (PID) or 2 (class).
 Default: %(default)s.""",
     )
 

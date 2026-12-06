@@ -219,21 +219,32 @@ def launch_and_find_window(
     program: List[str],
     pid_timeout: float = 5,
     class_hint: Optional[str] = None,
-    class_timeout: float = 5,
     total_timeout: Optional[float] = 60,
-    starting_phase: int = 1,
 ) -> Tuple[WindowInfo, subprocess.Popen]:
     """
     Launch a program and locate the window it produces.
 
+    Runs a fixed phased strategy designed to survive launchers that
+    hand off to a long-running client process (Steam, Heroic, Lutris,
+    Epic) or fork a Wine/Proton wrapper:
+
+    * **Phase A** — bounded process-tree scan of the spawned PID
+      (native apps and Wine wrappers that ``exec`` the game directly).
+    * **Phase B** — ``/proc`` scan for the launcher signature
+      (``SteamAppId``, ``.exe`` path, launch slug, …), newest match first.
+    * **Phase C** — new-window diff against a **baseline snapshot taken
+      before spawn**, excluding the launcher client's window classes.
+    * **Phase D** — WM_CLASS hint. Baseline windows are excluded when the
+      signature pins down a specific target, and allowed otherwise (so
+      ``upscale firefox`` still attaches to the running Firefox).
+
     Args:
         program: Full command line (``["steam", "steam://rungameid/…"]``).
-        pid_timeout: Upper bound for Phase A. Capped at 2s.
+        pid_timeout: Upper bound for Phase A. Capped at 2 s internally
+            because launchers fail over almost immediately anyway.
         class_hint: WM_CLASS substring for Phase D. Defaults to the
             basename of ``program[0]``.
-        class_timeout: TODO: Unused, remove it later.
         total_timeout: Overall deadline. ``None`` is treated as 60 s.
-        starting_phase: TODO: Unused, remove it later.
 
     Returns:
         ``(WindowInfo, Popen)`` on success.
@@ -274,19 +285,18 @@ def launch_and_find_window(
 
         try:
             # Bounded process-tree scan method
-            if starting_phase == 1:
-                deadline = time.monotonic() + min(pid_timeout, 2.0)
-                while time.monotonic() < deadline:
-                    win = _scan_pid_tree_once(conn, atoms, proc.pid, baseline)
-                    if win is not None:
-                        logger.debug(
-                            "Phase A hit: '%s' (%dx%d)",
-                            win.title,
-                            win.width,
-                            win.height,
-                        )
-                        return win, proc
-                    time.sleep(0.2)
+            deadline = time.monotonic() + min(pid_timeout, 2.0)
+            while time.monotonic() < deadline:
+                win = _scan_pid_tree_once(conn, atoms, proc.pid, baseline)
+                if win is not None:
+                    logger.debug(
+                        "Phase A hit: '%s' (%dx%d)",
+                        win.title,
+                        win.width,
+                        win.height,
+                    )
+                    return win, proc
+                time.sleep(0.2)
 
             # Iterative method, bounded by total_timeout
             overall_deadline = time.monotonic() + total_timeout
