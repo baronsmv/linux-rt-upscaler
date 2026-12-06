@@ -285,7 +285,7 @@ def launch_and_find_window(
 
         try:
             # Bounded process-tree scan method
-            deadline = time.monotonic() + min(pid_timeout, 2.0)
+            deadline = time.monotonic() + 2.0
             while time.monotonic() < deadline:
                 win = _scan_pid_tree_once(conn, atoms, proc.pid, baseline)
                 if win is not None:

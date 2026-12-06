@@ -167,7 +167,6 @@ class Config:
 
     # Window detection
     target_delay: float = 5
-    pid_timeout: float = 5
     total_timeout: float = 60
 
     # Upscaling

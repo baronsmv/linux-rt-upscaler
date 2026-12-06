@@ -205,7 +205,6 @@ def acquire_target_window(
         logger.debug(f"Launching and finding window for program: {config.program}")
         result = launch_and_find_window(
             program=config.program,
-            pid_timeout=config.pid_timeout,
             class_hint=config.program[0],
             total_timeout=config.total_timeout,
         )

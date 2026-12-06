@@ -163,7 +163,6 @@ def find_window_by_class(
 
 def launch_window(
     program: List[str],
-    pid_timeout: float = 5.0,
     class_hint: Optional[str] = None,
     total_timeout: Optional[float] = 60.0,
 ) -> Tuple[WindowInfo, subprocess.Popen]:
@@ -181,9 +180,6 @@ def launch_window(
     Args:
         program: List of command and arguments
             (e.g., ``["steam", "steam://rungameid/802880"]``).
-        pid_timeout: Upper bound for the initial process-tree search.
-            Capped internally at ~2 s because launchers fail over
-            almost immediately.
         class_hint: WM_CLASS substring for the class-hint fallback.
             Defaults to the basename of ``program[0]``.
         total_timeout: Maximum total wait time. ``None`` is treated as
@@ -203,7 +199,6 @@ def launch_window(
         class_hint = os.path.basename(program[0])
     return _launch_and_find_window(
         program=program,
-        pid_timeout=pid_timeout,
         class_hint=class_hint,
         total_timeout=total_timeout,
     )

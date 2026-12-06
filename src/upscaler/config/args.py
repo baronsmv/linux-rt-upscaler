@@ -240,23 +240,17 @@ Minimum is 0.01. Default: %(default)s.""",
         "--target-delay",
         type=float,
         default=DEFAULT_CONFIG.target_delay,
-        help="""Seconds to wait before capturing active window.
-Default: %(default)s.""",
-    )
-    window_detection_group.add_argument(
-        "--pid-timeout",
-        type=float,
-        default=DEFAULT_CONFIG.pid_timeout,
-        help="""Seconds to spend on process-tree detection before switching
-to signature-based search. Capped internally at 2s because
-launchers hand off almost immediately.
+        help="""Seconds to wait before capturing the currently active window.
+Only applies when no program, title, or --select is specified.
 Default: %(default)s.""",
     )
     window_detection_group.add_argument(
         "--total-timeout",
         type=float,
         default=DEFAULT_CONFIG.total_timeout,
-        help="""Total seconds before giving up.
+        help="""Maximum total seconds to wait for a launched program's
+window before giving up. Only applies when a program is
+specified (after --).
 Default: %(default)s.""",
     )
 
