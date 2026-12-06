@@ -1317,69 +1317,69 @@ Desactiva esta opción para seleccionar manualmente una ventana de la cuadrícul
     </message>
     <message>
       <location filename="../sidebars/tabs/presentation.py" line="76" />
-      <source>Custom cursor</source>
-      <comment>Label of setting (must be short)</comment>
-      <translation>Cursor personalizado</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/presentation.py" line="81" />
-      <source>Display the target window's cursor in the overlay.</source>
-      <comment>Description of a setting (tooltip)</comment>
-      <translation>Muestra el cursor de la ventana objetivo en la ventana de escalado.</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/presentation.py" line="87" />
-      <source>Manual cursor scale</source>
-      <comment>Label of setting (must be short)</comment>
-      <translation>Escala manual del cursor</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/presentation.py" line="92" />
-      <source>Override the automatic cursor scale.
-When disabled, the cursor is scaled proportionally to the upscaled content, capped at 2x (recommended).</source>
-      <comment>Description of a setting (tooltip)</comment>
-      <translation>Anular el escalado automático del cursor.
-Cuando está desactivado, el cursor se escala proporcionalmente al contenido ampliado, con un límite de 2× (recomendado).</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/presentation.py" line="109" />
-      <source>Cursor scale</source>
-      <comment>Label of setting (must be short)</comment>
-      <translation>Escala del cursor</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/presentation.py" line="117" />
-      <source>Manual cursor scale factor.
-Examples: 1.0 for native size, 2.0 for double (matches a 2x upscale).</source>
-      <comment>Description of a setting (tooltip)</comment>
-      <translation>Factor de escala manual del cursor.
-Ejemplos: 1.0 para tamaño nativo, 2.0 para el doble (equivale a un escalado de 2×).</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/presentation.py" line="127" />
       <source>Hide cursor</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Esconder cursor</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="132" />
+      <location filename="../sidebars/tabs/presentation.py" line="81" />
       <source>Automatically hide the mouse cursor after a period of inactivity.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Ocultar automáticamente el cursor del ratón tras un periodo de inactividad.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="145" />
+      <location filename="../sidebars/tabs/presentation.py" line="94" />
       <source>Hide timeout (s)</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Periodo de inactividad (s)</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/presentation.py" line="153" />
+      <location filename="../sidebars/tabs/presentation.py" line="102" />
       <source>Time in seconds after which the cursor disappears.
 Set to 0.00 to always hide the cursor.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Tiempo en segundos tras el cual desaparece el cursor.
 Un valor de 0.00 mantiene el cursor siempre oculto.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="111" />
+      <source>Custom cursor</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Cursor personalizado</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="116" />
+      <source>Display the target window's cursor in the overlay.
+The cursor is only updated at startup and on window switches.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Muestra el cursor de la ventana objetivo en la ventana de escalado.
+El cursor sólo se actualiza al inicio y al cambiar de ventana.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="123" />
+      <source>Custom size</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Tamaño personalizado</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="128" />
+      <source>Override the automatic cursor size.
+When disabled, the cursor matches the system cursor's visible size for this display (recommended).</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Anula el tamaño automático del cursor.
+Cuando está desactivado, el cursor coincide con el tamaño visible del cursor del sistema para esta pantalla (recomendado).</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="145" />
+      <source>Cursor size</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Tamaño del cursor</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/presentation.py" line="152" />
+      <source>Cursor size in screen points (like a font size).</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Tamaño del cursor en puntos de pantalla (como un tamaño de fuente).</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/presentation.py" line="162" />
