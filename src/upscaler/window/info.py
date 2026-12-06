@@ -3,10 +3,9 @@ import struct
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
-import xcffib
-import xcffib.xproto
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage
+from xcffib import Connection, xproto
 
 from .connection import open_xcb_connection, close_xcb_connection
 
@@ -43,7 +42,7 @@ class AtomCache:
     round trips for the same atom name.
     """
 
-    def __init__(self, conn: xcffib.Connection) -> None:
+    def __init__(self, conn: Connection) -> None:
         """
         Initialize the cache with an XCB connection.
 
@@ -72,7 +71,7 @@ class AtomCache:
 
 
 def get_window_geometry(
-    conn: xcffib.Connection, win: int
+    conn: Connection, win: int
 ) -> Optional[Tuple[int, int, int, int]]:
     """
     Get the geometry (x, y, width, height) of a window relative to its parent.
@@ -94,9 +93,7 @@ def get_window_geometry(
     return None
 
 
-def get_window_name(
-    conn: xcffib.Connection, win: int, atoms: AtomCache
-) -> Optional[str]:
+def get_window_name(conn: Connection, win: int, atoms: AtomCache) -> Optional[str]:
     """
     Retrieve the window title using _NET_WM_NAME (UTF-8) or fallback to WM_NAME.
 
@@ -147,7 +144,7 @@ def get_window_name(
 
 
 def get_window_class(
-    conn: xcffib.Connection, win: int, atoms: AtomCache
+    conn: Connection, win: int, atoms: AtomCache
 ) -> Optional[Tuple[str, str]]:
     """
     Retrieve the WM_CLASS property.
@@ -183,9 +180,7 @@ def get_window_class(
     return None
 
 
-def get_window_pid(
-    conn: xcffib.Connection, win: int, atoms: AtomCache
-) -> Optional[int]:
+def get_window_pid(conn: Connection, win: int, atoms: AtomCache) -> Optional[int]:
     """
     Retrieve the _NET_WM_PID property of a window.
 
@@ -201,7 +196,7 @@ def get_window_pid(
         False,
         win,
         atoms.get("_NET_WM_PID"),
-        xcffib.xproto.Atom.CARDINAL,
+        xproto.Atom.CARDINAL,
         0,
         1,
     )
@@ -279,7 +274,7 @@ def get_window_icon(win_handle: int, size: int = 32) -> Optional[QImage]:
         close_xcb_connection(conn)
 
 
-def is_viewable(conn: xcffib.Connection, win: int) -> bool:
+def is_viewable(conn: Connection, win: int) -> bool:
     """
     Determine if a window is viewable (i.e., mapped and not iconified).
 
@@ -296,13 +291,13 @@ def is_viewable(conn: xcffib.Connection, win: int) -> bool:
         if attr is None:
             return False
         # MapState: 0 = Unmapped, 1 = Unviewable, 2 = Viewable
-        return attr.map_state == xcffib.xproto.MapState.Viewable
+        return attr.map_state == xproto.MapState.Viewable
     except Exception:
         return False
 
 
 def is_application_window(
-    conn: xcffib.Connection,
+    conn: Connection,
     win: int,
     atoms: AtomCache,
     min_width: int = 200,
@@ -352,7 +347,7 @@ def is_application_window(
         False,
         win,
         atoms.get("_NET_WM_WINDOW_TYPE"),
-        xcffib.xproto.Atom.ATOM,
+        xproto.Atom.ATOM,
         0,
         16,
     )
@@ -388,7 +383,7 @@ def is_application_window(
     return True
 
 
-def enumerate_all_windows(conn: xcffib.Connection) -> List[int]:
+def enumerate_all_windows(conn: Connection) -> List[int]:
     """
     Recursively collect all window IDs from the root window downwards.
 
@@ -419,7 +414,7 @@ def enumerate_all_windows(conn: xcffib.Connection) -> List[int]:
     return result
 
 
-def iter_client_windows(conn: xcffib.Connection, atoms: AtomCache) -> List[int]:
+def iter_client_windows(conn: Connection, atoms: AtomCache) -> List[int]:
     """Return top-level client windows via EWMH ``_NET_CLIENT_LIST``.
 
     Single GetProperty request instead of a recursive QueryTree walk.
@@ -431,7 +426,7 @@ def iter_client_windows(conn: xcffib.Connection, atoms: AtomCache) -> List[int]:
             False,
             root,
             atoms.get("_NET_CLIENT_LIST"),
-            xcffib.xproto.Atom.WINDOW,
+            xproto.Atom.WINDOW,
             0,
             2048,
         )
@@ -445,7 +440,7 @@ def iter_client_windows(conn: xcffib.Connection, atoms: AtomCache) -> List[int]:
 
 
 def window_info_from_handle(
-    conn: xcffib.Connection, win: int, atoms: AtomCache
+    conn: Connection, win: int, atoms: AtomCache
 ) -> Optional[WindowInfo]:
     """Build a :class:`WindowInfo` from a window ID, or ``None`` on failure."""
     geom = get_window_geometry(conn, win)

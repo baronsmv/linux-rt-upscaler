@@ -1,8 +1,7 @@
 import logging
 from typing import Optional
 
-import xcffib
-import xcffib.xproto
+from xcffib import Connection, ConnectionException, xproto
 
 from .connection import open_xcb_connection, close_xcb_connection
 from .info import AtomCache, get_window_geometry
@@ -46,7 +45,7 @@ class WindowTracker:
         self.minimized = False
 
         # XCB connection and helper objects
-        self._conn: Optional[xcffib.Connection] = None
+        self._conn: Optional[Connection] = None
         self._atoms: Optional[AtomCache] = None
         self._root: Optional[int] = None
 
@@ -114,21 +113,21 @@ class WindowTracker:
             # Lightweight call: GetWindowAttributes
             self._conn.core.GetWindowAttributes(self.handle).reply()
             return True
-        except xcffib.xproto.BadWindow:
+        except xproto.BadWindow:
             logger.debug(f"Window {self.handle:#x} no longer exists (BadWindow)")
             self.alive = False
             self.handle = 0
             return False
-        except (xcffib.xproto.BadDrawable, xcffib.ConnectionException) as e:
+        except (xproto.BadDrawable, ConnectionException) as e:
             logger.debug(f"XCB error during alive check: {e}")
-            # Could be a stale connection - attempt to reopen
+            # Could be a stale connection, attempt to reopen
             self._open_connection()
             if self._conn is not None:
                 # Retry once with new connection
                 try:
                     self._conn.core.GetWindowAttributes(self.handle).reply()
                     return True
-                except xcffib.xproto.BadWindow:
+                except xproto.BadWindow:
                     self.alive = False
                     self.handle = 0
                     return False
@@ -168,7 +167,7 @@ class WindowTracker:
             # Get window geometry (x, y, width, height)
             geom = get_window_geometry(self._conn, self.handle)
             if geom is None:
-                raise xcffib.xproto.BadWindow(self.handle)
+                raise xproto.BadWindow(self.handle)
 
             _, _, new_width, new_height = geom
 
@@ -176,17 +175,17 @@ class WindowTracker:
             attrs = self._conn.core.GetWindowAttributes(self.handle).reply()
 
             # MapState: 0 = Unmapped, 1 = Unviewable, 2 = Viewable
-            self.minimized = attrs.map_state != xcffib.xproto.MapState.Viewable
+            self.minimized = attrs.map_state != xproto.MapState.Viewable
 
             # Determine if the window is active (focused)
             self.active = self._is_active_window()
 
-        except xcffib.xproto.BadWindow:
+        except xproto.BadWindow:
             logger.debug(f"Window {self.handle:#x} no longer exists (update)")
             self.alive = False
             self.handle = 0
             return False
-        except (xcffib.xproto.BadDrawable, xcffib.ConnectionException) as e:
+        except (xproto.BadDrawable, ConnectionException) as e:
             logger.debug(f"XCB error during update: {e}, attempting reconnect")
             # Attempt to reopen the connection and retry once
             self._open_connection()
@@ -228,7 +227,7 @@ class WindowTracker:
                 False,
                 self._root,
                 self._atoms.get("_NET_ACTIVE_WINDOW"),
-                xcffib.xproto.Atom.WINDOW,
+                xproto.Atom.WINDOW,
                 0,
                 1,
             )

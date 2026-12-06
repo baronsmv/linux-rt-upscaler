@@ -3,8 +3,8 @@ import threading
 import time
 from typing import Optional
 
-import xcffib
 from PySide6.QtCore import QObject, Signal
+from xcffib import Connection, ConnectionException, xproto
 
 from .acquisition import activate_window
 from .connection import open_xcb_connection, close_xcb_connection
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 def _get_active_window_id(
-    conn: xcffib.Connection,
+    conn: Connection,
     root: int,
     atoms: AtomCache,
 ) -> Optional[int]:
@@ -34,7 +34,7 @@ def _get_active_window_id(
             False,
             root,
             atoms.get("_NET_ACTIVE_WINDOW"),
-            xcffib.xproto.Atom.WINDOW,
+            xproto.Atom.WINDOW,
             0,
             1,
         )
@@ -49,7 +49,7 @@ def _get_active_window_id(
 
 
 def _get_window_info(
-    conn: xcffib.Connection,
+    conn: Connection,
     win_handle: int,
     atoms: AtomCache,
 ) -> Optional[WindowInfo]:
@@ -166,7 +166,7 @@ class FocusMonitor(QObject):
                             # Emit signal (queued to main thread)
                             self.focus_changed.emit(win_info)
 
-                except (xcffib.ConnectionException, xcffib.xproto.BadWindow) as e:
+                except (ConnectionException, xproto.BadWindow) as e:
                     logger.warning(f"XCB connection error in focus monitor: {e}")
                     # Attempt to reconnect
                     close_xcb_connection(conn)

@@ -7,7 +7,7 @@ import struct
 import time
 from typing import Any, Callable, List, Optional, Set
 
-import xcffib
+from xcffib import Connection, xproto
 
 from .connection import close_xcb_connection, open_xcb_connection
 from .info import (
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 def list_windows(
-    conn: Optional[xcffib.Connection] = None,
+    conn: Optional[Connection] = None,
     sort_by: Optional[Callable[[WindowInfo], Any]] = lambda w: (w.title or "").lower(),
 ) -> List[WindowInfo]:
     """
@@ -54,7 +54,7 @@ def list_windows(
 
     # Get top-level client windows via EWMH _NET_CLIENT_LIST
     cookie = conn.core.GetProperty(
-        False, root, atoms.get("_NET_CLIENT_LIST"), xcffib.xproto.Atom.WINDOW, 0, 1024
+        False, root, atoms.get("_NET_CLIENT_LIST"), xproto.Atom.WINDOW, 0, 1024
     )
     reply = cookie.reply()
     if reply and reply.value_len:
@@ -118,7 +118,7 @@ def get_active_window() -> Optional[WindowInfo]:
             False,
             root,
             atoms.get("_NET_ACTIVE_WINDOW"),
-            xcffib.xproto.Atom.WINDOW,
+            xproto.Atom.WINDOW,
             0,
             1,
         )

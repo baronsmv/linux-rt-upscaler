@@ -1,15 +1,15 @@
 import logging
 from typing import Optional
 
-import xcffib
+from xcffib import Connection, connect
 
 logger = logging.getLogger(__name__)
 
 
-def open_xcb_connection() -> Optional[xcffib.Connection]:
+def open_xcb_connection() -> Optional[Connection]:
     """Open an XCB connection to the default display."""
     try:
-        conn = xcffib.connect()
+        conn = connect()
         logger.debug("Opened XCB connection")
         return conn
     except Exception as e:
@@ -17,7 +17,7 @@ def open_xcb_connection() -> Optional[xcffib.Connection]:
         return None
 
 
-def close_xcb_connection(conn: Optional[xcffib.Connection]) -> None:
+def close_xcb_connection(conn: Optional[Connection]) -> None:
     """Safely close an XCB connection."""
     if conn is not None:
         try:

@@ -2,8 +2,8 @@ import itertools
 import logging
 from typing import Dict, Optional, Tuple
 
-import xcffib
 from PySide6.QtCore import QObject, QSocketNotifier, Signal
+from xcffib import Connection, connect
 from xcffib.xproto import GrabMode, KeyPressEvent, ModMask, Setup
 
 from ..utils import KEYSYM_MAP, parse_hotkey
@@ -42,7 +42,7 @@ class HotkeyManager(QObject):
         super().__init__()
         self._config_hotkeys = config_hotkeys
         self._grabbed: Dict[Tuple[int, int], str] = {}
-        self._conn: Optional[xcffib.Connection] = None
+        self._conn: Optional[Connection] = None
         self._root: Optional[int] = None
         self._setup: Optional[Setup] = None
         self._keycode_cache: Dict[str, int] = {}
@@ -60,7 +60,7 @@ class HotkeyManager(QObject):
     def start(self) -> None:
         """Open XCB connection, grab keys, and start listening."""
         try:
-            self._conn = xcffib.connect()
+            self._conn = connect()
         except Exception as e:
             logger.error(f"Failed to open XCB connection: {e}")
             return

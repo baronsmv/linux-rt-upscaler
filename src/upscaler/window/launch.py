@@ -6,7 +6,7 @@ import subprocess
 import time
 from typing import Set, Optional, List, Sequence, Tuple
 
-import xcffib
+from xcffib import Connection
 
 from .connection import open_xcb_connection, close_xcb_connection
 from .discovery import get_all_descendant_pids
@@ -26,13 +26,13 @@ from ..utils import WindowNotFound
 logger = logging.getLogger(__name__)
 
 
-def _snapshot_viewable_windows(conn: xcffib.Connection, atoms: AtomCache) -> Set[int]:
+def _snapshot_viewable_windows(conn: Connection, atoms: AtomCache) -> Set[int]:
     """Return the set of window IDs currently mapped and viewable."""
     return {w for w in iter_client_windows(conn, atoms) if is_viewable(conn, w)}
 
 
 def _scan_pid_tree_once(
-    conn: xcffib.Connection,
+    conn: Connection,
     atoms: AtomCache,
     root_pid: int,
     baseline: Set[int],
@@ -118,7 +118,7 @@ def _find_pids_by_signature(sig: LaunchSignature, exclude_pids: Set[int]) -> Lis
 
 
 def _find_window_for_pid(
-    conn: xcffib.Connection, atoms: AtomCache, pid: int, baseline: Set[int]
+    conn: Connection, atoms: AtomCache, pid: int, baseline: Set[int]
 ) -> Optional[WindowInfo]:
     """One-shot lookup: window whose ``_NET_WM_PID`` equals *pid*."""
     for win in iter_client_windows(conn, atoms):
@@ -133,7 +133,7 @@ def _find_window_for_pid(
 
 
 def _scan_for_new_window(
-    conn: xcffib.Connection,
+    conn: Connection,
     atoms: AtomCache,
     baseline: Set[int],
     signature: LaunchSignature,
