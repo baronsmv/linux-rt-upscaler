@@ -1292,6 +1292,8 @@ Default: %(default)s (no warmup, all frames included).""",
         provided_args["log_level"] = "DEBUG"
     elif args.quiet:
         provided_args["log_level"] = "ERROR"
+    if args.program:
+        provided_args["program"] = args.program
 
     return provided_args, args.profile, args.config
 
