@@ -1,21 +1,21 @@
 import logging
 from typing import Optional, Tuple, List
 
-import xcffib
 from PySide6.QtCore import QRect
 from PySide6.QtGui import QGuiApplication, QScreen
-from xcffib.randr import Connection as RandRConnection
+from xcffib import Connection, CurrentTime
+from xcffib.randr import key
 
 logger = logging.getLogger(__name__)
 
 
-def _get_randr_connection(conn: xcffib.Connection) -> RandRConnection:
+def _get_randr_connection(conn: Connection) -> Connection:
     """Return the RandR extension connection for the given XCB connection."""
-    conn.randr = conn(xcffib.randr.key)
+    conn.randr = conn(key)
     return conn.randr
 
 
-def _list_monitor_names(conn: xcffib.Connection) -> List[str]:
+def _list_monitor_names(conn: Connection) -> List[str]:
     """
     Return a list of output names (e.g., 'HDMI-1', 'eDP-1') from RandR.
     Requires the RandR extension to be present.
@@ -25,7 +25,7 @@ def _list_monitor_names(conn: xcffib.Connection) -> List[str]:
     resources = randr.GetScreenResources(root).reply()
     names = []
     for output_id in resources.outputs:
-        output_info = randr.GetOutputInfo(output_id, xcffib.CurrentTime).reply()
+        output_info = randr.GetOutputInfo(output_id, CurrentTime).reply()
         if output_info and output_info.name_len:
             name = bytes(output_info.name).decode("utf-8")
             names.append(name)

@@ -3,10 +3,20 @@ from __future__ import annotations
 import logging
 from typing import Optional, Tuple
 
-import xcffib
-import xcffib.xproto
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
+from xcffib import Connection
+from xcffib.xproto import (
+    ButtonPressEvent,
+    ButtonReleaseEvent,
+    EnterNotifyEvent,
+    EventMask,
+    LeaveNotifyEvent,
+    NotifyDetail,
+    MotionNotifyEvent,
+    NotifyMode,
+    Time,
+)
 
 from ..window import close_xcb_connection, open_xcb_connection
 
@@ -53,7 +63,7 @@ class X11EventForwarder:
     def __init__(self) -> None:
         """Create an X11EventForwarder and open an XCB connection."""
         self.enabled: bool = True
-        self.conn: Optional[xcffib.Connection] = None
+        self.conn: Optional[Connection] = None
         self.target_handle: Optional[int] = None
         self._root: Optional[int] = None
 
@@ -212,9 +222,9 @@ class X11EventForwarder:
             return
 
         root_origin_x, root_origin_y = self._get_target_root_origin()
-        enter_event = xcffib.xproto.EnterNotifyEvent.synthetic(
-            detail=xcffib.xproto.NotifyDetail.Nonlinear,
-            time=xcffib.xproto.Time.CurrentTime,
+        enter_event = EnterNotifyEvent.synthetic(
+            detail=NotifyDetail.Nonlinear,
+            time=Time.CurrentTime,
             root=self._root,
             event=self.target_handle,
             child=0,
@@ -223,10 +233,10 @@ class X11EventForwarder:
             event_x=target_x,
             event_y=target_y,
             state=self._get_current_state(),
-            mode=xcffib.xproto.NotifyMode.Normal,
+            mode=NotifyMode.Normal,
             same_screen_focus=1,
         )
-        self._send_event(enter_event.pack(), xcffib.xproto.EventMask.EnterWindow)
+        self._send_event(enter_event.pack(), EventMask.EnterWindow)
 
     def _send_leave_notify(self) -> None:
         """Send a LeaveNotify event for the target window."""
@@ -234,9 +244,9 @@ class X11EventForwarder:
             return
 
         root_origin_x, root_origin_y = self._get_target_root_origin()
-        leave_event = xcffib.xproto.LeaveNotifyEvent.synthetic(
-            detail=xcffib.xproto.NotifyDetail.Nonlinear,
-            time=xcffib.xproto.Time.CurrentTime,
+        leave_event = LeaveNotifyEvent.synthetic(
+            detail=NotifyDetail.Nonlinear,
+            time=Time.CurrentTime,
             root=self._root,
             event=self.target_handle,
             child=0,
@@ -245,10 +255,10 @@ class X11EventForwarder:
             event_x=0,
             event_y=0,
             state=self._get_current_state(),
-            mode=xcffib.xproto.NotifyMode.Normal,
+            mode=NotifyMode.Normal,
             same_screen_focus=1,
         )
-        self._send_event(leave_event.pack(), xcffib.xproto.EventMask.LeaveWindow)
+        self._send_event(leave_event.pack(), EventMask.LeaveWindow)
 
     # ------------------------------------------------------------------
     # Mouse event forwarding
@@ -290,9 +300,9 @@ class X11EventForwarder:
         state = self._get_current_state()
         root_origin_x, root_origin_y = self._get_target_root_origin()
 
-        motion_event = xcffib.xproto.MotionNotifyEvent.synthetic(
+        motion_event = MotionNotifyEvent.synthetic(
             detail=0,  # not used for motion
-            time=xcffib.xproto.Time.CurrentTime,
+            time=Time.CurrentTime,
             root=self._root,
             event=self.target_handle,
             child=0,
@@ -303,11 +313,7 @@ class X11EventForwarder:
             state=state,
             same_screen=True,
         )
-        mask = (
-            xcffib.xproto.EventMask.ButtonPress
-            | xcffib.xproto.EventMask.ButtonRelease
-            | xcffib.xproto.EventMask.PointerMotion
-        )
+        mask = EventMask.ButtonPress | EventMask.ButtonRelease | EventMask.PointerMotion
         self._send_event(motion_event.pack(), mask)
 
     def forward_leave(self) -> None:
@@ -346,9 +352,9 @@ class X11EventForwarder:
         root_origin_x, root_origin_y = self._get_target_root_origin()
 
         if press:
-            event = xcffib.xproto.ButtonPressEvent.synthetic(
+            event = ButtonPressEvent.synthetic(
                 detail=x11_button,
-                time=xcffib.xproto.Time.CurrentTime,
+                time=Time.CurrentTime,
                 root=self._root,
                 event=self.target_handle,
                 child=0,
@@ -359,11 +365,11 @@ class X11EventForwarder:
                 state=state,
                 same_screen=True,
             )
-            mask = xcffib.xproto.EventMask.ButtonPress
+            mask = EventMask.ButtonPress
         else:
-            event = xcffib.xproto.ButtonReleaseEvent.synthetic(
+            event = ButtonReleaseEvent.synthetic(
                 detail=x11_button,
-                time=xcffib.xproto.Time.CurrentTime,
+                time=Time.CurrentTime,
                 root=self._root,
                 event=self.target_handle,
                 child=0,
@@ -374,7 +380,7 @@ class X11EventForwarder:
                 state=state,
                 same_screen=True,
             )
-            mask = xcffib.xproto.EventMask.ButtonRelease
+            mask = EventMask.ButtonRelease
 
         self._send_event(event.pack(), mask)
 
@@ -412,9 +418,9 @@ class X11EventForwarder:
 
         for _ in range(steps):
             # ButtonPress
-            press_event = xcffib.xproto.ButtonPressEvent.synthetic(
+            press_event = ButtonPressEvent.synthetic(
                 detail=button,
-                time=xcffib.xproto.Time.CurrentTime,
+                time=Time.CurrentTime,
                 root=self._root,
                 event=self.target_handle,
                 child=0,
@@ -425,12 +431,12 @@ class X11EventForwarder:
                 state=state,
                 same_screen=True,
             )
-            self._send_event(press_event.pack(), xcffib.xproto.EventMask.ButtonPress)
+            self._send_event(press_event.pack(), EventMask.ButtonPress)
 
             # ButtonRelease
-            release_event = xcffib.xproto.ButtonReleaseEvent.synthetic(
+            release_event = ButtonReleaseEvent.synthetic(
                 detail=button,
-                time=xcffib.xproto.Time.CurrentTime,
+                time=Time.CurrentTime,
                 root=self._root,
                 event=self.target_handle,
                 child=0,
@@ -441,6 +447,4 @@ class X11EventForwarder:
                 state=state,
                 same_screen=True,
             )
-            self._send_event(
-                release_event.pack(), xcffib.xproto.EventMask.ButtonRelease
-            )
+            self._send_event(release_event.pack(), EventMask.ButtonRelease)

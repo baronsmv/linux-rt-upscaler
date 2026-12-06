@@ -6,7 +6,7 @@ import subprocess
 import time
 from typing import List, Optional, Tuple, TYPE_CHECKING
 
-from xcffib import xproto
+from xcffib.xproto import InputFocus, Time
 
 from .connection import close_xcb_connection, open_xcb_connection
 from .discovery import list_windows, get_active_window, find_window_by_title
@@ -127,9 +127,7 @@ def activate_window(win_handle: int) -> None:
 
     try:
         conn.core.SetInputFocus(
-            revert_to=xproto.InputFocus.Parent,
-            focus=win_handle,
-            time=xproto.Time.CurrentTime,
+            revert_to=InputFocus.Parent, focus=win_handle, time=Time.CurrentTime
         )
         conn.flush()
         logger.debug(f"Focused window {win_handle:#x} (raise not guaranteed)")

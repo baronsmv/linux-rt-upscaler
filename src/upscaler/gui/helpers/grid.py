@@ -3,9 +3,9 @@ from __future__ import annotations
 import logging
 from typing import List, Optional, TYPE_CHECKING
 
-import xcffib
 from PySide6.QtCore import QCoreApplication, QTimer
 from PySide6.QtWidgets import QMessageBox
+from xcffib import Connection
 
 from ...window import (
     close_xcb_connection,
@@ -56,7 +56,7 @@ class WindowGridManager:
         self._view = view
         self._filter_bar = filter_bar
 
-        self._conn: Optional[xcffib.Connection] = None
+        self._conn: Optional[Connection] = None
         self._own_handle: int = 0
 
         # Auto-refresh timer

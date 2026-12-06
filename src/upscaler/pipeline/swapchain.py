@@ -3,10 +3,10 @@ import threading
 import time
 from typing import Optional
 
-import xcffib
 from xcffib import ffi
 
 from ..vulkan import Swapchain, Texture2D, get_current_device
+from ..window import close_xcb_connection, open_xcb_connection
 
 logger = logging.getLogger(__name__)
 
@@ -57,10 +57,9 @@ class SwapchainManager:
         self._lock = threading.Lock()
 
         # Open dedicated XCB connection for Vulkan surface
-        try:
-            self._xcb_conn = xcffib.connect()
-        except Exception as e:
-            raise RuntimeError(f"Failed to open XCB connection: {e}") from e
+        self._xcb_conn = open_xcb_connection()
+        if self._xcb_conn is None:
+            raise RuntimeError("Failed to open XCB connection for swapchain")
 
         # Extract raw pointer as integer for Vulkan surface creation
         self._xcb_conn_ptr = int(ffi.cast("uintptr_t", self._xcb_conn._conn))
@@ -162,12 +161,9 @@ class SwapchainManager:
         """Close the XCB connection and release Vulkan resources."""
         with self._lock:
             self._swapchain = None
-            if hasattr(self, "_xcb_conn") and self._xcb_conn:
-                try:
-                    self._xcb_conn.disconnect()
-                except Exception as e:
-                    logger.warning("Error closing XCB connection: '%s'", e)
-                self._xcb_conn = None
+            close_xcb_connection(self._xcb_conn)
+            self._xcb_conn = None
+            self._xcb_conn_ptr = 0
         logger.debug("SwapchainManager closed")
 
     # ----------------------------------------------------------------------

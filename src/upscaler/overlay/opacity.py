@@ -2,10 +2,10 @@ import logging
 import time
 from typing import Optional, Tuple
 
-import xcffib
-import xcffib.xproto
 from PySide6.QtCore import QObject
 from PySide6.QtGui import QCursor
+from xcffib import Connection, ConnectionException
+from xcffib.xproto import BadDrawable, BadWindow
 
 from ..window import WindowInfo, open_xcb_connection, close_xcb_connection
 
@@ -58,7 +58,7 @@ class OpacityController(QObject):
         self.max_opacity = min(max(max_opacity, 0.0), 1.0)
 
         # XCB connection and related objects
-        self._conn: Optional[xcffib.Connection] = None
+        self._conn: Optional[Connection] = None
         self._root: Optional[int] = None
 
         # Throttling
@@ -132,7 +132,7 @@ class OpacityController(QObject):
             opacity = self.max_opacity if inside else self.min_opacity
             self.overlay.setWindowOpacity(opacity)
 
-        except (xcffib.ConnectionException, xcffib.xproto.BadWindow) as e:
+        except (ConnectionException, BadWindow) as e:
             logger.debug(f"XCB error in opacity update: {e}, reopening connection")
             self.close()
             self._open_connection()
@@ -175,7 +175,7 @@ class OpacityController(QObject):
 
             return trans.dst_x, trans.dst_y, geom.width, geom.height
 
-        except (xcffib.xproto.BadWindow, xcffib.xproto.BadDrawable):
+        except (BadWindow, BadDrawable):
             logger.debug(f"Target window {self.target_handle:#x} no longer exists")
             return None, None, 0, 0
         except Exception as e:
