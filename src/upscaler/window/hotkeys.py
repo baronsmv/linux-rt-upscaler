@@ -3,9 +3,10 @@ import logging
 from typing import Dict, Optional, Tuple
 
 from PySide6.QtCore import QObject, QSocketNotifier, Signal
-from xcffib import Connection, connect
+from xcffib import Connection
 from xcffib.xproto import GrabMode, KeyPressEvent, ModMask, Setup
 
+from .connection import open_xcb_connection, close_xcb_connection
 from ..utils import KEYSYM_MAP, parse_hotkey
 
 logger = logging.getLogger(__name__)
@@ -59,10 +60,9 @@ class HotkeyManager(QObject):
 
     def start(self) -> None:
         """Open XCB connection, grab keys, and start listening."""
-        try:
-            self._conn = connect()
-        except Exception as e:
-            logger.error(f"Failed to open XCB connection: {e}")
+        self._conn = open_xcb_connection()
+        if self._conn is None:
+            logger.warning("Hotkey manager disabled: no XCB connection")
             return
 
         self._setup = self._conn.get_setup()
@@ -82,8 +82,10 @@ class HotkeyManager(QObject):
             self._socket_notifier = None
 
         self._ungrab_keys()
-        self._conn.disconnect()
+        close_xcb_connection(self._conn)
         self._conn = None
+        self._setup = None
+        self._root = None
         logger.debug("XCB hotkey manager stopped")
 
     def _grab_keys(self) -> None:
