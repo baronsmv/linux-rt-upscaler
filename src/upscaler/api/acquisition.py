@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 from typing import List, Optional, Tuple
 
@@ -15,6 +16,7 @@ from ..window import (
     find_window_by_title as _find_window_by_title,
     get_active_window as _get_active_window,
     get_window_class as _get_window_class,
+    launch_and_find_window as _launch_and_find_window,
     list_windows as _list_windows,
     open_xcb_connection as _open_xcb_connection,
 )
@@ -174,41 +176,38 @@ def launch_window(
     is terminated.
 
     Args:
-        program: List of command and arguments (e.g., `["myapp", "--flag"]`).
-        pid_timeout: Seconds to spend in the PID phase.
-        class_hint: Optional substring for class phase.
-        class_timeout: Seconds to spend in the class phase.
-        total_timeout: Maximum total wait time. ``None`` means no limit.
-        starting_phase: 1 for PID first, 2 for class first.
+        program: List of command and arguments
+            (e.g., `["steam", "steam://rungameid/802880"]`).
+        pid_timeout: Upper bound for the initial process-tree search. Kept
+            short (capped at ~2 s internally) because launchers fail over
+            almost immediately.
+        class_hint: WM_CLASS substring for the class-based fallback.
+            Defaults to the basename of ``program[0]``.
+        class_timeout: Retained for API compatibility. Unused; the whole
+            search is bounded by ``total_timeout``.
+        total_timeout: Maximum total wait time. ``None`` is treated as
+            ``60.0``.
+        starting_phase: Retained for API compatibility. ``1`` (default)
+            runs the full phased search; ``2`` skips the process-tree
+            phase.
 
     Returns:
         A tuple `(WindowInfo, subprocess.Popen)`.
 
     Raises:
-        WindowNotFound: If no window appears within the timeout or the program
-            fails to start.
+        WindowNotFound: If no window appears within the timeout or the
+            program fails to start.
+        ValueError: If ``program`` is empty.
     """
     if not program:
         raise ValueError("The 'program' list must not be empty.")
-
-    proc = subprocess.Popen(program)
-    try:
-        win_info = _find_window_by_pid(
-            proc.pid,
-            pid_timeout=pid_timeout,
-            class_hint=class_hint,
-            class_timeout=class_timeout,
-            total_timeout=total_timeout,
-            starting_phase=starting_phase,
-        )
-        return win_info, proc
-    except WindowNotFound:
-        proc.terminate()
-        proc.wait()
-        raise
-    except Exception as e:
-        proc.terminate()
-        proc.wait()
-        raise WindowNotFound(
-            f"Failed to find window for program '{program}': {e}"
-        ) from e
+    if class_hint is None:
+        class_hint = os.path.basename(program[0])
+    return _launch_and_find_window(
+        program=program,
+        pid_timeout=pid_timeout,
+        class_hint=class_hint,
+        class_timeout=class_timeout,
+        total_timeout=total_timeout,
+        starting_phase=starting_phase,
+    )
