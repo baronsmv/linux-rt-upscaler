@@ -1,0 +1,352 @@
+from __future__ import annotations
+
+import logging
+import os
+import subprocess
+import time
+from typing import Set, Optional, List, Tuple
+
+import xcffib
+
+from .connection import open_xcb_connection, close_xcb_connection
+from .discovery import get_all_descendant_pids
+from .info import (
+    AtomCache,
+    WindowInfo,
+    get_window_class,
+    get_window_pid,
+    is_application_window,
+    is_viewable,
+    iter_client_windows,
+    window_info_from_handle,
+)
+from .signatures import LaunchSignature, extract_signature
+from ..utils import WindowNotFound
+
+logger = logging.getLogger(__name__)
+
+
+def _snapshot_viewable_windows(conn: xcffib.Connection, atoms: AtomCache) -> Set[int]:
+    """Return the set of window IDs currently mapped and viewable."""
+    return {w for w in iter_client_windows(conn, atoms) if is_viewable(conn, w)}
+
+
+def _scan_pid_tree_once(
+    conn: xcffib.Connection, atoms: AtomCache, root_pid: int, baseline: Set[int]
+) -> Optional[WindowInfo]:
+    """Find a viewable window whose ``_NET_WM_PID`` is a descendant of root_pid."""
+    tree = get_all_descendant_pids(root_pid)
+    if not tree:
+        return None
+    for win in iter_client_windows(conn, atoms):
+        if win in baseline or not is_viewable(conn, win):
+            continue
+        if get_window_pid(conn, win, atoms) in tree:
+            info = window_info_from_handle(conn, win, atoms)
+            if info is not None:
+                return info
+    return None
+
+
+def _find_pids_by_signature(sig: LaunchSignature, exclude_pids: Set[int]) -> List[int]:
+    """Return PIDs matching sig, the newest first."""
+    env_needles = [
+        f"{k}={v}".encode("utf-8", "ignore") for k, v in sig.env_keys.items()
+    ]
+    cmd_needles = [t.lower().encode("utf-8", "ignore") for t in sig.cmdline_tokens if t]
+    if not env_needles and not cmd_needles:
+        return []
+
+    matches: List[Tuple[int, int]] = []
+    try:
+        pid_entries = os.listdir("/proc")
+    except OSError:
+        return []
+
+    for pid_str in pid_entries:
+        if not pid_str.isdigit():
+            continue
+        pid = int(pid_str)
+        if pid in exclude_pids:
+            continue
+        try:
+            if env_needles:
+                try:
+                    env = open(f"/proc/{pid}/environ", "rb").read()
+                except (FileNotFoundError, ProcessLookupError):
+                    continue
+                if not any(n in env for n in env_needles):
+                    continue
+            if cmd_needles:
+                try:
+                    cmd = open(f"/proc/{pid}/cmdline", "rb").read().lower()
+                except (FileNotFoundError, ProcessLookupError):
+                    continue
+                if not any(n in cmd for n in cmd_needles):
+                    continue
+
+            try:
+                with open(f"/proc/{pid}/stat", "rb") as f:
+                    stat = f.read()
+                close_paren = stat.rfind(b")")
+                if close_paren >= 0:
+                    fields = stat[close_paren + 2 :].split(b" ")
+                    starttime = int(fields[19])
+                else:
+                    starttime = 0
+            except (FileNotFoundError, ValueError, IndexError):
+                starttime = 0
+            matches.append((starttime, pid))
+        except PermissionError:
+            continue
+
+    matches.sort(reverse=True)
+    return [pid for _, pid in matches]
+
+
+def _find_window_for_pid(
+    conn: xcffib.Connection, atoms: AtomCache, pid: int, baseline: Set[int]
+) -> Optional[WindowInfo]:
+    """One-shot lookup: window whose ``_NET_WM_PID`` equals *pid*."""
+    for win in iter_client_windows(conn, atoms):
+        if win in baseline or not is_viewable(conn, win):
+            continue
+        if get_window_pid(conn, win, atoms) != pid:
+            continue
+        info = window_info_from_handle(conn, win, atoms)
+        if info is not None:
+            return info
+    return None
+
+
+def _scan_for_new_window(
+    conn: xcffib.Connection,
+    atoms: AtomCache,
+    baseline: Set[int],
+    signature: LaunchSignature,
+    class_hint: Optional[str],
+    target_pids: Set[int],
+) -> Optional[WindowInfo]:
+    """Return a window that matches the launch signature."""
+    exclude_lower = {c.lower() for c in signature.exclude_classes}
+    hint_lower = class_hint.lower() if class_hint else None
+    target_classes = {c.lower() for c in signature.target_wm_classes}
+
+    # --- Specific-target mode: positive match only ---------------------
+    if signature.has_specific_target():
+        for win in iter_client_windows(conn, atoms):
+            if not is_viewable(conn, win):
+                continue
+            klass = get_window_class(conn, win, atoms)
+            inst_lower = klass[0].lower() if klass else ""
+            cls_lower = klass[1].lower() if klass else ""
+
+            if target_classes and (
+                inst_lower in target_classes or cls_lower in target_classes
+            ):
+                info = window_info_from_handle(conn, win, atoms)
+                if info:
+                    return info
+
+            if target_pids:
+                win_pid = get_window_pid(conn, win, atoms)
+                if win_pid in target_pids:
+                    info = window_info_from_handle(conn, win, atoms)
+                    if info:
+                        return info
+        return None
+
+    # --- Generic mode: new-window diff + optional class hint -----------
+    new_win: Optional[int] = None
+    hint_win: Optional[int] = None
+    for win in iter_client_windows(conn, atoms):
+        if not is_viewable(conn, win):
+            continue
+        is_baseline = win in baseline
+        klass = get_window_class(conn, win, atoms)
+        inst_lower = klass[0].lower() if klass else ""
+        cls_lower = klass[1].lower() if klass else ""
+
+        if (
+            new_win is None
+            and not is_baseline
+            and is_application_window(conn, win, atoms)
+            and not (
+                exclude_lower
+                and (inst_lower in exclude_lower or cls_lower in exclude_lower)
+            )
+        ):
+            new_win = win
+
+        if hint_win is None and hint_lower:
+            if is_baseline:
+                continue
+            if exclude_lower and (
+                inst_lower in exclude_lower or cls_lower in exclude_lower
+            ):
+                continue
+            if hint_lower in inst_lower or hint_lower in cls_lower:
+                hint_win = win
+
+        if new_win is not None and (hint_win is not None or not hint_lower):
+            break
+
+    target = new_win if new_win is not None else hint_win
+    return window_info_from_handle(conn, target, atoms) if target else None
+
+
+def _safe_terminate(proc: subprocess.Popen, timeout: float = 3.0) -> None:
+    """Terminate a spawned process, tolerating an already-exited child."""
+    if proc.poll() is not None:
+        return
+    try:
+        proc.terminate()
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        logger.warning(
+            "Process %d did not exit within %.1fs, sending SIGKILL",
+            proc.pid,
+            timeout,
+        )
+        try:
+            proc.kill()
+            proc.wait(timeout=timeout)
+        except (ProcessLookupError, subprocess.TimeoutExpired):
+            pass
+
+
+def launch_and_find_window(
+    program: List[str],
+    pid_timeout: float = 5,
+    class_hint: Optional[str] = None,
+    class_timeout: float = 5,
+    total_timeout: Optional[float] = 60,
+    starting_phase: int = 1,
+) -> Tuple[WindowInfo, subprocess.Popen]:
+    """
+    Launch a program and locate the window it produces.
+
+    Args:
+        program: Full command line (``["steam", "steam://rungameid/…"]``).
+        pid_timeout: Upper bound for Phase A. Capped at 2s.
+        class_hint: WM_CLASS substring for Phase D. Defaults to the
+            basename of ``program[0]``.
+        class_timeout: TODO: Unused, remove it later.
+        total_timeout: Overall deadline. ``None`` is treated as 60 s.
+        starting_phase: TODO: Unused, remove it later.
+
+    Returns:
+        ``(WindowInfo, Popen)`` on success.
+
+    Raises:
+        WindowNotFound: If no matching window appears within
+            *total_timeout*, or the program fails to launch.
+    """
+    if not program:
+        raise WindowNotFound("No program specified.")
+    if total_timeout is None:
+        total_timeout = 60.0
+
+    signature = extract_signature(program)
+
+    conn = open_xcb_connection()
+    if conn is None:
+        raise WindowNotFound("Failed to open XCB connection for window search")
+
+    try:
+        atoms = AtomCache(conn)
+        baseline = _snapshot_viewable_windows(conn, atoms)
+        logger.debug(
+            "Launch signature: launcher=%s, specific=%s, baseline=%d windows",
+            signature.launcher,
+            signature.has_specific_target(),
+            len(baseline),
+        )
+
+        if class_hint is None:
+            class_hint = os.path.basename(program[0])
+
+        logger.info("Launching: %s", " ".join(program))
+        try:
+            proc = subprocess.Popen(program)
+        except OSError as e:
+            raise WindowNotFound(f"Failed to launch {program[0]!r}: {e}") from e
+
+        try:
+            # Bounded process-tree scan method
+            if starting_phase == 1:
+                deadline = time.monotonic() + min(pid_timeout, 2.0)
+                while time.monotonic() < deadline:
+                    win = _scan_pid_tree_once(conn, atoms, proc.pid, baseline)
+                    if win is not None:
+                        logger.debug(
+                            "Phase A hit: '%s' (%dx%d)",
+                            win.title,
+                            win.width,
+                            win.height,
+                        )
+                        return win, proc
+                    time.sleep(0.2)
+
+            # Iterative method, bounded by total_timeout
+            overall_deadline = time.monotonic() + total_timeout
+            exclude_pids = {os.getpid(), proc.pid}
+            candidate_pids: List[int] = []
+            known_pids: Set[int] = set()
+            last_sig_scan = 0.0
+            sig_scan_interval = 0.5
+
+            while time.monotonic() < overall_deadline:
+                now = time.monotonic()
+
+                # Signature-based /proc scan
+                if signature.has_specific_target():
+                    if now - last_sig_scan >= sig_scan_interval:
+                        last_sig_scan = now
+                        for pid in _find_pids_by_signature(signature, exclude_pids):
+                            if pid not in known_pids:
+                                known_pids.add(pid)
+                                candidate_pids.append(pid)
+                        if candidate_pids:
+                            sig_scan_interval = 2.0
+                            logger.debug("Phase B candidates: %s", candidate_pids)
+
+                    for pid in candidate_pids:
+                        win = _find_window_for_pid(conn, atoms, pid, baseline)
+                        if win is not None:
+                            logger.debug(
+                                "Phase B hit (pid=%d): '%s' (%dx%d)",
+                                pid,
+                                win.title,
+                                win.width,
+                                win.height,
+                            )
+                            return win, proc
+
+                # New-window diff and class hint
+                win = _scan_for_new_window(
+                    conn, atoms, baseline, signature, class_hint, set(candidate_pids)
+                )
+                if win is not None:
+                    logger.debug(
+                        "Phase C/D hit: '%s' (%dx%d)", win.title, win.width, win.height
+                    )
+                    return win, proc
+
+                time.sleep(0.2)
+
+            raise WindowNotFound(
+                f"No matching window appeared within {total_timeout:.0f}s "
+                f"(launcher={signature.launcher})."
+            )
+
+        except WindowNotFound:
+            _safe_terminate(proc)
+            raise
+        except Exception as e:
+            _safe_terminate(proc)
+            raise WindowNotFound(f"Failed to find window for program: {e}") from e
+
+    finally:
+        close_xcb_connection(conn)
+        logger.debug("Closed XCB connection after window search")

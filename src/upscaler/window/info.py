@@ -417,3 +417,40 @@ def enumerate_all_windows(conn: xcffib.Connection) -> List[int]:
 
     recurse(root)
     return result
+
+
+def iter_client_windows(conn: xcffib.Connection, atoms: AtomCache) -> List[int]:
+    """Return top-level client windows via EWMH ``_NET_CLIENT_LIST``.
+
+    Single GetProperty request instead of a recursive QueryTree walk.
+    Falls back to ``enumerate_all_windows`` when EWMH is unavailable.
+    """
+    try:
+        root = conn.get_setup().roots[0].root
+        cookie = conn.core.GetProperty(
+            False,
+            root,
+            atoms.get("_NET_CLIENT_LIST"),
+            xcffib.xproto.Atom.WINDOW,
+            0,
+            2048,
+        )
+        reply = cookie.reply()
+        if reply and reply.value_len:
+            data = reply.value.buf()
+            return list(struct.unpack(f"<{len(data)//4}I", data))
+    except Exception as e:
+        logger.debug("_NET_CLIENT_LIST lookup failed (%s); falling back", e)
+    return enumerate_all_windows(conn)
+
+
+def window_info_from_handle(
+    conn: xcffib.Connection, win: int, atoms: AtomCache
+) -> Optional[WindowInfo]:
+    """Build a :class:`WindowInfo` from a window ID, or ``None`` on failure."""
+    geom = get_window_geometry(conn, win)
+    if geom is None:
+        return None
+    _, _, w, h = geom
+    name = get_window_name(conn, win, atoms) or "unknown"
+    return WindowInfo(win, w, h, name)
