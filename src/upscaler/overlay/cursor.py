@@ -28,6 +28,8 @@ DEFAULT_CURSOR_SIZE = 24
 DEFAULT_XCURSOR_PHYSICAL = 48
 THEME_LOAD_MULT = 2
 FALLBACK_CURSOR_NAME = "left_ptr"
+RETRY_INTERVAL_MS = 200
+MAX_CURSOR_RETRIES = 50
 
 
 def _bbox_via_pillow(img: QImage) -> Optional[Tuple[int, int, int, int]]:
@@ -44,9 +46,9 @@ def _bbox_via_pillow(img: QImage) -> Optional[Tuple[int, int, int, int]]:
         pil_alpha = _PILImage.frombytes("L", (w, h), data)
         bbox = pil_alpha.getbbox()
         if bbox is None:
-            return None
+            return 0, 0, 0, 0
         left, upper, right, lower = bbox
-        return (left, upper, right - left, lower - upper)
+        return left, upper, right - left, lower - upper
     except Exception as e:
         logger.debug("Pillow bbox failed: %s", e)
         return None
@@ -75,8 +77,8 @@ def _bbox_via_qimage(img: QImage) -> Tuple[int, int, int, int]:
                 if y > max_y:
                     max_y = y
     if max_x < min_x or max_y < min_y:
-        return (0, 0, w, h)
-    return (min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
+        return 0, 0, 0, 0
+    return min_x, min_y, max_x - min_x + 1, max_y - min_y + 1
 
 
 def _visible_bbox(pixmap: QPixmap) -> Tuple[int, int, int, int]:
@@ -92,6 +94,13 @@ def _visible_bbox(pixmap: QPixmap) -> Tuple[int, int, int, int]:
     return _bbox_via_qimage(img)
 
 
+def _is_empty_cursor(pixmap: QPixmap) -> bool:
+    """True if the pixmap has no visible pixels (fully transparent)."""
+    if pixmap.isNull():
+        return True
+    return _visible_bbox(pixmap)[2] <= 0
+
+
 def _build_cursor(
     pixmap: QPixmap,
     xhot: int,
@@ -100,10 +109,12 @@ def _build_cursor(
     dpr: float,
 ) -> QCursor:
     """Crop padding, scale so the visible glyph's max dimension is exact."""
-    # Crop to visible bbox
+    if pixmap.isNull() or pixmap.width() <= 0 or pixmap.height() <= 0:
+        return QCursor(Qt.ArrowCursor)
+
     bx, by, bw, bh = _visible_bbox(pixmap)
     if bw <= 0 or bh <= 0:
-        bx, by, bw, bh = 0, 0, pixmap.width(), pixmap.height()
+        return QCursor(Qt.ArrowCursor)
 
     if (bx, by, bw, bh) != (0, 0, pixmap.width(), pixmap.height()):
         pixmap = pixmap.copy(bx, by, bw, bh)
@@ -369,6 +380,11 @@ class CursorTracker:
         self._config = config
         self._fetcher = CursorFetcher()
         self.last_cursor: Optional[QCursor] = None
+        self._retry_count = 0
+        self._retry_timer = QTimer()
+        self._retry_timer.setSingleShot(True)
+        self._retry_timer.setInterval(RETRY_INTERVAL_MS)
+        self._retry_timer.timeout.connect(self._grab_fetch)
         self._enabled = (
             self._fetcher.available and config.hide_cursor != 0 and config.custom_cursor
         )
@@ -384,16 +400,40 @@ class CursorTracker:
         QTimer.singleShot(0, self._grab_fetch)
 
     def _grab_fetch(self) -> None:
+        if self._retry_timer.isActive():
+            self._retry_timer.stop()
         handle = self._forwarder.target_handle
         if not handle:
             return
 
         serial, pixmap, xhot, yhot = self._fetcher.fetch_from_target(handle)
+        reason: Optional[str] = None
         if pixmap is None:
-            logger.debug("Startup fetch failed; installing theme fallback")
+            reason = "grab failed"
+        elif _is_empty_cursor(pixmap):
+            reason = "empty cursor"
+
+        if reason is not None:
+            if self._retry_count < MAX_CURSOR_RETRIES:
+                self._retry_count += 1
+                logger.debug(
+                    "Cursor: %s (attempt %d/%d), retrying in %d ms",
+                    reason,
+                    self._retry_count,
+                    MAX_CURSOR_RETRIES,
+                    RETRY_INTERVAL_MS,
+                )
+                self._retry_timer.start()
+                return
+            logger.debug(
+                "Cursor: %s after %d retries, installing fallback",
+                reason,
+                MAX_CURSOR_RETRIES,
+            )
             self._install_fallback()
             return
 
+        self._retry_count = 0
         dpr = max(1.0, self._overlay.display_scale_factor)
         logical = self._resolve_cursor_size()
         self.last_cursor = _build_cursor(pixmap, xhot, yhot, logical, dpr)
@@ -425,6 +465,13 @@ class CursorTracker:
         self.last_cursor = _build_cursor(pixmap, xhot, yhot, logical, dpr)
         if not self._overlay.cursor_hidden:
             self._overlay.setCursor(self.last_cursor)
+        logger.debug(
+            "Fallback cursor installed: pixmap=%dx%d logical=%d dpr=%.2f",
+            pixmap.width(),
+            pixmap.height(),
+            logical,
+            dpr,
+        )
 
     def _resolve_cursor_size(self) -> int:
         """Logical cursor size (visible glyph, in screen points)."""
@@ -498,6 +545,7 @@ class CursorTracker:
     def request_refresh(self) -> None:
         """Re-fetch on target change (a safe, transitional moment)."""
         if self._enabled:
+            self._retry_count = 0
             QTimer.singleShot(0, self._grab_fetch)
 
     def reset(self) -> None:
@@ -505,5 +553,7 @@ class CursorTracker:
         self._overlay.setCursor(Qt.ArrowCursor)
 
     def stop(self) -> None:
+        if self._retry_timer.isActive():
+            self._retry_timer.stop()
         self._fetcher.close()
         logger.debug("CursorTracker stopped")
