@@ -180,23 +180,19 @@ scale_factor: null
 overlay_mode: always-on-top
 
 # Enable the target window's cursor in the overlay.
-# When true, the upscaler reads the target's cursor image and uses it.
+# When true, the upscaler reads the target's cursor once at startup and
+# again on window switch, then displays it in the overlay at the system
+# cursor size. Changes during play are not tracked (X11 limitation:
+# reading a window's cursor requires a pointer grab, which disrupts the
+# target's input if repeated).
 # Default: true
 custom_cursor: true
 
-# Manual scale multiplier for the target window's cursor.
-#   - null  : match the upscaled content's scale, capped at 2x (recommended)
-#   - 1.0   : native, no scaling (the source cursor's physical size)
-#   - float : manual multiplier (e.g. 1.5, 2.0)
-# Default: null (auto-scale)
-cursor_scale: null
-
-# Seconds of mouse inactivity before a pending cursor change is fetched from
-# the target window. This is disabled if hide_cursor is not null.
-# The fetch requires a pointer grab, which can generate a EnterNotify
-# on the target (usually imperceptible).
-# Default: 5.0
-cursor_idle_delay: 5.0
+# Cursor size override, in logical pixels of the visible glyph.
+#   - null : match the system cursor's visible size (recommended).
+#   - int  : target visible-glyph size in logical pixels.
+# Default: null (auto)
+cursor_size: null
 
 # Milliseconds of inactivity before the cursor is hidden (0 = always hidden).
 # Default: null (never hide)
