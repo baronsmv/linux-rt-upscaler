@@ -141,7 +141,29 @@ Default: '~/.config/linux-rt-upscaler/config.yaml'.""",
     )
 
     # Program argument
-    parser.add_argument("program", nargs="*", help="Program to launch and scale.")
+    parser.add_argument(
+        "program",
+        nargs="*",
+        metavar="PROGRAM [ARGS...]",
+        help="""Optional program to launch and upscale.
+
+Place it after '--' so any flags meant for the program (and not
+for upscale) are passed to it:
+
+  upscale -m 8x32 -- mpv --fullscreen video.mkv
+
+Launchers work the same way:
+
+  upscale -- steam -applaunch GAME_ID
+  upscale -- lutris lutris:rungameid/GAME_ID
+  upscale -- heroic heroic://launch/GAME_ID
+  upscale -- wine /path/to/game.exe
+  upscale -- bottles-cli run -b bottle -e game.exe
+
+If omitted, the target is chosen by --select, --daemon,
+--target-title{-regex}, or (by default) the currently
+active window after --target-delay seconds.""",
+    )
 
     # ----------------------------------------------------------------------
     # Target Selection section
