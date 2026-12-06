@@ -400,6 +400,8 @@ class OverlayWindow(QMainWindow):
         if self._should_forward:
             self._apply_current_cursor()
             self._start_keepalive()
+            if self._cursor_tracker and self._cursor_tracker.last_cursor is not None:
+                self._cursor_tracker.request_refresh()
         super().showEvent(event)
 
     def resizeEvent(self, event) -> None:
