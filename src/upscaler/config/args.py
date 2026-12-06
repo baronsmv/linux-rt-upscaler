@@ -240,6 +240,7 @@ Minimum is 0.01. Default: %(default)s.""",
         "--target-delay",
         type=float,
         default=DEFAULT_CONFIG.target_delay,
+        metavar="SECONDS",
         help="""Seconds to wait before capturing the currently active window.
 Only applies when no program, title, or --select is specified.
 Default: %(default)s.""",
@@ -248,6 +249,7 @@ Default: %(default)s.""",
         "--total-timeout",
         type=float,
         default=DEFAULT_CONFIG.total_timeout,
+        metavar="SECONDS",
         help="""Maximum total seconds to wait for a launched program's
 window before giving up. Only applies when a program is
 specified (after --).
