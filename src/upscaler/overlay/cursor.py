@@ -3,42 +3,136 @@ from __future__ import annotations
 import ctypes
 import ctypes.util
 import logging
+import os
 import struct
 from typing import Optional, Tuple, TYPE_CHECKING
 
+from PIL import Image as _PILImage
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QCursor, QImage, QPixmap
-from PySide6.QtWidgets import QApplication
-
-from .events import X11EventForwarder
 
 if TYPE_CHECKING:
+    from .events import X11EventForwarder
     from .overlay import OverlayWindow
     from ..config import Config
 
 logger = logging.getLogger(__name__)
 
 GRAB_SUCCESS = 0
-GRAB_ALREADY_GRABBED = 1
-GRAB_INVALID_TIME = 2
-GRAB_NOT_VIEWABLE = 3
-GRAB_FROZEN = 4
-
-GRAB_MODE_SYNC = 0
 GRAB_MODE_ASYNC = 1
 CURRENT_TIME = 0
 
-XFIXES_CURSOR_NOTIFY = 1
-XFIXES_DISPLAY_CURSOR_NOTIFY = 0
-XFIXES_DISPLAY_CURSOR_NOTIFY_MASK = 1
+MIN_CURSOR_SIZE = 8
+MAX_CURSOR_SIZE = 256
+DEFAULT_CURSOR_SIZE = 24
+DEFAULT_XCURSOR_PHYSICAL = 48
+THEME_LOAD_MULT = 2
+FALLBACK_CURSOR_NAME = "left_ptr"
 
-PIXEL_DATA_PTR = ctypes.POINTER(ctypes.c_ulong)
-Atom = ctypes.c_ulong
+
+def _bbox_via_pillow(img: QImage) -> Optional[Tuple[int, int, int, int]]:
+    """Pillow bbox via Alpha8 (endianness-independent)."""
+    try:
+        alpha = img.convertToFormat(QImage.Format_Alpha8)
+        w, h = alpha.width(), alpha.height()
+        if w <= 0 or h <= 0:
+            return None
+        stride = alpha.bytesPerLine()
+        data = bytes(alpha.constBits())
+        if stride != w:
+            data = b"".join(data[i * stride : i * stride + w] for i in range(h))
+        pil_alpha = _PILImage.frombytes("L", (w, h), data)
+        bbox = pil_alpha.getbbox()
+        if bbox is None:
+            return None
+        left, upper, right, lower = bbox
+        return (left, upper, right - left, lower - upper)
+    except Exception as e:
+        logger.debug("Pillow bbox failed: %s", e)
+        return None
+
+
+def _bbox_via_qimage(img: QImage) -> Tuple[int, int, int, int]:
+    """Pure-QImage fallback."""
+    if img.format() not in (
+        QImage.Format_ARGB32,
+        QImage.Format_ARGB32_Premultiplied,
+        QImage.Format_RGB32,
+    ):
+        img = img.convertToFormat(QImage.Format_ARGB32_Premultiplied)
+    w, h = img.width(), img.height()
+    min_x, min_y = w, h
+    max_x, max_y = -1, -1
+    for y in range(h):
+        for x in range(w):
+            if (img.pixel(x, y) >> 24) & 0xFF:
+                if x < min_x:
+                    min_x = x
+                if y < min_y:
+                    min_y = y
+                if x > max_x:
+                    max_x = x
+                if y > max_y:
+                    max_y = y
+    if max_x < min_x or max_y < min_y:
+        return (0, 0, w, h)
+    return (min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
+
+
+def _visible_bbox(pixmap: QPixmap) -> Tuple[int, int, int, int]:
+    """Non-transparent region of the pixmap, as (x, y, w, h)."""
+    if pixmap.isNull():
+        return 0, 0, 0, 0
+    img = pixmap.toImage()
+    if img.isNull():
+        return 0, 0, pixmap.width(), pixmap.height()
+    bbox = _bbox_via_pillow(img)
+    if bbox is not None:
+        return bbox
+    return _bbox_via_qimage(img)
+
+
+def _build_cursor(
+    pixmap: QPixmap,
+    xhot: int,
+    yhot: int,
+    target_logical: int,
+    dpr: float,
+) -> QCursor:
+    """Crop padding, scale so the visible glyph's max dimension is exact."""
+    # Crop to visible bbox
+    bx, by, bw, bh = _visible_bbox(pixmap)
+    if bw <= 0 or bh <= 0:
+        bx, by, bw, bh = 0, 0, pixmap.width(), pixmap.height()
+
+    if (bx, by, bw, bh) != (0, 0, pixmap.width(), pixmap.height()):
+        pixmap = pixmap.copy(bx, by, bw, bh)
+        xhot -= bx
+        yhot -= by
+
+    # Scale so max(w, h) of the visible glyph
+    target_phys = max(1, round(target_logical * dpr))
+    current_max = max(pixmap.width(), pixmap.height())
+    scale = target_phys / current_max
+
+    new_w = max(1, round(pixmap.width() * scale))
+    new_h = max(1, round(pixmap.height() * scale))
+    if (new_w, new_h) != (pixmap.width(), pixmap.height()):
+        pixmap = pixmap.scaled(
+            new_w, new_h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
+        )
+        xhot = round(xhot * scale)
+        yhot = round(yhot * scale)
+
+    # Clamp hotspot into the final pixmap
+    xhot = max(0, min(xhot, pixmap.width() - 1))
+    yhot = max(0, min(yhot, pixmap.height() - 1))
+
+    pixmap.setDevicePixelRatio(dpr)
+    return QCursor(pixmap, xhot, yhot)
 
 
 class XFixesCursorImage(ctypes.Structure):
-    """Mirror of the C struct returned by XFixesGetCursorImage."""
-
     _fields_ = [
         ("x", ctypes.c_short),
         ("y", ctypes.c_short),
@@ -47,45 +141,44 @@ class XFixesCursorImage(ctypes.Structure):
         ("xhot", ctypes.c_ushort),
         ("yhot", ctypes.c_ushort),
         ("cursor_serial", ctypes.c_ulong),
-        ("pixels", PIXEL_DATA_PTR),
-        ("atom", Atom),
+        ("pixels", ctypes.POINTER(ctypes.c_ulong)),
+        ("atom", ctypes.c_ulong),
         ("name", ctypes.c_char_p),
     ]
 
 
-class _XFixesCursorNotifyEvent(ctypes.Structure):
-    """Mirror of xcb_xfixes_cursor_notify_event_t."""
+class XcursorImage(ctypes.Structure):
+    """Mirror of Xcursor's XcursorImage struct (premultiplied ARGB pixels)."""
 
     _fields_ = [
-        ("response_type", ctypes.c_uint8),
-        ("subtype", ctypes.c_uint8),
-        ("sequence", ctypes.c_uint16),
-        ("window", ctypes.c_uint32),
-        ("cursor_serial", ctypes.c_uint32),
-        ("timestamp", ctypes.c_uint32),
-        ("name", ctypes.c_uint32),
-        ("pad0", ctypes.c_uint8 * 12),
+        ("version", ctypes.c_uint),
+        ("size", ctypes.c_uint),
+        ("width", ctypes.c_uint),
+        ("height", ctypes.c_uint),
+        ("xhot", ctypes.c_uint),
+        ("yhot", ctypes.c_uint),
+        ("delay", ctypes.c_uint),
+        ("pixels", ctypes.POINTER(ctypes.c_uint32)),
     ]
 
 
 class Display(ctypes.Structure):
-    """Opaque type for Xlib's Display*."""
-
-    pass
+    """Opaque Xlib Display*."""
 
 
 class CursorFetcher:
-    """Fetches a specific target window's cursor image via XFixes + XGrabPointer."""
+    """XFixes grab-and-decode, plus a libXcursor path for the fallback."""
 
     def __init__(self, display_name: Optional[bytes] = None) -> None:
-        self._display: Optional[ctypes.POINTER(Display)] = None
+        self.display: Optional[Display] = None
         self._xfixes: Optional[ctypes.CDLL] = None
-        self._x11: Optional[ctypes.CDLL] = None
+        self.x11: Optional[ctypes.CDLL] = None
+        self._xcursor: Optional[ctypes.CDLL] = None
         self.available = False
+        self.xcursor_available = False
         self._load_libraries(display_name)
 
     def _load_libraries(self, display_name: Optional[bytes]) -> None:
-        """Load libXfixes and libX11, and open the display."""
         try:
             xfixes_name = ctypes.util.find_library("Xfixes")
             x11_name = ctypes.util.find_library("X11")
@@ -94,79 +187,102 @@ class CursorFetcher:
                 return
 
             self._xfixes = ctypes.cdll.LoadLibrary(xfixes_name)
-            self._x11 = ctypes.cdll.LoadLibrary(x11_name)
+            self.x11 = ctypes.cdll.LoadLibrary(x11_name)
 
-            # Configure XOpenDisplay
-            self._x11.XOpenDisplay.restype = ctypes.POINTER(Display)
-            self._x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
-            self._display = self._x11.XOpenDisplay(display_name)
-            if not self._display:
-                logger.warning("XOpenDisplay failed: custom cursor disabled")
+            self.x11.XOpenDisplay.restype = ctypes.POINTER(Display)
+            self.x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
+            self.display = self.x11.XOpenDisplay(display_name)
+            if not self.display:
+                logger.warning("XOpenDisplay failed: cursor support disabled")
                 return
 
-            # Configure XFixesGetCursorImage
             self._xfixes.XFixesGetCursorImage.restype = ctypes.POINTER(
                 XFixesCursorImage
             )
             self._xfixes.XFixesGetCursorImage.argtypes = [ctypes.POINTER(Display)]
 
-            # Configure XFree (used to release the cursor image)
-            self._x11.XFree.restype = ctypes.c_int
-            self._x11.XFree.argtypes = [ctypes.c_void_p]
+            self.x11.XFree.restype = ctypes.c_int
+            self.x11.XFree.argtypes = [ctypes.c_void_p]
 
-            self._x11.XCloseDisplay.restype = ctypes.c_int
-            self._x11.XCloseDisplay.argtypes = [ctypes.POINTER(Display)]
+            self.x11.XCloseDisplay.restype = ctypes.c_int
+            self.x11.XCloseDisplay.argtypes = [ctypes.POINTER(Display)]
 
-            self._x11.XGrabPointer.restype = ctypes.c_int
-            self._x11.XGrabPointer.argtypes = [
+            self.x11.XGrabPointer.restype = ctypes.c_int
+            self.x11.XGrabPointer.argtypes = [
                 ctypes.POINTER(Display),
-                ctypes.c_ulong,  # grab_window
-                ctypes.c_int,  # owner_events (Bool)
-                ctypes.c_uint,  # event_mask
-                ctypes.c_int,  # pointer_mode
-                ctypes.c_int,  # keyboard_mode
-                ctypes.c_ulong,  # confine_to
-                ctypes.c_ulong,  # cursor
-                ctypes.c_ulong,  # time
+                ctypes.c_ulong,
+                ctypes.c_int,
+                ctypes.c_uint,
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.c_ulong,
+                ctypes.c_ulong,
+                ctypes.c_ulong,
             ]
-            self._x11.XUngrabPointer.restype = ctypes.c_int
-            self._x11.XUngrabPointer.argtypes = [
+            self.x11.XUngrabPointer.restype = ctypes.c_int
+            self.x11.XUngrabPointer.argtypes = [
                 ctypes.POINTER(Display),
-                ctypes.c_ulong,  # time
+                ctypes.c_ulong,
             ]
 
-            self._x11.XSync.restype = ctypes.c_int
-            self._x11.XSync.argtypes = [ctypes.POINTER(Display), ctypes.c_int]
+            self.x11.XSync.restype = ctypes.c_int
+            self.x11.XSync.argtypes = [ctypes.POINTER(Display), ctypes.c_int]
+
+            self.x11.XGetDefault.restype = ctypes.c_char_p
+            self.x11.XGetDefault.argtypes = [
+                ctypes.POINTER(Display),
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+            ]
+
+            xcursor_name = ctypes.util.find_library("Xcursor")
+            if xcursor_name:
+                try:
+                    self._xcursor = ctypes.cdll.LoadLibrary(xcursor_name)
+                    self._xcursor.XcursorLibraryLoadImage.restype = ctypes.POINTER(
+                        XcursorImage
+                    )
+                    self._xcursor.XcursorLibraryLoadImage.argtypes = [
+                        ctypes.c_char_p,
+                        ctypes.c_char_p,
+                        ctypes.c_int,
+                    ]
+                    self._xcursor.XcursorImageDestroy.restype = None
+                    self._xcursor.XcursorImageDestroy.argtypes = [ctypes.c_void_p]
+                    self.xcursor_available = True
+                except Exception as e:
+                    logger.warning("libXcursor load failed: %s", e)
+                    self._xcursor = None
 
             self.available = True
-            logger.debug("CursorFetcher initialized successfully")
-
+            logger.debug("CursorFetcher ready (xcursor=%s)", self.xcursor_available)
         except Exception as e:
             logger.error("Failed to initialize CursorFetcher: %s", e)
             self._xfixes = None
-            self._x11 = None
-            self._display = None
+            self.x11 = None
+            self._xcursor = None
+            self.display = None
             self.available = False
+            self.xcursor_available = False
 
     def fetch_from_target(
         self, target_handle: int
     ) -> Tuple[int, Optional[QPixmap], int, int]:
-        """Retrieve the cursor of ``target_handle`` by briefly grabbing the pointer."""
-        if not self.available or self._display is None or not target_handle:
+        """Grab ``target_handle`` and decode its cursor."""
+        if not self.available or self.display is None or not target_handle:
             return 0, None, 0, 0
 
-        status = self._x11.XGrabPointer(
-            self._display,
+        status = self.x11.XGrabPointer(
+            self.display,
             target_handle,
-            1,  # owner_events = True
-            0,  # event_mask = 0
+            1,
+            0,
             GRAB_MODE_ASYNC,
             GRAB_MODE_ASYNC,
-            0,  # confine_to = None
-            0,  # cursor = None
+            0,
+            0,
             CURRENT_TIME,
         )
-
         if status != GRAB_SUCCESS:
             logger.debug("XGrabPointer failed (status=%d)", status)
             return 0, None, 0, 0
@@ -174,17 +290,15 @@ class CursorFetcher:
         try:
             return self._fetch_cursor_image()
         finally:
-            self._x11.XUngrabPointer(self._display, CURRENT_TIME)
-            self._x11.XSync(self._display, 0)
+            self.x11.XUngrabPointer(self.display, CURRENT_TIME)
+            self.x11.XSync(self.display, 0)
 
-    def _fetch_cursor_image(
-        self,
-    ) -> Tuple[int, Optional[QPixmap], int, int]:
-        cursor_ptr = self._xfixes.XFixesGetCursorImage(self._display)
-        if not cursor_ptr:
+    def _fetch_cursor_image(self) -> Tuple[int, Optional[QPixmap], int, int]:
+        ptr = self._xfixes.XFixesGetCursorImage(self.display)
+        if not ptr:
             return 0, None, 0, 0
         try:
-            c = cursor_ptr.contents
+            c = ptr.contents
             w, h = c.width, c.height
             if w <= 0 or h <= 0:
                 return 0, None, 0, 0
@@ -193,41 +307,56 @@ class CursorFetcher:
             longs = (ctypes.c_ulong * n).from_address(
                 ctypes.addressof(c.pixels.contents)
             )
-            raw_data = struct.pack(f"<{n}I", *[v & 0xFFFFFFFF for v in longs])
+            raw = struct.pack(f"<{n}I", *[v & 0xFFFFFFFF for v in longs])
 
-            serial = c.cursor_serial or (hash(raw_data) or 1)
-            image = QImage(
-                raw_data, w, h, w * 4, QImage.Format_ARGB32_Premultiplied
-            ).copy()
+            serial = c.cursor_serial or (hash(raw) or 1)
+            image = QImage(raw, w, h, w * 4, QImage.Format_ARGB32_Premultiplied).copy()
             return serial, QPixmap.fromImage(image), c.xhot, c.yhot
         finally:
-            self._x11.XFree(cursor_ptr)
+            self.x11.XFree(ptr)
+
+    def load_theme_cursor(
+        self, name: str, physical_size: int
+    ) -> Optional[Tuple[QPixmap, int, int]]:
+        """Load ``name`` from the current Xcursor theme at ``physical_size``."""
+        if not self.xcursor_available or self._xcursor is None:
+            return None
+        if self.display is None:
+            return None
+        try:
+            img_ptr = self._xcursor.XcursorLibraryLoadImage(
+                name.encode("ascii", "ignore"), None, max(1, physical_size)
+            )
+            if not img_ptr:
+                return None
+            try:
+                c = img_ptr.contents
+                w, h = c.width, c.height
+                if w <= 0 or h <= 0:
+                    return None
+                n = w * h
+                raw = ctypes.string_at(c.pixels, n * 4)
+                image = QImage(
+                    raw, w, h, w * 4, QImage.Format_ARGB32_Premultiplied
+                ).copy()
+                return QPixmap.fromImage(image), c.xhot, c.yhot
+            finally:
+                self._xcursor.XcursorImageDestroy(img_ptr)
+        except Exception as e:
+            logger.debug("load_theme_cursor('%s') failed: %s", name, e)
+            return None
 
     def close(self) -> None:
-        """Release the X display connection."""
-        if self._display is not None and self._x11 is not None:
-            self._x11.XCloseDisplay(self._display)
-            self._display = None
+        if self.display is not None and self.x11 is not None:
+            self.x11.XCloseDisplay(self.display)
+            self.display = None
         self.available = False
+        self.xcursor_available = False
         logger.debug("CursorFetcher closed")
 
 
 class CursorTracker:
-    """
-    Applies the target window's cursor to the overlay with the minimum
-    number of pointer grabs that X11 permits.
-
-    Configuration
-    -------------
-    ``cursor_idle_delay`` (seconds, default 5.0):
-        - ``> 0``: grab on idle after a cursor change (current behaviour).
-        - ``0``:   never grab on idle; only startup and target switches
-                   update the cursor. Useful for users who want absolute
-                   silence and accept a stale cursor during play.
-    """
-
-    EVENT_PUMP_MS = 50
-    MAX_CONSECUTIVE_FAILURES = 20
+    """Install a cursor on the overlay, once, at the right visible size."""
 
     def __init__(
         self,
@@ -239,166 +368,20 @@ class CursorTracker:
         self._forwarder = forwarder
         self._config = config
         self._fetcher = CursorFetcher()
-
-        # Public state
         self.last_cursor: Optional[QCursor] = None
-
-        # Internal state
-        self._last_serial: Optional[int] = None
-        self._pending_serial: Optional[int] = None
-        self._displayed_serial: Optional[int] = None
-        self._consecutive_failures = 0
         self._enabled = (
             self._fetcher.available and config.hide_cursor != 0 and config.custom_cursor
         )
-
-        # X11 event-subscription state
-        self._display = None
-        self._x11 = None
-        self._xfixes = None
-        self._xfixes_event_base = 0
-        self._selected_window: Optional[int] = None
-        self._event_pump: Optional[QTimer] = None
-
-        # Idle
-        self._idle_ms = max(0, int(config.cursor_idle_delay * 1000))
-        self._idle_enabled = self._idle_ms > 0
-        self._idle_timer = QTimer()
-        self._idle_timer.setSingleShot(True)
-        self._idle_timer.setInterval(self._idle_ms)
-        self._idle_timer.timeout.connect(self._on_idle)
-
         if not self._enabled:
             logger.debug(
-                "CursorTracker disabled (available=%s, hide_cursor=%s, "
-                "custom_cursor=%s, idle_ms=%d)",
+                "CursorTracker disabled (available=%s, hide_cursor=%s, custom=%s)",
                 self._fetcher.available,
                 config.hide_cursor,
                 config.custom_cursor,
-                self._idle_ms,
             )
-            return
-
-        if not self._init_event_subscription():
-            logger.warning("XFixes cursor events unavailable; disabling tracker")
-            self._enabled = False
             return
 
         QTimer.singleShot(0, self._grab_fetch)
-
-        self._event_pump = QTimer()
-        self._event_pump.setInterval(self.EVENT_PUMP_MS)
-        self._event_pump.timeout.connect(self._pump_events)
-        self._event_pump.start()
-
-        logger.debug(
-            "CursorTracker started (idle=%d ms, event pump=%d ms)",
-            self._idle_ms,
-            self.EVENT_PUMP_MS,
-        )
-
-    def _init_event_subscription(self) -> bool:
-        try:
-            self._x11 = ctypes.cdll.LoadLibrary(ctypes.util.find_library("X11"))
-            self._xfixes = ctypes.cdll.LoadLibrary(ctypes.util.find_library("Xfixes"))
-
-            self._x11.XOpenDisplay.restype = ctypes.c_void_p
-            self._x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
-            self._display = self._x11.XOpenDisplay(None)
-            if not self._display:
-                logger.error("XOpenDisplay failed for cursor event tracker")
-                return False
-
-            event_base = ctypes.c_int()
-            error_base = ctypes.c_int()
-            self._xfixes.XFixesQueryExtension.restype = ctypes.c_int
-            self._xfixes.XFixesQueryExtension.argtypes = [
-                ctypes.c_void_p,
-                ctypes.POINTER(ctypes.c_int),
-                ctypes.POINTER(ctypes.c_int),
-            ]
-            if not self._xfixes.XFixesQueryExtension(
-                self._display, ctypes.byref(event_base), ctypes.byref(error_base)
-            ):
-                logger.warning("XFixes extension not available")
-                return False
-            self._xfixes_event_base = event_base.value
-
-            self._xfixes.XFixesSelectCursorInput.restype = None
-            self._xfixes.XFixesSelectCursorInput.argtypes = [
-                ctypes.c_void_p,  # Display*
-                ctypes.c_ulong,  # Window
-                ctypes.c_ulong,  # event mask
-            ]
-
-            self._x11.XPending.restype = ctypes.c_int
-            self._x11.XPending.argtypes = [ctypes.c_void_p]
-
-            self._x11.XNextEvent.restype = ctypes.c_int
-            self._x11.XNextEvent.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
-
-            self._x11.XFlush.restype = ctypes.c_int
-            self._x11.XFlush.argtypes = [ctypes.c_void_p]
-
-            return True
-        except Exception as e:
-            logger.error("Failed to init cursor event subscription: %s", e)
-            return False
-
-    def _select_target(self, handle: int) -> None:
-        if handle == self._selected_window:
-            return
-
-        if self._selected_window:
-            self._xfixes.XFixesSelectCursorInput(
-                self._display, self._selected_window, 0
-            )
-
-        if handle:
-            self._xfixes.XFixesSelectCursorInput(
-                self._display, handle, XFIXES_DISPLAY_CURSOR_NOTIFY_MASK
-            )
-            self._x11.XFlush(self._display)
-            logger.debug("Subscribed to CursorNotify on window 0x%x", handle)
-
-        self._selected_window = handle or None
-        self._last_serial = None
-        self._pending_serial = None
-        self._consecutive_failures = 0
-        self._idle_timer.stop()
-
-    def _pump_events(self) -> None:
-        if not self._enabled or self._display is None:
-            return
-
-        handle = self._forwarder.target_handle
-        if handle != self._selected_window:
-            self._select_target(handle)
-            if not handle:
-                return
-
-        event_buffer = (ctypes.c_uint8 * 192)()
-        while self._x11.XPending(self._display):
-            self._x11.XNextEvent(self._display, event_buffer)
-            if event_buffer[0] == self._xfixes_event_base + XFIXES_CURSOR_NOTIFY:
-                ev = ctypes.cast(
-                    event_buffer, ctypes.POINTER(_XFixesCursorNotifyEvent)
-                ).contents
-                if ev.subtype == XFIXES_DISPLAY_CURSOR_NOTIFY and ev.cursor_serial:
-                    self._pending_serial = ev.cursor_serial
-                    if self._idle_enabled and self._pending_serial != self._last_serial:
-                        self._idle_timer.start()
-
-    def _on_idle(self) -> None:
-        if not self._idle_enabled or not self._enabled:
-            return
-        if QApplication.mouseButtons() != Qt.NoButton:
-            self._idle_timer.start()
-            return
-        if self._pending_serial is None or self._pending_serial == self._last_serial:
-            return
-
-        self._grab_fetch()
 
     def _grab_fetch(self) -> None:
         handle = self._forwarder.target_handle
@@ -407,92 +390,120 @@ class CursorTracker:
 
         serial, pixmap, xhot, yhot = self._fetcher.fetch_from_target(handle)
         if pixmap is None:
-            self._consecutive_failures += 1
-            if self._consecutive_failures >= self.MAX_CONSECUTIVE_FAILURES:
-                logger.warning(
-                    "Cursor tracker disabled after %d consecutive failures",
-                    self._consecutive_failures,
-                )
-                self._enabled = False
-                self._idle_timer.stop()
-                if self._event_pump:
-                    self._event_pump.stop()
+            logger.debug("Startup fetch failed; installing theme fallback")
+            self._install_fallback()
             return
 
-        self._consecutive_failures = 0
-        self._last_serial = serial
-        self._pending_serial = serial
+        dpr = max(1.0, self._overlay.display_scale_factor)
+        logical = self._resolve_cursor_size()
+        self.last_cursor = _build_cursor(pixmap, xhot, yhot, logical, dpr)
+        if not self._overlay.cursor_hidden:
+            self._overlay.setCursor(self.last_cursor)
+
+        bx, by, bw, bh = _visible_bbox(pixmap)
         logger.debug(
-            "Cursor fetch: serial=%s size=%dx%d auto_scale=%.2f dpr=%.2f",
+            "Cursor fetch: serial=%s pixmap=%dx%d visible=%dx%d " "logical=%d dpr=%.2f",
             serial,
             pixmap.width(),
             pixmap.height(),
-            self._overlay.cursor_auto_scale,
-            self._overlay.display_scale_factor,
+            bw,
+            bh,
+            logical,
+            dpr,
         )
 
-        if serial == self._displayed_serial:
+    def _install_fallback(self) -> None:
+        """Install the theme's left_ptr at cursor_size (fetch-failure path)."""
+        dpr = max(1.0, self._overlay.display_scale_factor)
+        logical = self._resolve_cursor_size()
+        load_phys = max(1, round(logical * dpr * THEME_LOAD_MULT))
+        loaded = self._fetcher.load_theme_cursor(FALLBACK_CURSOR_NAME, load_phys)
+        if loaded is None:
+            logger.debug("Fallback cursor unavailable (libXcursor missing)")
             return
+        pixmap, xhot, yhot = loaded
+        self.last_cursor = _build_cursor(pixmap, xhot, yhot, logical, dpr)
+        if not self._overlay.cursor_hidden:
+            self._overlay.setCursor(self.last_cursor)
 
-        self._displayed_serial = serial
-        self.last_cursor = self._build_cursor(pixmap, xhot, yhot)
-        self._overlay.setCursor(self.last_cursor)
+    def _resolve_cursor_size(self) -> int:
+        """Logical cursor size (visible glyph, in screen points)."""
+        if self._config.cursor_size is not None:
+            v = int(self._config.cursor_size)
+            clamped = max(MIN_CURSOR_SIZE, min(v, MAX_CURSOR_SIZE))
+            logger.debug("Cursor size from config: %d", clamped)
+            return clamped
 
-    def _resolve_cursor_scale(self) -> float:
-        """Return the scale multiplier for the cursor pixmap."""
-        scale = self._config.cursor_scale
-        if self._config.cursor_scale is None:
-            return self._overlay.cursor_auto_scale
-        try:
-            return max(0.1, float(scale))  # type: ignore
-        except (TypeError, ValueError):
-            logger.warning("Invalid cursor_scale %r, using 1.0", scale)
-            return 1.0
+        measured = self._measure_system_visible()
+        if measured is not None:
+            return measured
 
-    def _build_cursor(self, pixmap: QPixmap, xhot: int, yhot: int) -> QCursor:
-        scale = self._resolve_cursor_scale()
-        dpr = self._overlay.display_scale_factor
+        logger.debug("Cursor size default: %d", DEFAULT_CURSOR_SIZE)
+        return DEFAULT_CURSOR_SIZE
 
-        if scale != 1.0:
-            w = max(1, int(round(pixmap.width() * scale)))
-            h = max(1, int(round(pixmap.height() * scale)))
-            pixmap = pixmap.scaled(w, h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            xhot = int(round(xhot * scale))
-            yhot = int(round(yhot * scale))
+    def _measure_system_visible(self) -> Optional[int]:
+        """Measure the OS theme cursor's visible glyph size in logical px."""
+        dpr = max(1.0, self._overlay.display_scale_factor)
+        physical_size = self._get_xcursor_physical_size()
+        loaded = self._fetcher.load_theme_cursor(FALLBACK_CURSOR_NAME, physical_size)
+        if loaded is None:
+            return None
+        pixmap, _, _ = loaded
+        _, _, bw, bh = _visible_bbox(pixmap)
+        if bw <= 0 or bh <= 0:
+            return None
+        logical = max(MIN_CURSOR_SIZE, round(max(bw, bh) / dpr))
+        logger.debug(
+            "Cursor size from theme: Xcursor.size=%d physical, "
+            "pixmap=%dx%d, visible=%dx%d, logical=%d",
+            physical_size,
+            pixmap.width(),
+            pixmap.height(),
+            bw,
+            bh,
+            logical,
+        )
+        return logical
 
-        pixmap.setDevicePixelRatio(dpr)
+    def _get_xcursor_physical_size(self) -> int:
+        """Requested physical cursor size."""
+        dpr = max(1.0, self._overlay.display_scale_factor)
 
-        return QCursor(pixmap, xhot, yhot)
+        env = os.environ.get("XCURSOR_SIZE")
+        if env:
+            try:
+                v = int(env)
+                if MIN_CURSOR_SIZE <= v <= MAX_CURSOR_SIZE:
+                    return max(1, round(v * dpr))
+            except ValueError:
+                pass
+
+        x11 = self._fetcher.x11
+        dpy = self._fetcher.display
+        if x11 is not None and dpy is not None:
+            try:
+                v = x11.XGetDefault(dpy, b"Xcursor", b"size")
+                if v:
+                    size = int(v)
+                    if MIN_CURSOR_SIZE <= size <= MAX_CURSOR_SIZE:
+                        return size
+            except Exception:
+                pass
+
+        return DEFAULT_XCURSOR_PHYSICAL
 
     def notify_activity(self) -> None:
-        """Reset the idle gate on any mouse activity from the overlay."""
-        if self._enabled and self._idle_timer.isActive():
-            self._idle_timer.start()
+        """No-op; kept for API compatibility with the overlay."""
 
     def request_refresh(self) -> None:
-        """Force a fetch (used on target changes — a transitional moment)."""
+        """Re-fetch on target change (a safe, transitional moment)."""
         if self._enabled:
             QTimer.singleShot(0, self._grab_fetch)
 
     def reset(self) -> None:
         """Restore the default arrow (called on overlay hide)."""
-        self._last_serial = None
-        self._pending_serial = None
-        self._idle_timer.stop()
         self._overlay.setCursor(Qt.ArrowCursor)
 
     def stop(self) -> None:
-        """Stop event pumping and release X11 resources."""
-        if self._event_pump:
-            self._event_pump.stop()
-            self._event_pump = None
-        self._idle_timer.stop()
-        if self._selected_window and self._display:
-            self._xfixes.XFixesSelectCursorInput(
-                self._display, self._selected_window, 0
-            )
-        if self._display and self._x11:
-            self._x11.XCloseDisplay(self._display)
-            self._display = None
         self._fetcher.close()
         logger.debug("CursorTracker stopped")

@@ -151,7 +151,7 @@ class OverlayWindow(QMainWindow):
         self._start_keepalive()
 
         # Inactivity cursor hiding
-        self._cursor_hidden = False
+        self.cursor_hidden = False
         self._cursor_hide_timer = QTimer(self)
         self._cursor_hide_timer.setSingleShot(True)
         self._cursor_hide_timer.timeout.connect(self._hide_cursor)
@@ -160,7 +160,7 @@ class OverlayWindow(QMainWindow):
             pass
         elif self._config.hide_cursor == 0:
             self.setCursor(Qt.BlankCursor)
-            self._cursor_hidden = True
+            self.cursor_hidden = True
 
         # Configure coordinate mapper with initial values
         self._update_mapper()
@@ -231,7 +231,7 @@ class OverlayWindow(QMainWindow):
                 self._cursor_hide_timer.start(self._config.hide_cursor)
             elif self._config.hide_cursor == 0:
                 self.setCursor(Qt.BlankCursor)
-                self._cursor_hidden = True
+                self.cursor_hidden = True
 
         logger.debug(
             f"OverlayWindow initialized in {(time.perf_counter() - start_time) * 1000:.2f} ms"
@@ -272,18 +272,6 @@ class OverlayWindow(QMainWindow):
     @scaling_rect.setter
     def scaling_rect(self, rect: List[int]) -> None:
         self._mapper.set_scaling_rect(rect)
-
-    @property
-    def cursor_auto_scale(self) -> float:
-        """Scale factor that makes cursors proportional to content, capped."""
-        dpr = self._geometry.scale_factor
-        if self._geometry.crop_width <= 0:
-            return dpr
-        content_logical = self._mapper.content_width
-        if content_logical <= 0:
-            return dpr
-        content_upscale = (content_logical * dpr) / self._geometry.crop_width
-        return max(dpr, min(content_upscale, 2.0))
 
     @property
     def display_scale_factor(self) -> float:
@@ -400,7 +388,7 @@ class OverlayWindow(QMainWindow):
     def hideEvent(self, event) -> None:
         """Stop cursor hiding and keepalive when overlay is hidden."""
         self._cursor_hide_timer.stop()
-        self._cursor_hidden = False
+        self.cursor_hidden = False
         self._stop_keepalive()
         self.pointer_inside_content = False
         if self._cursor_tracker:
@@ -597,12 +585,12 @@ class OverlayWindow(QMainWindow):
             self._cursor_tracker.notify_activity()
         hc = self._config.hide_cursor
         if hc is not None and hc > 0:
-            if self._cursor_hidden:
+            if self.cursor_hidden:
                 last = (
                     self._cursor_tracker.last_cursor if self._cursor_tracker else None
                 )
                 self.setCursor(last or Qt.ArrowCursor)
-                self._cursor_hidden = False
+                self.cursor_hidden = False
             self._cursor_hide_timer.start(hc)
 
     def _apply_current_cursor(self) -> None:
@@ -611,11 +599,11 @@ class OverlayWindow(QMainWindow):
         if hc == 0:
             self._cursor_hide_timer.stop()
             self.setCursor(Qt.BlankCursor)
-            self._cursor_hidden = True
+            self.cursor_hidden = True
             return
         last = self._cursor_tracker.last_cursor if self._cursor_tracker else None
         self.setCursor(last or Qt.ArrowCursor)
-        self._cursor_hidden = False
+        self.cursor_hidden = False
         self._cursor_hide_timer.stop()
         if hc is not None and hc > 0:
             self._cursor_hide_timer.start(hc)
@@ -623,4 +611,4 @@ class OverlayWindow(QMainWindow):
     def _hide_cursor(self) -> None:
         """Hide the cursor."""
         self.setCursor(Qt.BlankCursor)
-        self._cursor_hidden = True
+        self.cursor_hidden = True

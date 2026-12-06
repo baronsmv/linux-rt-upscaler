@@ -208,6 +208,7 @@ Use this flag to keep it always visible.""",
         "--daemon-poll-interval",
         type=float,
         default=DEFAULT_CONFIG.daemon_poll_interval,
+        metavar="SECONDS",
         help="""How often (seconds) the application checks for active
 windows when --daemon is activated.
 Minimum is 0.1. Default: %(default)s.""",
@@ -216,6 +217,7 @@ Minimum is 0.1. Default: %(default)s.""",
         "--focus-poll-interval",
         type=float,
         default=DEFAULT_CONFIG.focus_poll_interval,
+        metavar="SECONDS",
         help="""How often (seconds) the application checks for window focus
 changes when --follow-focus is activated.
 Minimum is 0.01. Default: %(default)s.""",
@@ -224,6 +226,7 @@ Minimum is 0.01. Default: %(default)s.""",
         "--pipeline-poll-interval",
         type=float,
         default=DEFAULT_CONFIG.pipeline_poll_interval,
+        metavar="SECONDS",
         help="""How often (seconds) the pipeline thread checks its internal
 state when idle or paused.
 Minimum is 0.01. Default: %(default)s.""",
@@ -497,6 +500,7 @@ Modes:
         "--hide-cursor",
         type=int,
         default=DEFAULT_CONFIG.hide_cursor,
+        metavar="MS",
         help="Hide the mouse cursor after inactivity (milliseconds).",
     )
     overlay_group.add_argument(
@@ -506,22 +510,12 @@ Modes:
         help="Disable the window's custom cursor in the overlay.",
     )
     overlay_group.add_argument(
-        "--cursor-scale",
-        type=float,
-        default=DEFAULT_CONFIG.cursor_scale,
-        help="""Manual scale multiplier for the custom cursor.
-Omit for automatic (proportional to the upscaled content,
-capped at 2x).
-Example: --cursor-scale 1.5 (150%%).""",
-    )
-    overlay_group.add_argument(
-        "--cursor-idle-delay",
-        type=float,
-        default=DEFAULT_CONFIG.cursor_idle_delay,
-        help="""Seconds of mouse inactivity before a custom cursor fetch.
-With 0 (or if --hide-cursor is active), the cursor will
-only update at startup and on window switches.
-Default: %(default)s.""",
+        "--cursor-size",
+        type=int,
+        default=DEFAULT_CONFIG.cursor_size,
+        metavar="PX",
+        help="""Cursor size in screen pixels (e.g. 24, 32, 48).
+Omit to match the system cursor size (usually 24).""",
     )
 
     # ----------------------------------------------------------------------
@@ -546,24 +540,28 @@ Common modes:
         "--crop-top",
         type=int,
         default=DEFAULT_CONFIG.crop_top,
+        metavar="PX",
         help="Pixels to crop from top border of the target window.",
     )
     presentation_group.add_argument(
         "--crop-bottom",
         type=int,
         default=DEFAULT_CONFIG.crop_bottom,
+        metavar="PX",
         help="Pixels to crop from bottom border of the target window.",
     )
     presentation_group.add_argument(
         "--crop-left",
         type=int,
         default=DEFAULT_CONFIG.crop_left,
+        metavar="PX",
         help="Pixels to crop from left border of the target window.",
     )
     presentation_group.add_argument(
         "--crop-right",
         type=int,
         default=DEFAULT_CONFIG.crop_right,
+        metavar="PX",
         help="Pixels to crop from right border of the target window.",
     )
     presentation_group.add_argument(
@@ -590,6 +588,7 @@ Can be a:
         "--offset-x",
         type=int,
         default=DEFAULT_CONFIG.offset_x,
+        metavar="PX",
         help="""Horizontal offset from centered position (pixels, positive
 moves right, negative moves left).
 
@@ -603,6 +602,7 @@ because the shell treats -1 as a separate option.
         "--offset-y",
         type=int,
         default=DEFAULT_CONFIG.offset_y,
+        metavar="PX",
         help="""Vertical offset from centered position (pixels, positive
 moves down, negative moves up).
 
@@ -966,6 +966,7 @@ micro-stutters and 'immediate' may still present tearing.
         "--frame-timeout",
         type=int,
         default=DEFAULT_CONFIG.frame_timeout,
+        metavar="NS",
         help="""Maximum time (in nanoseconds) to wait for the GPU to
 complete the previous frame before starting the next
 capture. If the GPU is still busy after this timeout, the
@@ -1105,6 +1106,7 @@ Minimum is 1. Default: %(default)s.""",
         "--capture-failure-delay",
         type=float,
         default=DEFAULT_CONFIG.capture_failure_delay,
+        metavar="SECONDS",
         help="""Seconds to wait after a capture failure before retrying.
 Minimum is 0.0. Default: %(default)s.""",
     )
@@ -1112,6 +1114,7 @@ Minimum is 0.0. Default: %(default)s.""",
         "--swapchain-debounce",
         type=float,
         default=DEFAULT_CONFIG.swapchain_debounce,
+        metavar="SECONDS",
         help="""Minimum seconds between two Vulkan swapchain recreations.
 Minimum is 0.0. Default: %(default)s.""",
     )
