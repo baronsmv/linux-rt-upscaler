@@ -150,7 +150,7 @@ Default: '~/.config/linux-rt-upscaler/config.yaml'.""",
 Place it after '--' so any flags meant for the program (and not
 for upscale) are passed to it:
 
-  upscale -m 8x32 -- mpv --fullscreen video.mkv
+  upscale -m 8x32 -- mpv --loop video.mkv
 
 Launchers work the same way:
 
