@@ -378,10 +378,10 @@ def is_application_window(
         if not is_normal:
             return False
     else:
-        # No type property - check class to exclude XWayland helpers
-        klass = get_window_class(conn, win, atoms)
-        if klass:
-            instance, cls = klass
+        # No type property, check class to exclude XWayland helpers
+        _class = get_window_class(conn, win, atoms)
+        if _class:
+            instance, cls = _class
             if "xwayland" in instance.lower() or "xwayland" in cls.lower():
                 return False
 

@@ -240,10 +240,10 @@ def find_window_by_pid(
 
                         # Optional class check (if hint provided)
                         if class_hint_lower:
-                            klass_tuple = get_window_class(conn, win, atoms)
-                            if not klass_tuple:
+                            class_tuple = get_window_class(conn, win, atoms)
+                            if not class_tuple:
                                 continue
-                            instance, cls = klass_tuple
+                            instance, cls = class_tuple
                             if not (
                                 class_hint_lower in instance.lower()
                                 or class_hint_lower in cls.lower()
@@ -284,10 +284,10 @@ def find_window_by_pid(
                             continue
 
                         if class_hint_lower:
-                            klass_tuple = get_window_class(conn, win, atoms)
-                            if not klass_tuple:
+                            class_tuple = get_window_class(conn, win, atoms)
+                            if not class_tuple:
                                 continue
-                            instance, cls = klass_tuple
+                            instance, cls = class_tuple
                             if not (
                                 class_hint_lower in instance.lower()
                                 or class_hint_lower in cls.lower()

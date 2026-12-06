@@ -67,11 +67,16 @@ def extract_signature(program: Sequence[str]) -> LaunchSignature:
 
 def _steam_signature(program: Sequence[str], joined: str) -> LaunchSignature:
     app_id: Optional[str] = None
-    for arg in program[1:]:
+    for i, arg in enumerate(program):
         m = _STEAM_APPLAUNCH_RE.match(arg)
         if m:
             app_id = m.group(1)
             break
+        if arg in ("-applaunch", "--applaunch") and i + 1 < len(program):
+            candidate = program[i + 1]
+            if candidate.isdigit():
+                app_id = candidate
+                break
     if app_id is None:
         m = _STEAM_URL_RE.search(joined)
         if m:

@@ -159,10 +159,10 @@ def find_window_by_class(
         atoms = _AtomCache(conn)
         for win in list_windows():
             try:
-                klass = _get_window_class(conn, win.handle, atoms)
-                if klass is None:
+                _class = _get_window_class(conn, win.handle, atoms)
+                if _class is None:
                     continue
-                inst, cl = klass
+                inst, cl = _class
                 if instance is not None and instance.lower() not in inst.lower():
                     continue
                 if cls is not None and cls.lower() not in cl.lower():

@@ -4,7 +4,7 @@ import logging
 import os
 import subprocess
 import time
-from typing import Set, Optional, List, Tuple
+from typing import Set, Optional, List, Sequence, Tuple
 
 import xcffib
 
@@ -32,19 +32,32 @@ def _snapshot_viewable_windows(conn: xcffib.Connection, atoms: AtomCache) -> Set
 
 
 def _scan_pid_tree_once(
-    conn: xcffib.Connection, atoms: AtomCache, root_pid: int, baseline: Set[int]
+    conn: xcffib.Connection,
+    atoms: AtomCache,
+    root_pid: int,
+    baseline: Set[int],
+    exclude_classes: Sequence[str] = (),
 ) -> Optional[WindowInfo]:
     """Find a viewable window whose ``_NET_WM_PID`` is a descendant of root_pid."""
     tree = get_all_descendant_pids(root_pid)
     if not tree:
         return None
+
+    exclude_lower = {c.lower() for c in exclude_classes}
     for win in iter_client_windows(conn, atoms):
         if win in baseline or not is_viewable(conn, win):
             continue
-        if get_window_pid(conn, win, atoms) in tree:
-            info = window_info_from_handle(conn, win, atoms)
-            if info is not None:
-                return info
+        if get_window_pid(conn, win, atoms) not in tree:
+            continue
+        if exclude_lower:
+            _class = get_window_class(conn, win, atoms)
+            if _class:
+                inst_l, cls_l = _class[0].lower(), _class[1].lower()
+                if inst_l in exclude_lower or cls_l in exclude_lower:
+                    continue
+        info = window_info_from_handle(conn, win, atoms)
+        if info is not None:
+            return info
     return None
 
 
@@ -137,9 +150,9 @@ def _scan_for_new_window(
         for win in iter_client_windows(conn, atoms):
             if not is_viewable(conn, win):
                 continue
-            klass = get_window_class(conn, win, atoms)
-            inst_lower = klass[0].lower() if klass else ""
-            cls_lower = klass[1].lower() if klass else ""
+            _class = get_window_class(conn, win, atoms)
+            inst_lower = _class[0].lower() if _class else ""
+            cls_lower = _class[1].lower() if _class else ""
 
             if target_classes and (
                 inst_lower in target_classes or cls_lower in target_classes
@@ -163,9 +176,9 @@ def _scan_for_new_window(
         if not is_viewable(conn, win):
             continue
         is_baseline = win in baseline
-        klass = get_window_class(conn, win, atoms)
-        inst_lower = klass[0].lower() if klass else ""
-        cls_lower = klass[1].lower() if klass else ""
+        _class = get_window_class(conn, win, atoms)
+        inst_lower = _class[0].lower() if _class else ""
+        cls_lower = _class[1].lower() if _class else ""
 
         if (
             new_win is None
@@ -230,6 +243,8 @@ def launch_and_find_window(
 
     * **Phase A** — bounded process-tree scan of the spawned PID
       (native apps and Wine wrappers that ``exec`` the game directly).
+      Windows whose WM_CLASS matches the launcher's own UI classes
+      (``signature.exclude_classes``) are skipped.
     * **Phase B** — ``/proc`` scan for the launcher signature
       (``SteamAppId``, ``.exe`` path, launch slug, …), newest match first.
     * **Phase C** — new-window diff against a **baseline snapshot taken
@@ -287,7 +302,13 @@ def launch_and_find_window(
             # Bounded process-tree scan method
             deadline = time.monotonic() + 2.0
             while time.monotonic() < deadline:
-                win = _scan_pid_tree_once(conn, atoms, proc.pid, baseline)
+                win = _scan_pid_tree_once(
+                    conn,
+                    atoms,
+                    proc.pid,
+                    baseline,
+                    exclude_classes=signature.exclude_classes,
+                )
                 if win is not None:
                     logger.debug(
                         "Phase A hit: '%s' (%dx%d)",
