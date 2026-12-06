@@ -25,6 +25,7 @@ class LaunchSignature:
     env_keys: Dict[str, str] = field(default_factory=dict)
     cmdline_tokens: List[str] = field(default_factory=list)
     exclude_classes: List[str] = field(default_factory=list)
+    target_wm_classes: List[str] = field(default_factory=list)
 
     def has_specific_target(self) -> bool:
         """True if the signature pins down a particular app.
@@ -83,6 +84,7 @@ def _steam_signature(program: Sequence[str], joined: str) -> LaunchSignature:
         env_keys={"SteamAppId": app_id, "SteamGameId": app_id},
         cmdline_tokens=[f"steam_app_{app_id}"],
         exclude_classes=["steam", "steamwebhelper"],
+        target_wm_classes=[f"steam_app_{app_id}"],
     )
 
 

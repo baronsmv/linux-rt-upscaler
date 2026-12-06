@@ -7,7 +7,7 @@ import shutil
 import struct
 import subprocess
 import time
-from typing import Any, Callable, List, Optional, Tuple, Sequence, Set, TYPE_CHECKING
+from typing import Any, Callable, List, Optional, Tuple, Set, TYPE_CHECKING
 
 import xcffib
 from xcffib.xproto import Window
@@ -473,19 +473,48 @@ def _find_window_for_pid(pid: int, baseline: Set[int]) -> Optional[WindowInfo]:
 
 def _scan_for_new_window(
     baseline: Set[int],
-    exclude_classes: Sequence[str],
+    signature: LaunchSignature,
     class_hint: Optional[str],
-    include_baseline_for_hint: bool,
+    target_pids: Set[int],
 ) -> Optional[WindowInfo]:
-    """Single-pass scan for a new application window, or a class-hint match."""
+    """Return a window that matches the launch signature."""
     conn = open_xcb_connection()
     if conn is None:
         return None
     try:
         atoms = AtomCache(conn)
-        exclude_lower = {c.lower() for c in exclude_classes}
+        exclude_lower = {c.lower() for c in signature.exclude_classes}
         hint_lower = class_hint.lower() if class_hint else None
+        target_classes = {c.lower() for c in signature.target_wm_classes}
 
+        # Launchers with a specific target
+        if signature.has_specific_target():
+            for win in enumerate_all_windows(conn):
+                if not is_viewable(conn, win):
+                    continue
+                klass = get_window_class(conn, win, atoms)
+                inst_lower = klass[0].lower() if klass else ""
+                cls_lower = klass[1].lower() if klass else ""
+
+                # WM_CLASS matches the expected target (e.g. steam_app_<id>)
+                if target_classes and (
+                    inst_lower in target_classes or cls_lower in target_classes
+                ):
+                    info = _window_info_from_handle(conn, win, atoms)
+                    if info:
+                        return info
+
+                # _NET_WM_PID belongs to the real game process
+                if target_pids:
+                    win_pid = get_window_pid(conn, win, atoms)
+                    if win_pid in target_pids:
+                        info = _window_info_from_handle(conn, win, atoms)
+                        if info:
+                            return info
+
+            return None
+
+        # New-window diff + optional class hint
         new_win: Optional[int] = None
         hint_win: Optional[int] = None
 
@@ -512,17 +541,14 @@ def _scan_for_new_window(
 
             # Class-hint
             if hint_win is None and hint_lower:
-                if is_baseline and not include_baseline_for_hint:
-                    pass
-                elif exclude_lower and (
+                if is_baseline:
+                    continue
+                if exclude_lower and (
                     inst_lower in exclude_lower or cls_lower in exclude_lower
                 ):
-                    pass
-                elif hint_lower in inst_lower or hint_lower in cls_lower:
+                    continue
+                if hint_lower in inst_lower or hint_lower in cls_lower:
                     hint_win = win
-
-            if new_win is not None and (hint_win is not None or not hint_lower):
-                break
 
         target = new_win if new_win is not None else hint_win
         return _window_info_from_handle(conn, target, atoms) if target else None
@@ -637,7 +663,7 @@ def launch_and_find_window(
                             known_pids.add(pid)
                             candidate_pids.append(pid)
                     if candidate_pids:
-                        sig_scan_interval = 2.0  # relax after first hit
+                        sig_scan_interval = 2.0
                         logger.debug("Phase B candidates: %s", candidate_pids)
 
                 for pid in candidate_pids:
@@ -655,9 +681,9 @@ def launch_and_find_window(
             # New-window diff and class hint
             win = _scan_for_new_window(
                 baseline,
-                signature.exclude_classes,
+                signature,
                 class_hint,
-                include_baseline_for_hint=not signature.has_specific_target(),
+                set(candidate_pids),
             )
             if win is not None:
                 logger.debug(
