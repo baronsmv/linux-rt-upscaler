@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import ctypes
-import ctypes.util
 import logging
 import os
 import struct
+from ctypes.util import find_library
 from typing import Optional, Tuple, TYPE_CHECKING
 
 from PIL.Image import frombytes
@@ -191,8 +191,8 @@ class CursorFetcher:
 
     def _load_libraries(self, display_name: Optional[bytes]) -> None:
         try:
-            xfixes_name = ctypes.util.find_library("Xfixes")
-            x11_name = ctypes.util.find_library("X11")
+            xfixes_name = find_library("Xfixes")
+            x11_name = find_library("X11")
             if not xfixes_name or not x11_name:
                 logger.warning("libXfixes/libX11 missing: cursor support disabled")
                 return
@@ -246,7 +246,7 @@ class CursorFetcher:
                 ctypes.c_char_p,
             ]
 
-            xcursor_name = ctypes.util.find_library("Xcursor")
+            xcursor_name = find_library("Xcursor")
             if xcursor_name:
                 try:
                     self._xcursor = ctypes.cdll.LoadLibrary(xcursor_name)
