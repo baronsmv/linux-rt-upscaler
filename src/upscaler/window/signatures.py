@@ -175,4 +175,6 @@ def _epic_signature(joined: str) -> LaunchSignature:
 
 def _generic_signature(program: Sequence[str]) -> LaunchSignature:
     tokens = [arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")]
-    return LaunchSignature(launcher="generic", cmdline_tokens=tokens)
+    return LaunchSignature(
+        launcher="generic", cmdline_tokens=tokens, target_wm_classes=tokens
+    )

@@ -117,21 +117,6 @@ def _find_pids_by_signature(sig: LaunchSignature, exclude_pids: Set[int]) -> Lis
     return [pid for _, pid in matches]
 
 
-def _find_window_for_pid(
-    conn: Connection, atoms: AtomCache, pid: int, baseline: Set[int]
-) -> Optional[WindowInfo]:
-    """One-shot lookup: window whose ``_NET_WM_PID`` equals *pid*."""
-    for win in iter_client_windows(conn, atoms):
-        if win in baseline or not is_viewable(conn, win):
-            continue
-        if get_window_pid(conn, win, atoms) != pid:
-            continue
-        info = window_info_from_handle(conn, win, atoms)
-        if info is not None:
-            return info
-    return None
-
-
 def _scan_for_new_window(
     conn: Connection,
     atoms: AtomCache,
@@ -166,6 +151,7 @@ def _scan_for_new_window(
                 if win_pid in target_pids:
                     info = window_info_from_handle(conn, win, atoms)
                     if info:
+                        logger.debug("Phase B hit (pid=%d): '%s'", win_pid, info.title)
                         return info
         return None
 
@@ -287,7 +273,11 @@ def launch_and_find_window(
 
     signature = extract_signature(program)
 
-    if signature.launcher == "generic" and looks_like_steam_context(program):
+    if (
+        signature.launcher == "generic"
+        and not signature.target_wm_classes
+        and looks_like_steam_context(program)
+    ):
         env_sig = _detect_launcher_env_signature()
         if env_sig is not None:
             logger.debug(
@@ -366,25 +356,24 @@ def launch_and_find_window(
                 if signature.has_specific_target():
                     if now - last_sig_scan >= sig_scan_interval:
                         last_sig_scan = now
+                        new_pids: List[int] = []
                         for pid in _find_pids_by_signature(signature, exclude_pids):
                             if pid not in known_pids:
                                 known_pids.add(pid)
                                 candidate_pids.append(pid)
-                        if candidate_pids:
+                                for child in get_all_descendant_pids(pid):
+                                    if child not in known_pids:
+                                        known_pids.add(child)
+                                        candidate_pids.append(child)
+                                new_pids.append(pid)
+                        if new_pids:
                             sig_scan_interval = 2.0
-                            logger.debug("Phase B candidates: %s", candidate_pids)
-
-                    for pid in candidate_pids:
-                        win = _find_window_for_pid(conn, atoms, pid, baseline)
-                        if win is not None:
                             logger.debug(
-                                "Phase B hit (pid=%d): '%s' (%dx%d)",
-                                pid,
-                                win.title,
-                                win.width,
-                                win.height,
+                                "Phase B: added %d new candidates %s (total %d)",
+                                len(new_pids),
+                                new_pids,
+                                len(candidate_pids),
                             )
-                            return win, proc
 
                 # New-window diff and class hint
                 win = _scan_for_new_window(
