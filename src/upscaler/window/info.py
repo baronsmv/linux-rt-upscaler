@@ -440,12 +440,18 @@ def iter_client_windows(conn: Connection, atoms: AtomCache) -> List[int]:
 
 
 def window_info_from_handle(
-    conn: Connection, win: int, atoms: AtomCache
+    conn: Connection,
+    win: int,
+    atoms: AtomCache,
+    min_width: int = 200,
+    min_height: int = 200,
 ) -> Optional[WindowInfo]:
     """Build a :class:`WindowInfo` from a window ID, or ``None`` on failure."""
     geom = get_window_geometry(conn, win)
     if geom is None:
         return None
     _, _, w, h = geom
+    if w < min_width or h < min_height:
+        return None
     name = get_window_name(conn, win, atoms) or "unknown"
     return WindowInfo(win, w, h, name)

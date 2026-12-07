@@ -30,11 +30,12 @@ class LaunchSignature:
     def has_specific_target(self) -> bool:
         """True if the signature pins down a particular app.
 
-        When False (e.g. ``upscale steam`` with no ``rungameid``), the
-        user probably wants to upscale the client itself, so baseline
-        window filtering must not be applied.
+        Only launchers that can match a window by WM_CLASS or by a robust
+        PID signal (Steam, Wine with .exe tokens) take the strict path.
+        Launchers whose only clue is a slug fall back to generic mode,
+        which at least matches the newly appeared window.
         """
-        return bool(self.env_keys or self.cmdline_tokens)
+        return bool(self.env_keys or self.target_wm_classes)
 
 
 _STEAM_URL_RE = re.compile(r"steam://rungameid/(\d+)", re.IGNORECASE)
