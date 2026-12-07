@@ -163,7 +163,7 @@ Launchers work the same way:
 
 Steam games can also be upscaled adding the launch option:
 
-  /home/$USER/.local/bin/upscale -- %command%
+  /home/$USER/.local/bin/upscale -- %%command%%
 
 If omitted, the target is chosen by --select, --daemon,
 --target-title{-regex}, or (by default) the currently
