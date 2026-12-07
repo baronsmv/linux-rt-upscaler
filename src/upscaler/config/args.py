@@ -131,6 +131,7 @@ def parse_args() -> Tuple[Dict, Optional[str], Optional[str]]:
     configuration_group.add_argument(
         "-c",
         "--config",
+        metavar="YAML",
         help="""Path to config file (YAML).
 Default: '~/.config/linux-rt-upscaler/config.yaml'.""",
     )
@@ -147,18 +148,22 @@ Default: '~/.config/linux-rt-upscaler/config.yaml'.""",
         metavar="PROGRAM [ARGS...]",
         help="""Optional program to launch and upscale.
 
-Place it after '--' so any flags meant for the program (and not
-for upscale) are passed to it:
+Place it after '--' so any flags meant for the program (and
+not for upscale) are passed to it:
 
   upscale -m 8x32 -- mpv --loop video.mkv
 
 Launchers work the same way:
 
   upscale -- steam -applaunch GAME_ID
-  upscale -- lutris lutris:rungameid/GAME_ID
   upscale -- heroic heroic://launch/GAME_ID
-  upscale -- wine /path/to/game.exe
+  upscale -- lutris lutris:rungameid/GAME_ID
   upscale -- bottles-cli run -b bottle -e game.exe
+  upscale -- wine /path/to/game.exe
+
+Steam games can also be upscaled adding the launch option:
+
+  /home/$USER/.local/bin/upscale -- %command%
 
 If omitted, the target is chosen by --select, --daemon,
 --target-title{-regex}, or (by default) the currently
@@ -200,7 +205,8 @@ matching a profile. Can be combined with --follow-focus.""",
         "--target-title-regex",
         type=str,
         default=DEFAULT_CONFIG.target_title_regex,
-        help="Target a window whose title matches this regular expression.",
+        help="""Target a window whose title matches this regular"
+expression (case-insensitive).""",
     )
 
     # ----------------------------------------------------------------------
@@ -439,7 +445,7 @@ Examples:
         type=str,
         default=DEFAULT_CONFIG.gpu,
         help="""GPU to use: an index (e.g., 0) or a device name substring.
-If not set, the best available device is chosen automatically.""",
+If not set, the best available is chosen automatically.""",
     )
 
     # ----------------------------------------------------------------------
@@ -577,9 +583,9 @@ Common modes:
 Default: %(default)s.
 
 Can be a:
-  CSS color name (e.g., 'black', 'red', 'transparent').
-  Hex code (e.g., '#000000', '#FF0000', '#00000080').
-  Functional notation ('rgb(255,0,0)', 'rgba(255,0,0,0.5)').
+  CSS color name (e.g., black, red, transparent).
+  Hex code (e.g., #000000, #FF0000, #00000080).
+  Functional notation (rgb(255,0,0), rgba(255,0,0,0.5)).
 """,
     )
 
@@ -902,7 +908,7 @@ Default: 'Screenshot_{timestamp:%%Y%%m%%d_%%H%%M%%S}.png'.
 
 Available placeholders:
   {timestamp} - capture time (supports strftime,
-                e.g. '{timestamp:%%Y-%%m-%%d_%%H-%%M-%%S}').
+                e.g. {timestamp:%%Y-%%m-%%d_%%H-%%M-%%S}).
   {title}     - current window title.
   {profile}   - active profile name (fallback to {title}).
   {model}     - active upscaling model.
