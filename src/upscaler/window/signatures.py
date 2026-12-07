@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Set
 from urllib.parse import unquote
 
 
@@ -39,9 +39,77 @@ class LaunchSignature:
 
 _STEAM_URL_RE = re.compile(r"steam://rungameid/(\d+)", re.IGNORECASE)
 _STEAM_APPLAUNCH_RE = re.compile(r"^(?:-applaunch|--applaunch)\s+(\d+)$")
+_STEAM_REAPER_APPID_RE = re.compile(r"\bAppId=(\d+)\b", re.IGNORECASE)
 _HEROIC_URL_RE = re.compile(r"heroic://launch/([^\s]+)", re.IGNORECASE)
 _LUTRIS_URL_RE = re.compile(r"lutris:rungame/([^\s]+)", re.IGNORECASE)
 _EPIC_URL_RE = re.compile(r"com\.epicgames\.launcher://apps/([^\s?]+)", re.IGNORECASE)
+
+_STEAM_CONTEXT_NAMES: Set[str] = {
+    "steam",
+    "steam-launch-wrapper",
+    "reaper",
+    "proton",
+    "pressure-vessel",
+    "_v2-entry-point",
+    "wine",
+    "wine64",
+    "wine64-preloader",
+    "wineserver",
+    "wineboot",
+}
+
+
+def looks_like_steam_context(program: Sequence[str]) -> bool:
+    """Return True if the command plausibly belongs to a Steam launch."""
+    if not program:
+        return False
+    basename = program[0].rsplit("/", 1)[-1].lower()
+    if basename in _STEAM_CONTEXT_NAMES:
+        return True
+    return any(
+        marker in arg.lower()
+        for arg in program
+        for marker in (
+            "steamrt",
+            "steamapps",
+            "compatibilitytools.d",
+            "steam-launch-wrapper",
+        )
+    )
+
+
+def _extract_steam_appid(program: Sequence[str]) -> Optional[str]:
+    """Extract a Steam AppID from any known command-line form."""
+    joined = " ".join(program)
+
+    m = _STEAM_URL_RE.search(joined)
+    if m:
+        return m.group(1)
+    m = _STEAM_REAPER_APPID_RE.search(joined)
+    if m:
+        return m.group(1)
+    for i, arg in enumerate(program):
+        if arg in ("-applaunch", "--applaunch") and i + 1 < len(program):
+            candidate = program[i + 1]
+            if candidate.isdigit():
+                return candidate
+    for arg in program:
+        m = _STEAM_APPLAUNCH_RE.match(arg)
+        if m:
+            return m.group(1)
+
+    return None
+
+
+def _steam_signature_with_appid(app_id: str) -> LaunchSignature:
+    """Build the canonical Steam signature for a specific game."""
+    return LaunchSignature(
+        launcher="steam",
+        env_keys={"SteamAppId": app_id, "SteamGameId": app_id},
+        cmdline_tokens=[f"steam_app_{app_id}"],
+        exclude_classes=["steam", "steamwebhelper"],
+        target_wm_classes=[f"steam_app_{app_id}"],
+    )
 
 
 def extract_signature(program: Sequence[str]) -> LaunchSignature:
@@ -49,12 +117,16 @@ def extract_signature(program: Sequence[str]) -> LaunchSignature:
     if not program:
         return LaunchSignature()
 
-    exe = program[0]
-    exe_basename = exe.rsplit("/", 1)[-1].lower()
+    exe_basename = program[0].rsplit("/", 1)[-1].lower()
     joined = " ".join(program)
 
-    if exe_basename == "steam" or "steam://" in joined:
-        return _steam_signature(program, joined)
+    if "steam://" in joined or looks_like_steam_context(program):
+        app_id = _extract_steam_appid(program)
+        if app_id is not None:
+            return _steam_signature_with_appid(app_id)
+        if exe_basename == "steam" or "steam://" in joined:
+            return LaunchSignature(launcher="steam")
+
     if exe_basename == "heroic" or "heroic://" in joined:
         return _heroic_signature(joined)
     if exe_basename == "lutris" or "lutris:" in joined:
@@ -63,34 +135,6 @@ def extract_signature(program: Sequence[str]) -> LaunchSignature:
         return _epic_signature(joined)
 
     return _generic_signature(program)
-
-
-def _steam_signature(program: Sequence[str], joined: str) -> LaunchSignature:
-    app_id: Optional[str] = None
-    for i, arg in enumerate(program):
-        m = _STEAM_APPLAUNCH_RE.match(arg)
-        if m:
-            app_id = m.group(1)
-            break
-        if arg in ("-applaunch", "--applaunch") and i + 1 < len(program):
-            candidate = program[i + 1]
-            if candidate.isdigit():
-                app_id = candidate
-                break
-    if app_id is None:
-        m = _STEAM_URL_RE.search(joined)
-        if m:
-            app_id = m.group(1)
-    if app_id is None:
-        return LaunchSignature(launcher="steam")
-
-    return LaunchSignature(
-        launcher="steam",
-        env_keys={"SteamAppId": app_id, "SteamGameId": app_id},
-        cmdline_tokens=[f"steam_app_{app_id}"],
-        exclude_classes=["steam", "steamwebhelper"],
-        target_wm_classes=[f"steam_app_{app_id}"],
-    )
 
 
 def _heroic_signature(joined: str) -> LaunchSignature:

@@ -20,7 +20,7 @@ from .info import (
     iter_client_windows,
     window_info_from_handle,
 )
-from .signatures import LaunchSignature, extract_signature
+from .signatures import LaunchSignature, extract_signature, looks_like_steam_context
 from ..utils import WindowNotFound
 
 logger = logging.getLogger(__name__)
@@ -287,16 +287,24 @@ def launch_and_find_window(
 
     signature = extract_signature(program)
 
-    if not signature.has_specific_target():
+    if signature.launcher == "generic" and looks_like_steam_context(program):
         env_sig = _detect_launcher_env_signature()
         if env_sig is not None:
             logger.debug(
-                "Environment-based signature overrides generic command line: "
-                "launcher=%s, target=%s",
-                env_sig.launcher,
-                env_sig.target_wm_classes,
+                "Merging env-based Steam signature (SteamAppId=%s) with "
+                "cmdline .exe tokens %s",
+                env_sig.env_keys.get("SteamAppId"),
+                signature.cmdline_tokens,
             )
-            signature = env_sig
+            signature = LaunchSignature(
+                launcher="steam",
+                env_keys=env_sig.env_keys,
+                cmdline_tokens=list(
+                    dict.fromkeys(signature.cmdline_tokens + env_sig.cmdline_tokens)
+                ),
+                exclude_classes=env_sig.exclude_classes,
+                target_wm_classes=env_sig.target_wm_classes,
+            )
 
     conn = open_xcb_connection()
     if conn is None:
@@ -322,26 +330,6 @@ def launch_and_find_window(
             raise WindowNotFound(f"Failed to launch {program[0]!r}: {e}") from e
 
         try:
-            # Bounded process-tree scan method
-            deadline = time.monotonic() + 2.0
-            while time.monotonic() < deadline:
-                win = _scan_pid_tree_once(
-                    conn,
-                    atoms,
-                    proc.pid,
-                    baseline,
-                    exclude_classes=signature.exclude_classes,
-                )
-                if win is not None:
-                    logger.debug(
-                        "Phase A hit: '%s' (%dx%d)",
-                        win.title,
-                        win.width,
-                        win.height,
-                    )
-                    return win, proc
-                time.sleep(0.2)
-
             # Iterative method, bounded by total_timeout
             overall_deadline = time.monotonic() + total_timeout
             exclude_pids = {os.getpid(), proc.pid}
