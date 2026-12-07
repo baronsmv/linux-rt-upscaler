@@ -7,7 +7,7 @@ import os
 import struct
 from typing import Optional, Tuple, TYPE_CHECKING
 
-from PIL import Image as _PILImage
+from PIL.Image import frombytes
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QCursor, QImage, QPixmap
 
@@ -43,7 +43,7 @@ def _bbox_via_pillow(img: QImage) -> Optional[Tuple[int, int, int, int]]:
         data = bytes(alpha.constBits())
         if stride != w:
             data = b"".join(data[i * stride : i * stride + w] for i in range(h))
-        pil_alpha = _PILImage.frombytes("L", (w, h), data)
+        pil_alpha = frombytes("L", (w, h), data)
         bbox = pil_alpha.getbbox()
         if bbox is None:
             return 0, 0, 0, 0

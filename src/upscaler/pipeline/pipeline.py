@@ -9,8 +9,8 @@ from enum import Enum, auto
 from queue import Empty, Queue
 from typing import Any, Dict, List, Optional, Tuple
 
-import shiboken6
 from PySide6.QtCore import QCoreApplication, QObject, Signal
+from shiboken6 import isValid
 
 from .controller import PipelineController
 from .osd import OSDManager
@@ -456,7 +456,7 @@ class Pipeline(QObject):
             is_dirty = True
 
         # Check overlay validity before using it
-        if not shiboken6.isValid(self.overlay):
+        if not isValid(self.overlay):
             self._running = False
             return
         self.overlay.update_opacity.emit()
@@ -854,7 +854,7 @@ class Pipeline(QObject):
                         self._wake_event.clear()
                 except SwapchainError as e:
                     logger.warning("Swapchain error, recreating: %s", e)
-                    if not shiboken6.isValid(self.overlay):
+                    if not isValid(self.overlay):
                         logger.debug("Overlay destroyed, exiting pipeline loop")
                         self._running = False
                         break

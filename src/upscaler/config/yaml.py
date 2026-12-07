@@ -3,7 +3,7 @@ import os
 import shutil
 from typing import Any, Dict, Optional, Tuple
 
-import yaml
+from yaml import YAMLError, dump, safe_load
 
 from .parsers import parse_profile_colors
 
@@ -44,14 +44,14 @@ def load_yaml_config(
     data = None
     try:
         with open(config_path, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f)
+            data = safe_load(f)
     except FileNotFoundError:
         # Race condition between isfile and open: just return empty
         return general_options, profiles
     except PermissionError as e:
         logger.warning("Permission denied reading '%s': %s", config_path, e)
         return general_options, profiles
-    except yaml.YAMLError as e:
+    except YAMLError as e:
         logger.warning("YAML syntax error in '%s': %s", config_path, e)
         return general_options, profiles
     except RecursionError:
@@ -153,9 +153,7 @@ def save_yaml_config(
     # ---- Write the new file ----
     try:
         with open(config_path, "w", encoding="utf-8") as f:
-            yaml.dump(
-                data, f, default_flow_style=False, allow_unicode=True, sort_keys=False
-            )
+            dump(data, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
     except OSError as e:
         logger.error("Failed to write config to '%s': %s", config_path, e)
         raise
