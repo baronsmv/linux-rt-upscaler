@@ -228,9 +228,23 @@ def _safe_terminate(proc: subprocess.Popen, timeout: float = 3.0) -> None:
             pass
 
 
+def _detect_launcher_env_signature() -> Optional[LaunchSignature]:
+    """Detect a launcher context from environment variables."""
+    app_id = os.environ.get("SteamAppId") or os.environ.get("SteamGameId")
+    if not app_id or not app_id.isdigit():
+        return None
+    logger.debug("Detected Steam environment: SteamAppId=%s", app_id)
+    return LaunchSignature(
+        launcher="steam",
+        env_keys={"SteamAppId": app_id, "SteamGameId": app_id},
+        cmdline_tokens=[f"steam_app_{app_id}"],
+        exclude_classes=["steam", "steamwebhelper"],
+        target_wm_classes=[f"steam_app_{app_id}"],
+    )
+
+
 def launch_and_find_window(
     program: List[str],
-    pid_timeout: float = 5,
     class_hint: Optional[str] = None,
     total_timeout: Optional[float] = 60,
 ) -> Tuple[WindowInfo, subprocess.Popen]:
@@ -255,8 +269,6 @@ def launch_and_find_window(
 
     Args:
         program: Full command line (``["steam", "steam://rungameid/…"]``).
-        pid_timeout: Upper bound for Phase A. Capped at 2 s internally
-            because launchers fail over almost immediately anyway.
         class_hint: WM_CLASS substring for Phase D. Defaults to the
             basename of ``program[0]``.
         total_timeout: Overall deadline. ``None`` is treated as 60 s.
@@ -274,6 +286,17 @@ def launch_and_find_window(
         total_timeout = 60.0
 
     signature = extract_signature(program)
+
+    if not signature.has_specific_target():
+        env_sig = _detect_launcher_env_signature()
+        if env_sig is not None:
+            logger.debug(
+                "Environment-based signature overrides generic command line: "
+                "launcher=%s, target=%s",
+                env_sig.launcher,
+                env_sig.target_wm_classes,
+            )
+            signature = env_sig
 
     conn = open_xcb_connection()
     if conn is None:
@@ -326,9 +349,30 @@ def launch_and_find_window(
             known_pids: Set[int] = set()
             last_sig_scan = 0.0
             sig_scan_interval = 0.5
+            last_tree_scan = 0.0
+            tree_scan_interval = 0.5
 
             while time.monotonic() < overall_deadline:
                 now = time.monotonic()
+
+                # Process-tree scan (throttled)
+                if proc.poll() is None and now - last_tree_scan >= tree_scan_interval:
+                    last_tree_scan = now
+                    win = _scan_pid_tree_once(
+                        conn,
+                        atoms,
+                        proc.pid,
+                        baseline,
+                        exclude_classes=signature.exclude_classes,
+                    )
+                    if win is not None:
+                        logger.debug(
+                            "Phase A hit: '%s' (%dx%d)",
+                            win.title,
+                            win.width,
+                            win.height,
+                        )
+                        return win, proc
 
                 # Signature-based /proc scan
                 if signature.has_specific_target():
