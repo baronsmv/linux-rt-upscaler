@@ -6,6 +6,34 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import unquote
 
+LAUNCHER_EXE_RE = re.compile(
+    r"^(launcher|setup|config|install|installer|unins\d*|uninstall|uninstaller|start|boot)\.exe$",
+    re.IGNORECASE,
+)
+_STEAM_URL_RE = re.compile(r"steam://rungameid/(\d+)", re.IGNORECASE)
+_STEAM_APPLAUNCH_RE = re.compile(r"^(?:-applaunch|--applaunch)\s+(\d+)$")
+_STEAM_REAPER_APPID_RE = re.compile(r"\bAppId=(\d+)\b", re.IGNORECASE)
+_HEROIC_URL_RE = re.compile(r"heroic://launch/([^\s]+)", re.IGNORECASE)
+_LUTRIS_URL_RE = re.compile(r"lutris:rungame/([^\s]+)", re.IGNORECASE)
+_EPIC_URL_RE = re.compile(r"com\.epicgames\.launcher://apps/([^\s?]+)", re.IGNORECASE)
+
+_STEAM_CONTEXT_NAMES: Set[str] = {
+    "steam",
+    "steam-launch-wrapper",
+    "reaper",
+    "proton",
+    "pressure-vessel",
+    "_v2-entry-point",
+}
+_WINE_BASENAMES: Set[str] = {"wine", "wine64", "wine-preloader", "wine64-preloader"}
+_WINE_IDENTITY_VARS: Tuple[str, ...] = ("HEROIC_APP_NAME", "WINEPREFIX")
+_PROTON_IDENTITY_VARS: Tuple[str, ...] = (
+    "HEROIC_APP_NAME",
+    "WINEPREFIX",
+    "STEAM_COMPAT_DATA_PATH",
+    "PROTONPATH",
+)
+
 
 @dataclass(frozen=True)
 class LaunchSignature:
@@ -37,35 +65,6 @@ class LaunchSignature:
         if self.launcher in ("steam", "heroic", "lutris", "epic", "umu", "wine"):
             return True
         return any(t.lower().endswith(".exe") for t in self.cmdline_tokens)
-
-
-_STEAM_URL_RE = re.compile(r"steam://rungameid/(\d+)", re.IGNORECASE)
-_STEAM_APPLAUNCH_RE = re.compile(r"^(?:-applaunch|--applaunch)\s+(\d+)$")
-_STEAM_REAPER_APPID_RE = re.compile(r"\bAppId=(\d+)\b", re.IGNORECASE)
-_HEROIC_URL_RE = re.compile(r"heroic://launch/([^\s]+)", re.IGNORECASE)
-_LUTRIS_URL_RE = re.compile(r"lutris:rungame/([^\s]+)", re.IGNORECASE)
-_EPIC_URL_RE = re.compile(r"com\.epicgames\.launcher://apps/([^\s?]+)", re.IGNORECASE)
-_LAUNCHER_EXE_RE = re.compile(
-    r"^(launcher|setup|config|install|installer|unins\d*|uninstall|uninstaller|start|boot)\.exe$",
-    re.IGNORECASE,
-)
-
-_STEAM_CONTEXT_NAMES: Set[str] = {
-    "steam",
-    "steam-launch-wrapper",
-    "reaper",
-    "proton",
-    "pressure-vessel",
-    "_v2-entry-point",
-}
-_WINE_BASENAMES: Set[str] = {"wine", "wine64", "wine-preloader", "wine64-preloader"}
-_WINE_IDENTITY_VARS: Tuple[str, ...] = ("HEROIC_APP_NAME", "WINEPREFIX")
-_PROTON_IDENTITY_VARS: Tuple[str, ...] = (
-    "HEROIC_APP_NAME",
-    "WINEPREFIX",
-    "STEAM_COMPAT_DATA_PATH",
-    "PROTONPATH",
-)
 
 
 def _collect_env_keys(vars: Sequence[str]) -> Dict[str, str]:
@@ -188,9 +187,7 @@ def _wine_signature(program: Sequence[str]) -> LaunchSignature:
     exe_tokens: List[str] = [
         arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")
     ]
-    game_exe_tokens: List[str] = [
-        t for t in exe_tokens if not _LAUNCHER_EXE_RE.match(t)
-    ]
+    game_exe_tokens: List[str] = [t for t in exe_tokens if not LAUNCHER_EXE_RE.match(t)]
     target_classes: List[str] = list(game_exe_tokens)
     target_classes.extend(["steam_proton", "steam_app_default"])
     wine_wmclass = os.environ.get("WINE_WMCLASS")

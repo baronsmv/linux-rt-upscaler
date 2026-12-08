@@ -20,7 +20,12 @@ from .info import (
     iter_client_windows,
     window_info_from_handle,
 )
-from .signatures import LaunchSignature, extract_signature, looks_like_steam_context
+from .signatures import (
+    LaunchSignature,
+    LAUNCHER_EXE_RE,
+    extract_signature,
+    looks_like_steam_context,
+)
 from ..utils import WindowNotFound
 
 logger = logging.getLogger(__name__)
@@ -176,10 +181,10 @@ def _scan_for_new_window(
                     continue
                 cls_lower = _class[1].lower()
                 inst_lower = _class[0].lower()
-                if not cls_lower.endswith(".exe"):
+                if not (cls_lower.endswith(".exe") or inst_lower.endswith(".exe")):
                     continue
-                if exclude_lower and (
-                    inst_lower in exclude_lower or cls_lower in exclude_lower
+                if LAUNCHER_EXE_RE.match(cls_lower) or LAUNCHER_EXE_RE.match(
+                    inst_lower
                 ):
                     continue
                 info = window_info_from_handle(conn, win, atoms)
