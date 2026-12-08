@@ -34,7 +34,7 @@ class LaunchSignature:
 
     def is_launcher_context(self) -> bool:
         """True when the spawned process may be hosting a running game."""
-        if self.launcher in ("steam", "heroic", "lutris", "epic", "umu"):
+        if self.launcher in ("steam", "heroic", "lutris", "epic", "umu", "wine"):
             return True
         return any(t.lower().endswith(".exe") for t in self.cmdline_tokens)
 
@@ -59,6 +59,7 @@ _STEAM_CONTEXT_NAMES: Set[str] = {
     "wineserver",
     "wineboot",
 }
+_WINE_BASENAMES: Set[str] = {"wine", "wine64", "wine-preloader", "wine64-preloader"}
 
 
 def looks_like_steam_context(program: Sequence[str]) -> bool:
@@ -83,7 +84,6 @@ def looks_like_steam_context(program: Sequence[str]) -> bool:
 def _extract_steam_appid(program: Sequence[str]) -> Optional[str]:
     """Extract a Steam AppID from any known command-line form."""
     joined = " ".join(program)
-
     m = _STEAM_URL_RE.search(joined)
     if m:
         return m.group(1)
@@ -129,16 +129,16 @@ def _heroic_signature(joined: str) -> LaunchSignature:
 def _umu_signature(program: Sequence[str]) -> LaunchSignature:
     """Build a signature for a game launched through UMU/Heroic."""
     gameid = os.environ.get("GAMEID")
-    target_classes: List[str] = ["steam_proton", "steam_app_default"]
-    if gameid and gameid not in ("default", "0"):
-        target_classes.append(f"steam_app_{gameid}")
-    env_keys: dict[str, str] = {}
     heroic_app = os.environ.get("HEROIC_APP_NAME")
-    if heroic_app:
-        env_keys["HEROIC_APP_NAME"] = heroic_app
+    env_keys: Dict[str, str] = {}
+    target_classes: List[str] = ["steam_proton", "steam_app_default"]
     cmd_tokens = [
         arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")
     ]
+    if gameid and gameid not in ("default", "0"):
+        target_classes.append(f"steam_app_{gameid}")
+    if heroic_app:
+        env_keys["HEROIC_APP_NAME"] = heroic_app
     return LaunchSignature(
         launcher="umu",
         env_keys=env_keys,
@@ -171,6 +171,28 @@ def _epic_signature(joined: str) -> LaunchSignature:
     )
 
 
+def _wine_signature(program: Sequence[str]) -> LaunchSignature:
+    """Build a signature for a Wine launch."""
+    env_keys: Dict[str, str] = {}
+    heroic_app = os.environ.get("HEROIC_APP_NAME")
+    if heroic_app:
+        env_keys["HEROIC_APP_NAME"] = heroic_app
+    exe_tokens = [
+        arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")
+    ]
+    target_classes = list(exe_tokens)
+    target_classes.extend(["steam_proton", "steam_app_default"])
+    wine_wmclass = os.environ.get("WINE_WMCLASS")
+    if wine_wmclass:
+        target_classes.append(wine_wmclass)
+    return LaunchSignature(
+        launcher="wine",
+        env_keys=env_keys,
+        cmdline_tokens=exe_tokens,
+        target_wm_classes=target_classes,
+    )
+
+
 def _generic_signature(program: Sequence[str]) -> LaunchSignature:
     tokens = [arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")]
     return LaunchSignature(
@@ -185,14 +207,17 @@ def extract_signature(program: Sequence[str]) -> LaunchSignature:
 
     exe_basename = program[0].rsplit("/", 1)[-1].lower()
     joined = " ".join(program)
+    basenames = {arg.rsplit("/", 1)[-1].lower() for arg in program}
 
-    if "umu_run.py" in joined or any("umu_run" in arg for arg in program):
+    if basenames & _WINE_BASENAMES:
+        return _wine_signature(program)
+    if "umu_run.py" in joined:
         return _umu_signature(program)
     if "steam://" in joined or looks_like_steam_context(program):
         app_id = _extract_steam_appid(program)
         if app_id is not None:
             return _steam_signature_with_appid(app_id)
-        if exe_basename == "steam" or "steam://" in joined:
+        if exe_basename == "steam":
             return LaunchSignature(launcher="steam")
     if exe_basename == "heroic" or "heroic://" in joined:
         return _heroic_signature(joined)
