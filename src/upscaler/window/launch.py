@@ -264,7 +264,12 @@ def launch_and_find_window(
 
     Raises:
         WindowNotFound: If no matching window appears within
-            *total_timeout*, or the program fails to launch.
+            *total_timeout*, or the program fails to launch. When the
+            spawned command looks like a game launcher (Steam, Heroic,
+            Lutris, Epic, UMU, or ``wine game.exe``), the launched
+            process is not terminated on timeout, so the user's game
+            is preserved and can be attached later with
+            ``upscale --target-title``.
     """
     if not program:
         raise WindowNotFound("No program specified.")
@@ -393,10 +398,34 @@ def launch_and_find_window(
             )
 
         except WindowNotFound:
-            _safe_terminate(proc)
+            if signature.is_launcher_context():
+                logger.warning(
+                    "No matching window appeared within %.0fs "
+                    "(launcher=%s). The game may still be starting. "
+                    "upscale is exiting without attaching, while the "
+                    "launched process will continue running.\n\n"
+                    "To attach once the game window is visible:\n"
+                    '  upscale --target-title "<game title>"\n'
+                    "To extend the initial wait:\n"
+                    "  upscale --total-timeout SECONDS -- %s",
+                    total_timeout,
+                    signature.launcher,
+                    " ".join(program),
+                )
+            else:
+                logger.error(
+                    "No matching window appeared within %.0fs "
+                    "(launcher=%s). Terminating the launched process "
+                    "(PID %d).",
+                    total_timeout,
+                    signature.launcher,
+                    proc.pid,
+                )
+                _safe_terminate(proc)
             raise
         except Exception as e:
-            _safe_terminate(proc)
+            if not signature.is_launcher_context():
+                _safe_terminate(proc)
             raise WindowNotFound(f"Failed to find window for program: {e}") from e
 
     finally:

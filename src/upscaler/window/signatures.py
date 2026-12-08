@@ -29,14 +29,14 @@ class LaunchSignature:
     target_wm_classes: List[str] = field(default_factory=list)
 
     def has_specific_target(self) -> bool:
-        """True if the signature pins down a particular app.
-
-        Only launchers that can match a window by WM_CLASS or by a robust
-        PID signal (Steam, Wine with .exe tokens) take the strict path.
-        Launchers whose only clue is a slug fall back to generic mode,
-        which at least matches the newly appeared window.
-        """
+        """True if the signature pins down a particular app."""
         return bool(self.env_keys or self.target_wm_classes)
+
+    def is_launcher_context(self) -> bool:
+        """True when the spawned process may be hosting a running game."""
+        if self.launcher in ("steam", "heroic", "lutris", "epic", "umu"):
+            return True
+        return any(t.lower().endswith(".exe") for t in self.cmdline_tokens)
 
 
 _STEAM_URL_RE = re.compile(r"steam://rungameid/(\d+)", re.IGNORECASE)
