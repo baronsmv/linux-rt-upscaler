@@ -162,7 +162,8 @@ Launchers work the same way:
   upscale -- wine /path/to/game.exe
 
 For automated launches, upscale can also be configured as a
-wrapper so it starts with the game:
+wrapper so it starts with the game (may need to replace
+$$USER):
 
   Steam/Bottles launch option:
     /home/$USER/.local/bin/upscale -- %%command%%
