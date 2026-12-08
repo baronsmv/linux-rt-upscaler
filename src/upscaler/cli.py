@@ -82,9 +82,18 @@ def main() -> None:
     finally:
         session.shutdown()
         if proc is not None:
-            logger.debug(f"Terminating launched process {proc.pid}")
-            proc.terminate()
-            proc.wait()
+            is_launcher = getattr(proc, "upscale_launcher_context", False)
+            if is_launcher:
+                logger.debug(
+                    "Leaving launcher wrapper %d running (game may still be active)",
+                    proc.pid,
+                )
+            elif proc.poll() is None:
+                logger.debug(f"Terminating launched process {proc.pid}")
+                proc.terminate()
+                proc.wait()
+            else:
+                logger.debug(f"Launched process {proc.pid} already exited")
         sys.exit(exit_code)
 
 

@@ -124,13 +124,8 @@ def _find_pids_by_signature(sig: LaunchSignature, exclude_pids: Set[int]) -> Lis
 
     matches.sort(reverse=True)
     result = [pid for _, pid in matches]
-    logger.debug(
-        "Phase B scan: env=%r cmd=%r found=%d %s",
-        sig.env_keys,
-        sig.cmdline_tokens,
-        len(result),
-        result[:5],
-    )
+    if result:
+        logger.debug("Phase B scan: found=%d %s", len(result), result[:5])
     return result
 
 
@@ -149,6 +144,7 @@ def _scan_for_new_window(
 
     # --- Specific-target mode: positive match only ---------------------
     if signature.has_specific_target():
+        fallback_win: Optional[int] = None
         for win in iter_client_windows(conn, atoms):
             if not is_viewable(conn, win):
                 continue
@@ -156,46 +152,51 @@ def _scan_for_new_window(
             inst_lower = _class[0].lower() if _class else ""
             cls_lower = _class[1].lower() if _class else ""
 
+            # Primary targets
             if target_classes and (
                 inst_lower in target_classes or cls_lower in target_classes
             ):
                 info = window_info_from_handle(conn, win, atoms)
                 if info:
                     return info
-
             if target_pids:
                 win_pid = get_window_pid(conn, win, atoms)
                 if win_pid in target_pids:
+                    if signature.launcher == "wine" and (
+                        LAUNCHER_EXE_RE.match(cls_lower)
+                        or LAUNCHER_EXE_RE.match(inst_lower)
+                    ):
+                        continue
                     info = window_info_from_handle(conn, win, atoms)
                     if info:
                         logger.debug("Phase B hit (pid=%d): '%s'", win_pid, info.title)
                         return info
 
-        # Wine fallback
-        if signature.launcher == "wine":
-            for win in iter_client_windows(conn, atoms):
-                if win in baseline or not is_viewable(conn, win):
-                    continue
-                _class = get_window_class(conn, win, atoms)
-                if not _class:
-                    continue
-                cls_lower = _class[1].lower()
-                inst_lower = _class[0].lower()
-                if not (cls_lower.endswith(".exe") or inst_lower.endswith(".exe")):
-                    continue
-                if LAUNCHER_EXE_RE.match(cls_lower) or LAUNCHER_EXE_RE.match(
-                    inst_lower
-                ):
-                    continue
-                info = window_info_from_handle(conn, win, atoms)
-                if info:
-                    logger.debug(
-                        "Phase C/D fallback (.exe class): '%s' (%dx%d)",
-                        info.title,
-                        info.width,
-                        info.height,
-                    )
-                    return info
+            # Wine fallback
+            if (
+                fallback_win is None
+                and signature.launcher == "wine"
+                and win not in baseline
+                and (cls_lower.endswith(".exe") or inst_lower.endswith(".exe"))
+                and not LAUNCHER_EXE_RE.match(cls_lower)
+                and not LAUNCHER_EXE_RE.match(inst_lower)
+                and not (
+                    exclude_lower
+                    and (inst_lower in exclude_lower or cls_lower in exclude_lower)
+                )
+            ):
+                fallback_win = win
+
+        if fallback_win is not None:
+            info = window_info_from_handle(conn, fallback_win, atoms)
+            if info:
+                logger.debug(
+                    "Phase C/D fallback (.exe class): '%s' (%dx%d)",
+                    info.title,
+                    info.width,
+                    info.height,
+                )
+                return info
         return None
 
     # --- Generic mode: new-window diff + optional class hint -----------
@@ -373,6 +374,7 @@ def launch_and_find_window(
             proc = subprocess.Popen(program)
         except OSError as e:
             raise WindowNotFound(f"Failed to launch {program[0]!r}: {e}") from e
+        proc.upscale_launcher_context = signature.is_launcher_context()
 
         try:
             # Iterative method, bounded by total_timeout
