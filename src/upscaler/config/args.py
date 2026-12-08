@@ -163,7 +163,7 @@ Launchers work the same way:
 
 For automated launches, upscale can also be configured as a
 wrapper so it starts with the game (may need to replace
-$$USER):
+$USER):
 
   Steam/Bottles launch option:
     /home/$USER/.local/bin/upscale -- %%command%%
