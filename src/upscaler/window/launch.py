@@ -118,7 +118,15 @@ def _find_pids_by_signature(sig: LaunchSignature, exclude_pids: Set[int]) -> Lis
             continue
 
     matches.sort(reverse=True)
-    return [pid for _, pid in matches]
+    result = [pid for _, pid in matches]
+    logger.debug(
+        "Phase B scan: env=%r cmd=%r found=%d %s",
+        sig.env_keys,
+        sig.cmdline_tokens,
+        len(result),
+        result[:5],
+    )
+    return result
 
 
 def _scan_for_new_window(
@@ -157,6 +165,32 @@ def _scan_for_new_window(
                     if info:
                         logger.debug("Phase B hit (pid=%d): '%s'", win_pid, info.title)
                         return info
+
+        # Wine fallback
+        if signature.launcher == "wine":
+            for win in iter_client_windows(conn, atoms):
+                if win in baseline or not is_viewable(conn, win):
+                    continue
+                _class = get_window_class(conn, win, atoms)
+                if not _class:
+                    continue
+                cls_lower = _class[1].lower()
+                inst_lower = _class[0].lower()
+                if not cls_lower.endswith(".exe"):
+                    continue
+                if exclude_lower and (
+                    inst_lower in exclude_lower or cls_lower in exclude_lower
+                ):
+                    continue
+                info = window_info_from_handle(conn, win, atoms)
+                if info:
+                    logger.debug(
+                        "Phase C/D fallback (.exe class): '%s' (%dx%d)",
+                        info.title,
+                        info.width,
+                        info.height,
+                    )
+                    return info
         return None
 
     # --- Generic mode: new-window diff + optional class hint -----------
