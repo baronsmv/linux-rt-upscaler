@@ -167,7 +167,7 @@ class Config:
 
     # Window detection
     target_delay: float = 5
-    total_timeout: float = 60
+    total_timeout: float = 180
 
     # Upscaling
     model: str = "fast"
