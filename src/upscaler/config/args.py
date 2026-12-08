@@ -162,14 +162,13 @@ Launchers work the same way:
   upscale -- wine /path/to/game.exe
 
 For automated launches, upscale can also be configured as a
-wrapper so it starts with the game (may need to replace
-$USER):
+wrapper so it starts with the game (full path needed):
 
   Steam/Bottles launch option:
-    /home/$USER/.local/bin/upscale -- %%command%%
+    /home/<user>/.local/bin/upscale -- %%command%%
 
-  Heroic/Lutris wrapper command:
-    /home/$USER/.local/bin/upscale --
+  Heroic wrapper field, Lutris command prefix:
+    /home/<user>/.local/bin/upscale --
 
 If omitted, the target is chosen by --select, --daemon,
 --target-title{-regex}, or (by default) the currently
