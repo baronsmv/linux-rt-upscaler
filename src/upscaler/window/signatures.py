@@ -114,12 +114,24 @@ def _steam_signature_with_appid(app_id: str) -> LaunchSignature:
     )
 
 
+def _heroic_signature(joined: str) -> LaunchSignature:
+    app_name: Optional[str] = None
+    m = _HEROIC_URL_RE.search(joined)
+    if m:
+        app_name = unquote(m.group(1))
+    return LaunchSignature(
+        launcher="heroic",
+        cmdline_tokens=[app_name] if app_name else [],
+        exclude_classes=["heroic"],
+    )
+
+
 def _umu_signature(program: Sequence[str]) -> LaunchSignature:
     """Build a signature for a game launched through UMU/Heroic."""
-    gameid = os.environ.get("GAMEID", "umu-default")
-    target_classes = [f"steam_app_{gameid}"]
-    if gameid not in ("default", "umu-default"):
-        target_classes.append("steam_app_default")
+    gameid = os.environ.get("GAMEID")
+    target_classes: List[str] = ["steam_proton", "steam_app_default"]
+    if gameid and gameid not in ("default", "0"):
+        target_classes.append(f"steam_app_{gameid}")
     env_keys: dict[str, str] = {}
     heroic_app = os.environ.get("HEROIC_APP_NAME")
     if heroic_app:
@@ -132,18 +144,6 @@ def _umu_signature(program: Sequence[str]) -> LaunchSignature:
         env_keys=env_keys,
         cmdline_tokens=cmd_tokens,
         target_wm_classes=target_classes,
-    )
-
-
-def _heroic_signature(joined: str) -> LaunchSignature:
-    app_name: Optional[str] = None
-    m = _HEROIC_URL_RE.search(joined)
-    if m:
-        app_name = unquote(m.group(1))
-    return LaunchSignature(
-        launcher="heroic",
-        cmdline_tokens=[app_name] if app_name else [],
-        exclude_classes=["heroic"],
     )
 
 
@@ -186,14 +186,14 @@ def extract_signature(program: Sequence[str]) -> LaunchSignature:
     exe_basename = program[0].rsplit("/", 1)[-1].lower()
     joined = " ".join(program)
 
+    if "umu_run.py" in joined or any("umu_run" in arg for arg in program):
+        return _umu_signature(program)
     if "steam://" in joined or looks_like_steam_context(program):
         app_id = _extract_steam_appid(program)
         if app_id is not None:
             return _steam_signature_with_appid(app_id)
         if exe_basename == "steam" or "steam://" in joined:
             return LaunchSignature(launcher="steam")
-    if "umu_run.py" in joined or any("umu_run" in arg for arg in program):
-        return _umu_signature(program)
     if exe_basename == "heroic" or "heroic://" in joined:
         return _heroic_signature(joined)
     if exe_basename == "lutris" or "lutris:" in joined:
