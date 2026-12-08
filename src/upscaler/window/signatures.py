@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Set
@@ -113,29 +114,25 @@ def _steam_signature_with_appid(app_id: str) -> LaunchSignature:
     )
 
 
-def extract_signature(program: Sequence[str]) -> LaunchSignature:
-    """Return a :class:`LaunchSignature` describing how program launches."""
-    if not program:
-        return LaunchSignature()
-
-    exe_basename = program[0].rsplit("/", 1)[-1].lower()
-    joined = " ".join(program)
-
-    if "steam://" in joined or looks_like_steam_context(program):
-        app_id = _extract_steam_appid(program)
-        if app_id is not None:
-            return _steam_signature_with_appid(app_id)
-        if exe_basename == "steam" or "steam://" in joined:
-            return LaunchSignature(launcher="steam")
-
-    if exe_basename == "heroic" or "heroic://" in joined:
-        return _heroic_signature(joined)
-    if exe_basename == "lutris" or "lutris:" in joined:
-        return _lutris_signature(joined)
-    if exe_basename in ("legendary", "epic") or "com.epicgames.launcher" in joined:
-        return _epic_signature(joined)
-
-    return _generic_signature(program)
+def _umu_signature(program: Sequence[str]) -> LaunchSignature:
+    """Build a signature for a game launched through UMU/Heroic."""
+    gameid = os.environ.get("GAMEID", "umu-default")
+    target_classes = [f"steam_app_{gameid}"]
+    if gameid not in ("default", "umu-default"):
+        target_classes.append("steam_app_default")
+    env_keys: dict[str, str] = {}
+    heroic_app = os.environ.get("HEROIC_APP_NAME")
+    if heroic_app:
+        env_keys["HEROIC_APP_NAME"] = heroic_app
+    cmd_tokens = [
+        arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")
+    ]
+    return LaunchSignature(
+        launcher="umu",
+        env_keys=env_keys,
+        cmdline_tokens=cmd_tokens,
+        target_wm_classes=target_classes,
+    )
 
 
 def _heroic_signature(joined: str) -> LaunchSignature:
@@ -179,3 +176,29 @@ def _generic_signature(program: Sequence[str]) -> LaunchSignature:
     return LaunchSignature(
         launcher="generic", cmdline_tokens=tokens, target_wm_classes=tokens
     )
+
+
+def extract_signature(program: Sequence[str]) -> LaunchSignature:
+    """Return a :class:`LaunchSignature` describing how program launches."""
+    if not program:
+        return LaunchSignature()
+
+    exe_basename = program[0].rsplit("/", 1)[-1].lower()
+    joined = " ".join(program)
+
+    if "steam://" in joined or looks_like_steam_context(program):
+        app_id = _extract_steam_appid(program)
+        if app_id is not None:
+            return _steam_signature_with_appid(app_id)
+        if exe_basename == "steam" or "steam://" in joined:
+            return LaunchSignature(launcher="steam")
+    if "umu_run.py" in joined or any("umu_run" in arg for arg in program):
+        return _umu_signature(program)
+    if exe_basename == "heroic" or "heroic://" in joined:
+        return _heroic_signature(joined)
+    if exe_basename == "lutris" or "lutris:" in joined:
+        return _lutris_signature(joined)
+    if exe_basename in ("legendary", "epic") or "com.epicgames.launcher" in joined:
+        return _epic_signature(joined)
+
+    return _generic_signature(program)
