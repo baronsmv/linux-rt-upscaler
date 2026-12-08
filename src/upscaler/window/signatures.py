@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Set
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import unquote
 
 
@@ -53,13 +53,25 @@ _STEAM_CONTEXT_NAMES: Set[str] = {
     "proton",
     "pressure-vessel",
     "_v2-entry-point",
-    "wine",
-    "wine64",
-    "wine64-preloader",
-    "wineserver",
-    "wineboot",
 }
 _WINE_BASENAMES: Set[str] = {"wine", "wine64", "wine-preloader", "wine64-preloader"}
+_WINE_IDENTITY_VARS: Tuple[str, ...] = ("HEROIC_APP_NAME", "WINEPREFIX")
+_PROTON_IDENTITY_VARS: Tuple[str, ...] = (
+    "HEROIC_APP_NAME",
+    "WINEPREFIX",
+    "STEAM_COMPAT_DATA_PATH",
+    "PROTONPATH",
+)
+
+
+def _collect_env_keys(vars: Sequence[str]) -> Dict[str, str]:
+    """Return non-empty env vars from the current process environment."""
+    result: Dict[str, str] = {}
+    for var in vars:
+        value = os.environ.get(var)
+        if value:
+            result[var] = value
+    return result
 
 
 def looks_like_steam_context(program: Sequence[str]) -> bool:
@@ -129,19 +141,15 @@ def _heroic_signature(joined: str) -> LaunchSignature:
 def _umu_signature(program: Sequence[str]) -> LaunchSignature:
     """Build a signature for a game launched through UMU/Heroic."""
     gameid = os.environ.get("GAMEID")
-    heroic_app = os.environ.get("HEROIC_APP_NAME")
-    env_keys: Dict[str, str] = {}
     target_classes: List[str] = ["steam_proton", "steam_app_default"]
+    if gameid and gameid not in ("default", "0"):
+        target_classes.append(f"steam_app_{gameid}")
     cmd_tokens = [
         arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")
     ]
-    if gameid and gameid not in ("default", "0"):
-        target_classes.append(f"steam_app_{gameid}")
-    if heroic_app:
-        env_keys["HEROIC_APP_NAME"] = heroic_app
     return LaunchSignature(
         launcher="umu",
-        env_keys=env_keys,
+        env_keys=_collect_env_keys(_PROTON_IDENTITY_VARS),
         cmdline_tokens=cmd_tokens,
         target_wm_classes=target_classes,
     )
@@ -172,22 +180,18 @@ def _epic_signature(joined: str) -> LaunchSignature:
 
 
 def _wine_signature(program: Sequence[str]) -> LaunchSignature:
-    """Build a signature for a Wine launch."""
-    env_keys: Dict[str, str] = {}
-    heroic_app = os.environ.get("HEROIC_APP_NAME")
-    if heroic_app:
-        env_keys["HEROIC_APP_NAME"] = heroic_app
-    exe_tokens = [
+    """Build a signature for a direct Wine launch."""
+    exe_tokens: List[str] = [
         arg.rsplit("/", 1)[-1] for arg in program if arg.lower().endswith(".exe")
     ]
-    target_classes = list(exe_tokens)
+    target_classes: List[str] = list(exe_tokens)
     target_classes.extend(["steam_proton", "steam_app_default"])
     wine_wmclass = os.environ.get("WINE_WMCLASS")
     if wine_wmclass:
         target_classes.append(wine_wmclass)
     return LaunchSignature(
         launcher="wine",
-        env_keys=env_keys,
+        env_keys=_collect_env_keys(_WINE_IDENTITY_VARS),
         cmdline_tokens=exe_tokens,
         target_wm_classes=target_classes,
     )
