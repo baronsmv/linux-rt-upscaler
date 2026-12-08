@@ -63,10 +63,12 @@ def _scan_pid_tree_once(
 
 def _find_pids_by_signature(sig: LaunchSignature, exclude_pids: Set[int]) -> List[int]:
     """Return PIDs matching sig, the newest first."""
-    env_needles = [
+    env_needles: List[bytes] = [
         f"{k}={v}".encode("utf-8", "ignore") for k, v in sig.env_keys.items()
     ]
-    cmd_needles = [t.lower().encode("utf-8", "ignore") for t in sig.cmdline_tokens if t]
+    cmd_needles: List[bytes] = [
+        t.lower().encode("utf-8", "ignore") for t in sig.cmdline_tokens if t
+    ]
     if not env_needles and not cmd_needles:
         return []
 
@@ -83,33 +85,35 @@ def _find_pids_by_signature(sig: LaunchSignature, exclude_pids: Set[int]) -> Lis
         if pid in exclude_pids:
             continue
         try:
+            matched: bool = False
             if env_needles:
                 try:
                     env = open(f"/proc/{pid}/environ", "rb").read()
                 except (FileNotFoundError, ProcessLookupError):
                     continue
-                if not any(n in env for n in env_needles):
-                    continue
-            if cmd_needles:
+                if any(n in env for n in env_needles):
+                    matched = True
+            if not matched and cmd_needles:
                 try:
                     cmd = open(f"/proc/{pid}/cmdline", "rb").read().lower()
                 except (FileNotFoundError, ProcessLookupError):
                     continue
-                if not any(n in cmd for n in cmd_needles):
-                    continue
+                if any(n in cmd for n in cmd_needles):
+                    matched = True
+            if not matched:
+                continue
 
+            start_time = 0
             try:
                 with open(f"/proc/{pid}/stat", "rb") as f:
                     stat = f.read()
-                close_paren = stat.rfind(b")")
-                if close_paren >= 0:
-                    fields = stat[close_paren + 2 :].split(b" ")
-                    starttime = int(fields[19])
-                else:
-                    starttime = 0
+                close_parent = stat.rfind(b")")
+                if close_parent >= 0:
+                    fields = stat[close_parent + 2 :].split(b" ")
+                    start_time = int(fields[19])
             except (FileNotFoundError, ValueError, IndexError):
-                starttime = 0
-            matches.append((starttime, pid))
+                pass
+            matches.append((start_time, pid))
         except PermissionError:
             continue
 
@@ -277,6 +281,13 @@ def launch_and_find_window(
         total_timeout = 60.0
 
     signature = extract_signature(program)
+    logger.debug(
+        "Signature: launcher=%s, env_keys=%s, cmdline_tokens=%s, target_wm_classes=%s",
+        signature.launcher,
+        signature.env_keys,
+        signature.cmdline_tokens,
+        signature.target_wm_classes,
+    )
 
     if (
         signature.launcher == "generic"
