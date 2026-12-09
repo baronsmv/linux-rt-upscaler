@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
+import shutil
 import sys
 from importlib.metadata import version, PackageNotFoundError
 from typing import Any, Dict, List, Optional, Tuple
@@ -19,6 +21,22 @@ from .models import (
 from ..shaders import LUT_PRESETS
 
 logger = logging.getLogger(__name__)
+
+
+def _detect_binary_path(placeholder: str = "/home/<user>/.local/bin/upscale") -> str:
+    """Return the absolute path of the running binary for use in help text."""
+    if not sys.argv or not sys.argv[0]:
+        return placeholder
+
+    arg0 = sys.argv[0]
+    if arg0.endswith(".py"):
+        return placeholder
+
+    resolved = shutil.which(arg0) or arg0
+    if not os.path.isabs(resolved) or ".venv/" in resolved or "/venv/" in resolved:
+        return placeholder
+
+    return resolved
 
 
 class FilteredHelpAction(argparse._HelpAction):
@@ -142,11 +160,12 @@ Default: '~/.config/linux-rt-upscaler/config.yaml'.""",
     )
 
     # Program argument
+    binary = _detect_binary_path()
     parser.add_argument(
         "program",
         nargs="*",
         metavar="PROGRAM [ARGS...]",
-        help="""Optional program to launch and upscale.
+        help=f"""Optional program to launch and upscale.
 
 Place it after '--' so any flags meant for the program (and
 not for upscale) are passed to it:
@@ -165,13 +184,13 @@ For automated launches, upscale can also be configured as a
 wrapper so it starts with the game (full path needed):
 
   Steam/Bottles launch option:
-    /home/<user>/.local/bin/upscale -- %%command%%
+    {binary} -- %%command%%
 
   Heroic wrapper field, Lutris command prefix:
-    /home/<user>/.local/bin/upscale --
+    {binary} --
 
 If omitted, the target is chosen by --select, --daemon,
---target-title{-regex}, or (by default) the currently
+--target-title{{-regex}}, or (by default) the currently
 active window after --target-delay seconds.""",
     )
 
