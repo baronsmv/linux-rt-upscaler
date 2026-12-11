@@ -499,8 +499,7 @@ class WindowTileItem(QGraphicsObject):
             return
 
         data = bytearray(frame)
-        for i in range(3, len(data), 4):
-            data[i] = 255
+        data[3::4] = b"\xff" * (len(data) // 4)
 
         avail_w = max(1, int(self.tile_size[0]) - 8)
         avail_h = max(1, int(self.tile_size[1]) - 8)
