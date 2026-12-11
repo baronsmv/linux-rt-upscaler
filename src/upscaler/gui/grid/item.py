@@ -233,6 +233,7 @@ class WindowTileItem(QGraphicsObject):
     def set_tile_size(self, width: float, height: float) -> None:
         """Resize the tile. Stops animation, resets scale, clears cache."""
         self._anim.stop()
+        self.prepareGeometryChange()
         self._half_w = width / 2.0
         self._half_h = height / 2.0
         self.tile_size = (width, height)
@@ -498,15 +499,15 @@ class WindowTileItem(QGraphicsObject):
         if len(frame) != self._full_w * self._full_h * 4:
             return
 
+        # Capture reuses its BGRx buffer and leaves the fourth byte undefined.
         data = bytearray(frame)
-        for i in range(3, len(data), 4):
-            data[i] = 255
+        data[3::4] = b"\xff" * (len(data) // 4)
 
         avail_w = max(1, int(self.tile_size[0]) - 8)
         avail_h = max(1, int(self.tile_size[1]) - 8)
         self._scaled_pixmap = QPixmap.fromImage(
             QImage(
-                bytes(data),
+                data,
                 self._full_w,
                 self._full_h,
                 self._full_w * 4,
