@@ -500,7 +500,7 @@ class WindowTileItem(QGraphicsObject):
         if self._grabber is None:
             return
         try:
-            frame, _, _ = self._grabber.grab()
+            frame, is_dirty, _ = self._grabber.grab()
         except RuntimeError:
             logger.warning("Preview grab failed for '%s'", self._win_info.title)
             self.stop_capture()
@@ -516,7 +516,11 @@ class WindowTileItem(QGraphicsObject):
             )
             return
 
-        # Capture reuses its BGRx buffer and leaves the fourth byte undefined.
+        # Nothing changed, so keep the existing scaled pixmap
+        if not is_dirty and self._scaled_pixmap is not None:
+            return
+
+        # Capture reuses its BGRx buffer and leaves the fourth byte undefined
         data = bytearray(frame)
         data[3::4] = b"\xff" * (len(data) // 4)
 
