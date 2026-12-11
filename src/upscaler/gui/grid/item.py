@@ -233,6 +233,7 @@ class WindowTileItem(QGraphicsObject):
     def set_tile_size(self, width: float, height: float) -> None:
         """Resize the tile. Stops animation, resets scale, clears cache."""
         self._anim.stop()
+        self.prepareGeometryChange()
         self._half_w = width / 2.0
         self._half_h = height / 2.0
         self.tile_size = (width, height)
