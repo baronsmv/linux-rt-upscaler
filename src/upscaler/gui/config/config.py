@@ -463,7 +463,7 @@ class GUIConfig:
     font_family: str = ""
 
     auto_refresh_ms: int = 2000
-    tile_preview_interval_ms: int = 200
+    tile_preview_interval_ms: int = 100
 
     highlight_border_width: int = 4
     highlight_indicator_gap: int = 8
@@ -502,4 +502,4 @@ class GUIStyleOverrides:
     show_title: bool = True
     show_profile: bool = True
     auto_refresh_ms: int = 2000
-    tile_preview_interval_ms: int = 200
+    tile_preview_interval_ms: int = 100
