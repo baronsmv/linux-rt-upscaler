@@ -227,7 +227,14 @@ class WindowTileItem(QGraphicsObject):
             and win_info.height == self._win_info.height
         ):
             return
+
+        size_changed = (
+            win_info.width != self._win_info.width
+            or win_info.height != self._win_info.height
+        )
         self._win_info = win_info
+        if size_changed:
+            self._init_grabber()
         self.update()
 
     def set_tile_size(self, width: float, height: float) -> None:
@@ -471,6 +478,9 @@ class WindowTileItem(QGraphicsObject):
     # ------------------------------------------------------------------
 
     def _init_grabber(self) -> None:
+        if self._grabber is not None:
+            self._grabber.close()
+            self._grabber = None
         try:
             self._grabber = FrameGrabber(
                 self._win_info,
