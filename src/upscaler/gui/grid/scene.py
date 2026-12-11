@@ -81,6 +81,7 @@ class WindowGridScene(QGraphicsScene):
         self._rows = 0
         # used to avoid redundant relayouts during auto-refresh
         self._last_handles: Set[int] = set()
+        self._last_handles_ordered: Tuple[int, ...] = ()
         self._last_vp_width: float = 0.0
 
         # Debounced relayout timer
@@ -289,12 +290,18 @@ class WindowGridScene(QGraphicsScene):
         # Keep selected tile in view
         self._ensure_selected_visible()
 
+        # Save order
+        self._last_handles_ordered = tuple(t.window_info.handle for t in self.tiles)
+
     def _needs_relayout(self, new_handles: Set[int]) -> bool:
         """
         Return ``True`` if the set of window handles has changed or the
         viewport width changed by more than 10 px since the last layout.
         """
         if new_handles != self._last_handles:
+            return True
+        current_order = tuple(t.window_info.handle for t in self.tiles)
+        if current_order != self._last_handles_ordered:
             return True
         view = self.views()[0] if self.views() else None
         if view:
