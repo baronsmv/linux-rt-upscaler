@@ -9,7 +9,7 @@ from typing import List, Optional, Tuple, TYPE_CHECKING
 from xcffib.xproto import InputFocus, Time
 
 from .connection import close_xcb_connection, open_xcb_connection
-from .discovery import list_windows, get_active_window, find_window_by_title
+from .discovery import find_window_by_title, get_active_window, list_windows
 from .info import WindowInfo
 from .launch import launch_and_find_window
 from ..utils import WindowNotFound
@@ -168,8 +168,7 @@ def acquire_target_window(
     if config.target_title or config.target_title_regex:
         logger.debug("Attaching to window by title criteria")
         win_info = find_window_by_title(
-            contains=config.target_title,
-            regex=config.target_title_regex,
+            contains=config.target_title, regex=config.target_title_regex
         )
         if win_info is None:
             raise WindowNotFound("No window matching the title criteria found.")
@@ -186,16 +185,14 @@ def acquire_target_window(
         windows = list_windows()
         if not windows:
             raise WindowNotFound("No visible windows found.")
-
         win_info = _select_window_interactive(windows)
         if win_info is None:
             raise WindowNotFound("Window selection was cancelled.")
+
+        activate_window(win_info.handle)
         logger.debug(
             f"Window acquired interactively in {time.perf_counter() - start_time:.2f}s"
         )
-
-        # Activate (raise + focus) the chosen window
-        activate_window(win_info.handle)
         return win_info, None
 
     elif config.program:
