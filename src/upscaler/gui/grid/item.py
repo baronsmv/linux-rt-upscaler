@@ -507,6 +507,13 @@ class WindowTileItem(QGraphicsObject):
             return
 
         if len(frame) != self._full_w * self._full_h * 4:
+            logger.debug(
+                "Preview frame size mismatch for '%s': got %d bytes, expected %d "
+                "(window may have resized)",
+                self._win_info.title,
+                len(frame),
+                self._full_w * self._full_h * 4,
+            )
             return
 
         # Capture reuses its BGRx buffer and leaves the fourth byte undefined.
