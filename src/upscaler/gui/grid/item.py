@@ -187,7 +187,7 @@ class WindowTileItem(QGraphicsObject):
         self._full_w = 0
         self._full_h = 0
 
-        self._timer = QTimer()
+        self._timer = QTimer(self)
         self._timer.timeout.connect(self._refresh)
         self._timer.setInterval(gui_config.tile_preview_interval_ms)
 
