@@ -14,4 +14,4 @@ __all__ = [
     "acquisition",
     "exceptions",
 ]
-__version__ = "1.1.7.post5"
+__version__ = "1.1.7.post6"
