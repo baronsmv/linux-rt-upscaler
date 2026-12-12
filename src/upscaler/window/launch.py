@@ -4,7 +4,7 @@ import logging
 import os
 import subprocess
 import time
-from typing import Set, Optional, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from xcffib import Connection
 
@@ -26,6 +26,7 @@ from .signatures import (
     extract_signature,
     looks_like_steam_context,
 )
+from ..env import get_steam_overlay_env
 from ..utils import WindowNotFound
 
 logger = logging.getLogger(__name__)
@@ -277,6 +278,7 @@ def launch_and_find_window(
     program: List[str],
     class_hint: Optional[str] = None,
     total_timeout: Optional[float] = 60,
+    env: Optional[Dict[str, str]] = None,
 ) -> Tuple[WindowInfo, subprocess.Popen]:
     """
     Launch a program and locate the window it produces.
@@ -302,6 +304,8 @@ def launch_and_find_window(
         class_hint: WM_CLASS substring for Phase D. Defaults to the
             basename of ``program[0]``.
         total_timeout: Overall deadline. ``None`` is treated as 60 s.
+        env: Optional mapping of environment variables for the launched
+            process.
 
     Returns:
         ``(WindowInfo, Popen)`` on success.
@@ -368,13 +372,20 @@ def launch_and_find_window(
 
         if class_hint is None:
             class_hint = os.path.basename(program[0])
+        if env is None:
+            env = os.environ.copy()
+            for key, value in get_steam_overlay_env().items():
+                if value is not None:
+                    env[key] = value
+                else:
+                    env.pop(key, None)
 
         logger.info("Launching: %s", " ".join(program))
         try:
-            proc = subprocess.Popen(program)
+            proc = subprocess.Popen(program, env=env)
         except OSError as e:
             raise WindowNotFound(f"Failed to launch {program[0]!r}: {e}") from e
-        proc.upscale_launcher_context = signature.is_launcher_context()
+        proc.upscale_launcher_context = signature.is_launcher_context()  # type: ignore
 
         try:
             # Iterative method, bounded by total_timeout
