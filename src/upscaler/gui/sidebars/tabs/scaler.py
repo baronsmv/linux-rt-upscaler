@@ -279,6 +279,36 @@ class ScalingTab(SettingsTab):
                     "Description of a setting (tooltip)",
                 ),
             ),
+            self._add_slider(
+                self.tr("Halation strength", "Label of setting (must be short)"),
+                0,
+                50,
+                round(self._config.crt_halation_strength * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_halation_strength,
+                baseline=self.baseline_config.crt_halation_strength,
+                field="crt_halation_strength",
+                help=self.tr(
+                    "How much bright phosphors bleed into the dark gaps between scanlines.\n"
+                    "Lower values keep the gaps distinct, while higher values fill them where the content is bright, mimicking the glow of a real CRT.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Halation threshold", "Label of setting (must be short)"),
+                0,
+                100,
+                round(self._config.crt_halation_threshold * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_halation_threshold,
+                baseline=self.baseline_config.crt_halation_threshold,
+                field="crt_halation_threshold",
+                help=self.tr(
+                    "How bright a pixel must be before halation kicks in.\n"
+                    "Lower values let dimmer content glow, while higher values restrict the effect to bright highlights and text.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
         )
 
         self._refresh_option_states()
@@ -349,6 +379,14 @@ class ScalingTab(SettingsTab):
 
     def _on_crt_brightness_boost(self, value: float):
         self._config.crt_brightness_boost = value
+        self.config_changed.emit()
+
+    def _on_crt_halation_strength(self, value: float):
+        self._config.crt_halation_strength = value
+        self.config_changed.emit()
+
+    def _on_crt_halation_threshold(self, value: float):
+        self._config.crt_halation_threshold = value
         self.config_changed.emit()
 
     def _refresh_option_states(self) -> None:

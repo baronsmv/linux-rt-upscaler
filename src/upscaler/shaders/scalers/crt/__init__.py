@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-CB_FORMAT = "ffff" + "IIII" + "iiii" + "ffffff" + "ff"
+CB_FORMAT = "ffff" + "IIII" + "iiii" + "ffff" + "ff" + "ff" + "ff" + "ff"
 CB_SIZE = struct.calcsize(CB_FORMAT)
 
 SHADER_DIR = os.path.dirname(__file__)
@@ -26,13 +26,15 @@ class CRTScaler(Scaler):
 
     def __init__(self, shader_path: str = DEFAULT_SHADER_PATH) -> None:
         self.curvature: float = 0.4
-        self.scanline_weight: float = 0.3
-        self.scanline_period: float = 3.0
-        self.mask_strength: float = 0.1
-        self.brightness_boost: float = 1.2
-        self.scanline_sharpness: float = 1.0
         self.corner_size: float = 0.03
         self.corner_smooth: float = 1000.0
+        self.scanline_weight: float = 0.3
+        self.scanline_period: float = 3.0
+        self.scanline_sharpness: float = 1.0
+        self.mask_strength: float = 0.1
+        self.brightness_boost: float = 1.2
+        self.halation_strength: float = 0.0
+        self.halation_threshold: float = 0.7
 
         super().__init__(shader_path)
 
@@ -44,15 +46,16 @@ class CRTScaler(Scaler):
         return [self.source_texture], [self.target_texture], []
 
     def configure(self, config: Config) -> None:
-        """Read CRT-specific settings from the global config."""
         self.curvature = config.crt_curvature
-        self.scanline_weight = config.crt_scanline_weight
-        self.scanline_period = config.crt_scanline_period
-        self.mask_strength = config.crt_mask_strength
-        self.brightness_boost = config.crt_brightness_boost
-        self.scanline_sharpness = config.crt_scanline_sharpness
         self.corner_size = config.crt_corner_size
         self.corner_smooth = config.crt_corner_smooth
+        self.scanline_weight = config.crt_scanline_weight
+        self.scanline_period = config.crt_scanline_period
+        self.scanline_sharpness = config.crt_scanline_sharpness
+        self.mask_strength = config.crt_mask_strength
+        self.brightness_boost = config.crt_brightness_boost
+        self.halation_strength = config.crt_halation_strength
+        self.halation_threshold = config.crt_halation_threshold
 
     def update_constants(
         self,
@@ -78,12 +81,16 @@ class CRTScaler(Scaler):
             dst_w,
             dst_h,
             self.curvature,
-            self.scanline_weight,
-            self.scanline_period,
-            self.mask_strength,
-            self.brightness_boost,
-            self.scanline_sharpness,
             self.corner_size,
             self.corner_smooth,
+            self.scanline_weight,
+            self.scanline_period,
+            self.scanline_sharpness,
+            self.mask_strength,
+            self.brightness_boost,
+            self.halation_strength,
+            self.halation_threshold,
+            0.0,
+            0.0,
         )
         self._cb.upload(data)

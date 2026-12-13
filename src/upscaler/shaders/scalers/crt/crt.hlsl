@@ -1,8 +1,8 @@
 // ============================================================================
 //  CRT Scaler
 //  ----------
-//  Barrel distortion + scanlines + aperture-grille mask, with Lanczos-2
-//  resampling through warped coordinates.
+//  Barrel distortion + scanlines + aperture-grille mask + hallation,
+//  with Lanczos-2 resampling through warped coordinates.
 //
 //  Adapted (mostly simplified) from:
 //  - CRT-interlaced (cgwg, Themaister, DOLLS):
@@ -43,13 +43,16 @@ cbuffer Constants : register(b0) {
   uint dstTotalWidth, dstTotalHeight;
   int dstX, dstY, dstW, dstH;
   float curvature;         // 0.0 = flat, 1.0 = strong barrel
-  float scanlineWeight;    // 0.0-0.5 (0.3 = classic)
-  float scanlinePeriod;    // output pixels per scanline (3.0 = classic)
-  float maskStrength;      // 0.0-0.3 aperture grille
-  float brightnessBoost;   // compensates scanline+mask darkening
-  float scanlineSharpness; // 0.5 = wide, 2.0 = tight beam
   float cornerSize;
   float cornerSmooth;
+  float scanlineWeight;    // 0.0-0.5 (0.3 = classic)
+  float scanlinePeriod;    // output pixels per scanline (3.0 = classic)
+  float scanlineSharpness; // 0.5 = wide, 2.0 = tight beam
+  float maskStrength;      // 0.0-0.3 aperture grille
+  float brightnessBoost;   // compensates scanline+mask darkening
+  float halationStrength;
+  float halationThreshold;
+  float _pad0, _pad1;
 };
 
 #define PI 3.1415926535897932
@@ -159,6 +162,7 @@ float3 dot_mask(int x, float strength) {
       accum += InputTex.Load(int3(sc, 0)).rgb * (wx[i] * wy[j]);
     }
   }
+  float3 baseColor = accum;
 
   // Scanlines
   float scanlineCount = float(dstH) / max(scanlinePeriod, 1.0);
@@ -170,6 +174,14 @@ float3 dot_mask(int x, float strength) {
   if (maskStrength > 0.0) {
     int warpedX = int(warpedUV.x * float(dstW));
     accum *= dot_mask(warpedX, maskStrength);
+  }
+
+  // Halation
+  if (halationStrength > 0.0) {
+    float lum = dot(baseColor, float3(0.2126, 0.7152, 0.0722));
+    float glow = saturate(
+        (lum - halationThreshold) / max(1.0 - halationThreshold, 1e-4));
+    accum += baseColor * (1.0 - scanMod) * glow * halationStrength;
   }
 
   // Brightness compensation

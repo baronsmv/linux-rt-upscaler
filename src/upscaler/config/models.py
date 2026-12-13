@@ -80,7 +80,6 @@ class Config:
         daemon_poll_interval: Seconds between daemon window scans.
         pipeline_poll_interval: Seconds between pipeline idle checks.
         target_delay: Seconds to wait before capturing the active window.
-        pid_timeout: Seconds for PID-based window detection.
         total_timeout: Maximum seconds to wait for a window.
         model: SRCNN model name.
         double_upscale: If True, chain two 2x passes for 4x upscaling.
@@ -95,6 +94,8 @@ class Config:
         crt_scanline_period: Output pixels per scanline.
         crt_mask_strength: Aperture-grille dot-mask strength.
         crt_brightness_boost: Brightness compensation for scanlines.
+        crt_halation_strength: Phosphor-glow strength.
+        crt_halation_threshold: Minimum brightness for halation to fire.
         crt_scanline_sharpness: Beam profile tightness.
         crt_corner_size: Corner rounding radius in warped UV.
         crt_corner_smooth: Corner transition sharpness.
@@ -200,6 +201,8 @@ class Config:
     crt_scanline_sharpness: float = 1.5
     crt_mask_strength: float = 0.15
     crt_brightness_boost: float = 1.3
+    crt_halation_strength: float = 0.0
+    crt_halation_threshold: float = 0.7
 
     # Debanding
     deband_enabled: bool = False

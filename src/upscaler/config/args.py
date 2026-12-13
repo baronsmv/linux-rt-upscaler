@@ -566,6 +566,32 @@ default scanline settings. 1.5+ may clip highlights.
 
 """,
     )
+    crt_group.add_argument(
+        "--crt-halation-strength",
+        type=float,
+        default=DEFAULT_CONFIG.crt_halation_strength,
+        help="""Halation strength (0.0 - 0.5).
+Default: %(default)s.
+
+Simulates the glow of bright phosphors bleeding into the
+dark gaps between scanlines. 0.0 disables halation.
+Higher values fill the gaps around bright text, portraits,
+and highlights.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-halation-threshold",
+        type=float,
+        default=DEFAULT_CONFIG.crt_halation_threshold,
+        help="""Brightness threshold for halation (0.0 - 1.0).
+Default: %(default)s.
+
+Lower values let dimmer content glow, while higher values
+restrict the effect to the brightest highlights and text.
+Only used when --crt-halation-strength is above 0.
+""",
+    )
 
     # ----------------------------------------------------------------------
     # GPU section

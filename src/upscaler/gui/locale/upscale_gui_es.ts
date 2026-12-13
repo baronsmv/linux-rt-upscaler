@@ -2193,6 +2193,34 @@ Lower values leave the image darker, while higher values brighten it back up, th
       <translation>Compensa el brillo perdido por las scanlines y la máscara.
 Los valores más bajos dejan la imagen más oscura, mientras que los más altos la vuelven a iluminar, aunque pueden recortar las luces altas.</translation>
     </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="283" />
+      <source>Halation strength</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Intensidad de halación</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="291" />
+      <source>How much bright phosphors bleed into the dark gaps between scanlines.
+Lower values keep the gaps distinct, while higher values fill them where the content is bright, mimicking the glow of a real CRT.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Cuánto sangran los fósforos brillantes hacia los espacios oscuros entre scanlines.
+Los valores más bajos mantienen los espacios definidos, mientras que los más altos los rellenan donde el contenido es brillante, imitando el resplandor de un CRT real.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="298" />
+      <source>Halation threshold</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Umbral de halación</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="306" />
+      <source>How bright a pixel must be before halation kicks in.
+Lower values let dimmer content glow, while higher values restrict the effect to bright highlights and text.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Qué tan brillante debe ser un píxel para que se active la halación.
+Los valores más bajos permiten que el contenido tenue brille, mientras que los más altos restringen el efecto a las luces más brillantes y al texto.</translation>
+    </message>
   </context>
   <context>
     <name>SettingsSidebar</name>
