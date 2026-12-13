@@ -357,8 +357,8 @@ input. Default: %(default)s.
             Oversharpens and introduces ringing,
             not recommended.
   crt     - CRT emulation.
-            Includes barrel distortion, scan lines and an
-            aperture grille.
+            Lanczos-2 resampling with barrel distortion,
+            scan lines, and an aperture grille.
             Tune with --crt-* options (see --help-all).
 
 """,
@@ -377,7 +377,7 @@ input. Default: %(default)s.
   lanczos - Adaptive Lanczos (variable radius).
             Slower, best overall quality, handles extreme
             downscaling well.
-  crt     - CRT emulation, same as the upsampler option.
+  crt     - CRT emulation (same as the upsampler option).
             Aliasing may be visible at scale factors above
             2.0 since its kernel is designed for upscaling
             instead of downscaling.
