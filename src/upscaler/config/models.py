@@ -30,6 +30,7 @@ UPSAMPLERS: Dict[str, str] = {
     "Lanczos-2": "lanczos",
     "FSR 1.0": "fsr",
     "NIS (NVIDIA)": "nis",
+    "CRT": "crt",
 }
 DOWNSAMPLERS: Dict[str, str] = {
     "Catmull-Rom": "catmull",
@@ -88,6 +89,14 @@ class Config:
         antiring_strength: Anti-ringing strength.
         tight_antiring: If True, use tight anti-ringing.
         kernel_radius: Override automatic Lanczos radius.
+        crt_curvature: Barrel distortion strength.
+        crt_scanline_weight: Scanline darkness.
+        crt_scanline_period: Output pixels per scanline.
+        crt_mask_strength: Aperture-grille dot-mask strength.
+        crt_brightness_boost: Brightness compensation for scan lines.
+        crt_scanline_sharpness: Beam profile tightness.
+        crt_corner_size: Corner rounding radius in warped UV.
+        crt_corner_smooth: Corner transition sharpness.
         deband_enabled: If True, apply debanding before scaling.
         deband_strength: Debanding intensity.
         cas_enabled: If True, apply Contrast Adaptive Sharpening.
@@ -180,6 +189,16 @@ class Config:
     antiring_strength: float = 0.8
     tight_antiring: bool = True
     kernel_radius: Optional[int] = None
+
+    # CRT
+    crt_curvature: float = 0.3
+    crt_scanline_weight: float = 0.4
+    crt_scanline_period: float = 3.0
+    crt_mask_strength: float = 0.15
+    crt_brightness_boost: float = 1.3
+    crt_scanline_sharpness: float = 1.5
+    crt_corner_size: float = 0.03
+    crt_corner_smooth: float = 1000.0
 
     # Debanding
     deband_enabled: bool = False

@@ -9,6 +9,7 @@ from ..shaders import (
     CatmullRomScaler,
     Clear,
     CopyScaler,
+    CRTScaler,
     Deband,
     Delinearize,
     DitherCopy,
@@ -114,6 +115,8 @@ class Presenter:
             self._upsampler = FSRScaler()
         elif config.upsampler == "nis":
             self._upsampler = NISScaler()
+        elif config.upsampler == "crt":
+            self._upsampler = CRTScaler()
         else:
             logger.warning(
                 "Upsampler '%s' not recognized. Falling back to default.",
