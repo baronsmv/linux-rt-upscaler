@@ -113,7 +113,7 @@ class ScalingTab(SettingsTab):
 
         # ---- Sampler Options ----
         self._add_section(self.tr("Lanczos options", "Settings section"))
-        self._add_cb(
+        self._tight_antiring_widget = self._add_cb(
             self.tr("Tight antiring", "Label of setting (must be short)"),
             self._config.tight_antiring,
             self._on_tight_antiring,
@@ -125,7 +125,7 @@ class ScalingTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
-        self._add_cb(
+        self._radius_override_widget = self._add_cb(
             self.tr("Override Lanczos radius", "Label of setting (must be short)"),
             self._config.kernel_radius is not None,
             self._on_radius_override_toggle,
@@ -155,7 +155,6 @@ class ScalingTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
-        self._radius_slider.setEnabled(self._config.kernel_radius is not None)
 
         # ---- CRT options ----
         self._add_section(self.tr("CRT options", "Settings section"))
@@ -281,16 +280,16 @@ class ScalingTab(SettingsTab):
                 ),
             ),
         )
-        self._update_crt_enabled_state()
+        self._update_enabled_states()
 
     def _on_upsampler(self, text: str):
         self._config.upsampler = UPSAMPLERS.get(text, "lanczos")
-        self._update_crt_enabled_state()
+        self._update_enabled_states()
         self.config_changed.emit()
 
     def _on_downsampler(self, text: str):
         self._config.downsampler = DOWNSAMPLERS.get(text, "catmull")
-        self._update_crt_enabled_state()
+        self._update_enabled_states()
         self.config_changed.emit()
 
     def _on_blur(self, value: float):
@@ -351,8 +350,18 @@ class ScalingTab(SettingsTab):
         self._config.crt_corner_smooth = value
         self.config_changed.emit()
 
-    def _update_crt_enabled_state(self) -> None:
-        """Enable CRT sliders only when CRT is the active up- or downsampler."""
-        active = self._config.upsampler == "crt" or self._config.downsampler == "crt"
+    def _update_enabled_states(self) -> None:
+        """Enable CRT and Lanczos-only options based on active scalers."""
+        up = self._config.upsampler
+        down = self._config.downsampler
+
+        crt_active = up == "crt" or down == "crt"
         for widget in self._crt_widgets:
-            widget.setEnabled(active)
+            widget.setEnabled(crt_active)
+
+        lanczos_active = up == "lanczos" or down == "lanczos"
+        self._tight_antiring_widget.setEnabled(lanczos_active)
+        self._radius_override_widget.setEnabled(lanczos_active)
+        self._radius_slider.setEnabled(
+            lanczos_active and self._config.kernel_radius is not None
+        )
