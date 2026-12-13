@@ -169,8 +169,8 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_curvature,
                 field="crt_curvature",
                 help=self.tr(
-                    "Barrel distortion strength.\n"
-                    "0.3 mimics a typical CRT monitor. 0.7+ gives an extreme fisheye look.",
+                    "How strongly the image bulges outward, mimicking the curved glass of a CRT tube.\n"
+                    "Lower values stay flat, while higher values curve like an arcade cabinet.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -184,8 +184,8 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_scanline_weight,
                 field="crt_scanline_weight",
                 help=self.tr(
-                    "Scanline darkness.\n"
-                    "0.3 results in a classic CRT look. 0.4+ produces heavy dark bands.",
+                    "How dark the horizontal scanline gaps appear.\n"
+                    "Lower values add a subtle texture, while higher values produce heavy bands.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -199,8 +199,8 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_scanline_period,
                 field="crt_scanline_period",
                 help=self.tr(
-                    "Scanline spacing in output pixels.\n"
-                    "3.0 gives a classic CRT density at 4K. 2.0 gives finer lines.",
+                    "How thick the scanlines appear.\n"
+                    "Lower values give fine lines, while higher values look coarser.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -214,8 +214,9 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_mask_strength,
                 field="crt_mask_strength",
                 help=self.tr(
-                    "Aperture-grille dot mask strength.\n"
-                    "0.1 is subtle. 0.2+ is clearly visible. Requires a scanline period of 2.0 or higher.",
+                    "How visible the RGB aperture grille is over darker areas.\n"
+                    "Lower values are nearly imperceptible, while higher values make the color striping obvious.\n"
+                    "Only noticeable when scanlines are coarse enough (Scanline period) to show the pattern.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -229,8 +230,8 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_brightness_boost,
                 field="crt_brightness_boost",
                 help=self.tr(
-                    "Brightness compensation for scanline and mask darkening.\n"
-                    "1.3 balances the loss. 1.5+ may clip highlights.",
+                    "Compensates for the brightness lost to scanlines and the mask.\n"
+                    "Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -244,8 +245,8 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_scanline_sharpness,
                 field="crt_scanline_sharpness",
                 help=self.tr(
-                    "Beam profile tightness.\n"
-                    "0.5 gives a wide, soft beam. 2.0 gives a tight, crisp beam.",
+                    "How crisp the scanlines look.\n"
+                    "Lower values give a soft glow, while higher values tighten the beam into sharp lines.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -259,8 +260,8 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_corner_size,
                 field="crt_corner_size",
                 help=self.tr(
-                    "Corner rounding radius.\n"
-                    "0.03 matches a classic CRT. 0.1+ becomes visibly exaggerated.",
+                    "How rounded the screen corners appear.\n"
+                    "Lower values keep the edges squared, while higher values make the rounding more visible.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -274,8 +275,8 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_corner_smooth,
                 field="crt_corner_smooth",
                 help=self.tr(
-                    "Corner transition sharpness (100 - 3000).\n"
-                    "Lower values soften the corner. Higher values make the edge sharper.",
+                    "How gradual the corner fade into the background is.\n"
+                    "Lower values soften the transition considerably, while higher values push it to a hard edge.",
                     "Description of a setting (tooltip)",
                 ),
             ),
