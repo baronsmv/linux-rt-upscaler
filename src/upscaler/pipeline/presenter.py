@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import List, Optional, TYPE_CHECKING
+from typing import Dict, List, Optional, TYPE_CHECKING
 
 from ..shaders import (
     Bloom,
@@ -31,6 +31,37 @@ if TYPE_CHECKING:
     from ..shaders import Scaler
 
 logger = logging.getLogger(__name__)
+
+_UPSAMPLERS: Dict[str, type[Scaler]] = {
+    "lanczos": LanczosScaler,
+    "fsr": FSRScaler,
+    "nis": NISScaler,
+    "crt": CRTScaler,
+}
+_DOWNSAMPLERS: Dict[str, type[Scaler]] = {
+    "catmull": CatmullRomScaler,
+    "lanczos": LanczosScaler,
+    "crt": CRTScaler,
+}
+
+
+def _create_scaler(
+    registry: Dict[str, type[Scaler]],
+    name: str,
+    fallback: type[Scaler],
+    kind: str,
+) -> Scaler:
+    """Instantiate a scaler from *registry*, falling back to *fallback*."""
+    cls = registry.get(name)
+    if cls is None:
+        logger.warning(
+            "%s '%s' not recognized. Falling back to %s.",
+            kind.capitalize(),
+            name,
+            fallback.__name__,
+        )
+        cls = fallback
+    return cls()
 
 
 class Presenter:
@@ -105,43 +136,17 @@ class Presenter:
         self._clear.set_target_texture(self.screen_tex)
 
         # --- Scalers ------------------------------------------------------------
-        # Copy
         self._copy = CopyScaler()
-
-        # Upsampler
-        if config.upsampler == "lanczos":
-            self._upsampler = LanczosScaler()
-        elif config.upsampler == "fsr":
-            self._upsampler = FSRScaler()
-        elif config.upsampler == "nis":
-            self._upsampler = NISScaler()
-        elif config.upsampler == "crt":
-            self._upsampler = CRTScaler()
-        else:
-            logger.warning(
-                "Upsampler '%s' not recognized. Falling back to default.",
-                config.upsampler,
-            )
-            self._upsampler = LanczosScaler()
-
-        # Downsampler
-        if config.downsampler == "catmull":
-            self._downsampler = CatmullRomScaler()
-        elif config.downsampler == "lanczos":
-            self._downsampler = LanczosScaler()
-        elif config.downsampler == "crt":
-            self._downsampler = CRTScaler()
-        else:
-            logger.warning(
-                "Downsampler '%s' not recognized. Falling back to default.",
-                config.upsampler,
-            )
-            self._upsampler = CatmullRomScaler()
+        self._upsampler = _create_scaler(
+            _UPSAMPLERS, config.upsampler, LanczosScaler, "upsampler"
+        )
+        self._downsampler = _create_scaler(
+            _DOWNSAMPLERS, config.downsampler, CatmullRomScaler, "downsampler"
+        )
 
         for sampler in (self._copy, self._upsampler, self._downsampler):
-            if sampler is not None:
-                sampler.set_target_texture(self.screen_tex)
-                sampler.configure(self.config)
+            sampler.set_target_texture(self.screen_tex)
+            sampler.configure(self.config)
 
         # --- Post-processing passes (only created if config enables them) ------
         # Debanding
@@ -289,8 +294,7 @@ class Presenter:
 
         # ---- Samplers ----
         for sampler in (self._copy, self._upsampler, self._downsampler):
-            if sampler is not None:
-                sampler.configure(self.config)
+            sampler.configure(self.config)
 
         # ---- Debanding ----
         if config.deband_enabled:
