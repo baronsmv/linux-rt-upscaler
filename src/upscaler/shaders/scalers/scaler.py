@@ -23,7 +23,7 @@ class Scaler(Shader):
     tight_antiring: bool = True
     radius_override: Optional[int] = None
 
-    def __init__(self, shader_path: str) -> None:
+    def __init__(self, shader_path: str = "") -> None:
         self.source_texture: Optional[Texture2D] = None
         super().__init__(shader_path)
 
