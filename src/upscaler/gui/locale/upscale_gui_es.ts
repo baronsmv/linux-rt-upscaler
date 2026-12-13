@@ -169,7 +169,7 @@ Rango recomendado: 17 (1/60 s) - 1000 (1 s).</translation>
       <location filename="../sidebars/tabs/advanced.py" line="143" />
       <source>Daemon poll (s)</source>
       <comment>Label of setting (must be short)</comment>
-      <translation>Sondeo Demonio (s)</translation>
+      <translation>Sondeo daemon (s)</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/advanced.py" line="151" />
