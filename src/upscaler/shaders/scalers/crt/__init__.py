@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import os
 import struct
-from typing import TYPE_CHECKING
+from typing import Dict, TYPE_CHECKING
 
 from ..scaler import Scaler
 
@@ -12,15 +12,16 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-CB_FORMAT = "ffff" + "IIII" + "iiii" + "ffff" + "ff" + "ff" + "ff" + "ff"
+CB_FORMAT = "ffff" + "IIII" + "iiii" + "ffff" + "ff" + "ff" + "ff" + "ff" + "ifff"
 CB_SIZE = struct.calcsize(CB_FORMAT)
+MASK_TYPES: Dict[str, int] = {"grille": 0, "slot": 1, "shadow": 2}
 
 SHADER_DIR = os.path.dirname(__file__)
 DEFAULT_SHADER_PATH = os.path.join(SHADER_DIR, "crt.spv")
 
 
 class CRTScaler(Scaler):
-    """CRT-emulation upscaler: barrel distortion + scanlines + aperture grille."""
+    """CRT-emulation upscaler: barrel distortion + scanlines + phosphor mask."""
 
     prefer_at_one_to_one = True
 
@@ -32,9 +33,12 @@ class CRTScaler(Scaler):
         self.scanline_period: float = 3.0
         self.scanline_sharpness: float = 1.0
         self.mask_strength: float = 0.1
+        self.mask_type: int = 0
         self.brightness_boost: float = 1.2
         self.halation_strength: float = 0.0
         self.halation_threshold: float = 0.7
+        self.edge_falloff: float = 0.0
+        self.focus_falloff: float = 0.0
 
         super().__init__(shader_path)
 
@@ -52,7 +56,10 @@ class CRTScaler(Scaler):
         self.scanline_weight = config.crt_scanline_weight
         self.scanline_period = config.crt_scanline_period
         self.scanline_sharpness = config.crt_scanline_sharpness
+        self.mask_type = MASK_TYPES.get(config.crt_mask_type, 0)
         self.mask_strength = config.crt_mask_strength
+        self.edge_falloff = config.crt_edge_falloff
+        self.focus_falloff = config.crt_focus_falloff
         self.brightness_boost = config.crt_brightness_boost
         self.halation_strength = config.crt_halation_strength
         self.halation_threshold = config.crt_halation_threshold
@@ -91,6 +98,10 @@ class CRTScaler(Scaler):
             self.halation_strength,
             self.halation_threshold,
             0.0,
+            0.0,
+            self.mask_type,
+            self.edge_falloff,
+            self.focus_falloff,
             0.0,
         )
         self._cb.upload(data)

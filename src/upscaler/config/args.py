@@ -541,6 +541,24 @@ the beam, weight controls its darkness.
 """,
     )
     crt_group.add_argument(
+        "--crt-mask-type",
+        choices=("grille", "slot", "shadow"),
+        default=DEFAULT_CONFIG.crt_mask_type,
+        help="""Phosphor mask family.
+Default: %(default)s.
+
+  grille - Aperture grille (Trinitron). Sharp vertical
+           RGB stripes, 3-pixel period.
+  slot   - Slot mask (consumer TV). 6-pixel period,
+           2-pixel slots, staggered per row.
+  shadow - Shadow mask (PC monitor). 3-pixel diagonal
+           dot pattern.
+
+Only active when --crt-mask-strength is above 0.
+
+""",
+    )
+    crt_group.add_argument(
         "--crt-mask-strength",
         type=float,
         default=DEFAULT_CONFIG.crt_mask_strength,
@@ -550,6 +568,30 @@ Default: %(default)s.
 0.0 disables the mask. 0.1 is subtle, 0.2+ is clearly
 visible as RGB striping. Only noticeable when
 --crt-scanline-period is 2.0 or higher.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-edge-falloff",
+        type=float,
+        default=DEFAULT_CONFIG.crt_edge_falloff,
+        help="""Screen edge brightness falloff (0.0 - 0.3).
+Default: %(default)s.
+
+Real CRT tubes dim toward the edges as the electron
+beam travels further from the gun.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-focus-falloff",
+        type=float,
+        default=DEFAULT_CONFIG.crt_focus_falloff,
+        help="""Beam focus variation toward the edges (0.0 - 0.5).
+Default: %(default)s.
+
+Softens the scanline beam near the corners, matching a
+real CRT where the beam defocuses slightly with distance.
 
 """,
     )

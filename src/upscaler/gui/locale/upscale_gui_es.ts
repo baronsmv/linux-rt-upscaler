@@ -1938,25 +1938,43 @@ Puedes crear un perfil para definir la configuración de una ventana específica
   <context>
     <name>ScalingTab</name>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="33" />
+      <location filename="../sidebars/tabs/scaler.py" line="31" />
+      <source>Aperture grille</source>
+      <comment>Label of a mask type, must match with the tooltip.</comment>
+      <translation>Rejilla de apertura</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="34" />
+      <source>Slot mask</source>
+      <comment>Label of a mask type, must match with the tooltip.</comment>
+      <translation>Máscara de ranuras</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="37" />
+      <source>Shadow mask</source>
+      <comment>Label of a mask type, must match with the tooltip.</comment>
+      <translation>Máscara de sombra</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="43" />
       <source>Scaling</source>
       <comment>Name of a settings tab</comment>
       <translation>Escalado</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="42" />
+      <location filename="../sidebars/tabs/scaler.py" line="52" />
       <source>Sampler algorithm</source>
       <comment>Settings section</comment>
       <translation>Algoritmo de muestreo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="44" />
+      <location filename="../sidebars/tabs/scaler.py" line="54" />
       <source>Upsampler</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Sobremuestrador</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="50" />
+      <location filename="../sidebars/tabs/scaler.py" line="60" />
       <source>Applied after SRCNN upscaling to reach the target output size (for example, 1440p → 4K).
 • Lanczos-2 — sharp, best for 2D art and text (recommended)
 • AMD FSR 1.0 — fast, best for 3D but may introduce artifacts on fine details
@@ -1970,13 +1988,13 @@ Puedes crear un perfil para definir la configuración de una ventana específica
 • CRT — emulación CRT con distorsión de barril, scanlines y rejilla de apertura</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="61" />
+      <location filename="../sidebars/tabs/scaler.py" line="71" />
       <source>Downsampler</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Submuestrador</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="69" />
+      <location filename="../sidebars/tabs/scaler.py" line="79" />
       <source>Applied after SRCNN upscaling to reduce the image to the target output size (e.g., 1440p → 1080p).
 • Catmull-Rom (bicubic) — sharp and fast, excellent tradeoff for most cases (recommended)
 • Adaptive Lanczos — slower, best overall quality, handles extreme downscaling well
@@ -1988,35 +2006,35 @@ Puedes crear un perfil para definir la configuración de una ventana específica
 • CRT — emulación CRT. Puede aparecer aliasing al submuestrear de forma significativa</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="80" />
+      <location filename="../sidebars/tabs/scaler.py" line="90" />
       <source>Sampler options</source>
       <comment>Settings section</comment>
       <translation>Opciones de muestreo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="82" />
+      <location filename="../sidebars/tabs/scaler.py" line="92" />
       <source>Blur</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Desenfoque</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="90" />
+      <location filename="../sidebars/tabs/scaler.py" line="100" />
       <source>Kernel width (blur factor) for Lanczos and Catmull-Rom.
-Lower values are sharper but may ring; higher values are smoother.
+Lower values are sharper but may ring, while higher values are smoother.
 Recommended range: 0.8 - 1.2.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Ancho del núcleo (factor de desenfoque) para Lanczos y Catmull-Rom.
-Los valores más bajos producen mayor nitidez, pero pueden generar artefactos; valores más altos producen mayor suavidad.
+Los valores más bajos producen mayor nitidez, pero pueden generar artefactos, mientras que valores más altos producen mayor suavidad.
 Rango recomendado: 0.8 - 1.2.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="98" />
+      <location filename="../sidebars/tabs/scaler.py" line="108" />
       <source>Antiring strength</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Intensidad de anti-ringing</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="106" />
+      <location filename="../sidebars/tabs/scaler.py" line="116" />
       <source>Anti-ringing strength for Adaptive Lanczos and Catmull-Rom.
 Lower values preserve more detail but may allow ringing.
 Recommended range: 0.7 - 1.0.</source>
@@ -2026,19 +2044,19 @@ Los valores más bajos conservan más detalle, pero pueden permitir la aparició
 Rango recomendado: 0.7 - 1.0.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="115" />
+      <location filename="../sidebars/tabs/scaler.py" line="125" />
       <source>Lanczos options</source>
       <comment>Settings section</comment>
       <translation>Opciones de Lanczos</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="117" />
+      <location filename="../sidebars/tabs/scaler.py" line="127" />
       <source>Tight antiring</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Anti-ringing estricto</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="122" />
+      <location filename="../sidebars/tabs/scaler.py" line="132" />
       <source>Use only the central 2x2 area for anti-ringing.
 Keeps thin text and line art sharp. Turn off if you see ringing on high-contrast edges.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2046,13 +2064,13 @@ Keeps thin text and line art sharp. Turn off if you see ringing on high-contrast
 Mantiene nítidos el texto fino y el arte lineal. Desactívalo si ves anillos en los bordes de alto contraste.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="129" />
+      <location filename="../sidebars/tabs/scaler.py" line="139" />
       <source>Override Lanczos radius</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Forzar el radio de Lanczos</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="134" />
+      <location filename="../sidebars/tabs/scaler.py" line="144" />
       <source>Force a specific Lanczos kernel radius instead of automatic selection.
 When off, the radius is chosen automatically (2 for upscaling, variable for downscaling).</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2060,13 +2078,13 @@ When off, the radius is chosen automatically (2 for upscaling, variable for down
 Cuando está desactivado, el radio se elige automáticamente (2 para el escalado, variable para el submuestreo).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="141" />
+      <location filename="../sidebars/tabs/scaler.py" line="151" />
       <source>Radius</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Radio</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="152" />
+      <location filename="../sidebars/tabs/scaler.py" line="162" />
       <source>Lanczos kernel radius (2 = standard Lanczos2, 3 = sharper 6-tap).
 Higher radii reduce aliasing but increase GPU load.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2074,19 +2092,19 @@ Higher radii reduce aliasing but increase GPU load.</source>
 Los radios más altos reducen el aliasing, pero aumentan la carga de la GPU.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="160" />
+      <location filename="../sidebars/tabs/scaler.py" line="170" />
       <source>CRT options</source>
       <comment>Settings section</comment>
       <translation>Opciones de CRT</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="163" />
+      <location filename="../sidebars/tabs/scaler.py" line="173" />
       <source>Curvature</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Curvatura</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="171" />
+      <location filename="../sidebars/tabs/scaler.py" line="181" />
       <source>How strongly the image bulges outward, mimicking the curved glass of a CRT tube.
 Lower values stay flat, while higher values curve like an arcade cabinet.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2094,13 +2112,13 @@ Lower values stay flat, while higher values curve like an arcade cabinet.</sourc
 Los valores más bajos mantienen la imagen plana, mientras que los más altos la curvan como una máquina arcade.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="178" />
+      <location filename="../sidebars/tabs/scaler.py" line="188" />
       <source>Corner size</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Tamaño de esquinas</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="186" />
+      <location filename="../sidebars/tabs/scaler.py" line="196" />
       <source>How rounded the screen corners appear.
 Lower values keep the edges squared, while higher values make the rounding more visible.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2108,13 +2126,13 @@ Lower values keep the edges squared, while higher values make the rounding more 
 Los valores más bajos mantienen los bordes cuadrados, mientras que los más altos hacen el redondeo más visible.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="193" />
+      <location filename="../sidebars/tabs/scaler.py" line="203" />
       <source>Corner smoothness</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Suavidad de esquinas</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="200" />
+      <location filename="../sidebars/tabs/scaler.py" line="210" />
       <source>How gradual the corner fade into the background is.
 Lower values soften the transition considerably, while higher values push it to a hard edge.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2122,13 +2140,13 @@ Lower values soften the transition considerably, while higher values push it to 
 Los valores más bajos suavizan considerablemente la transición, mientras que los más altos la llevan a un borde duro.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="207" />
+      <location filename="../sidebars/tabs/scaler.py" line="217" />
       <source>Scanline weight</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Peso de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="215" />
+      <location filename="../sidebars/tabs/scaler.py" line="225" />
       <source>How dark the horizontal scanline gaps appear.
 Lower values add a subtle texture, while higher values produce heavy bands.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2136,13 +2154,13 @@ Lower values add a subtle texture, while higher values produce heavy bands.</sou
 Los valores más bajos añaden una textura sutil, mientras que los más altos producen bandas gruesas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="222" />
+      <location filename="../sidebars/tabs/scaler.py" line="232" />
       <source>Scanline period</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Periodo de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="230" />
+      <location filename="../sidebars/tabs/scaler.py" line="240" />
       <source>How thick the scanlines appear.
 Lower values give fine lines, while higher values look coarser.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2150,13 +2168,13 @@ Lower values give fine lines, while higher values look coarser.</source>
 Los valores más bajos producen líneas finas, mientras que los más altos las vuelven más gruesas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="237" />
+      <location filename="../sidebars/tabs/scaler.py" line="247" />
       <source>Scanline sharpness</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Nitidez de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="245" />
+      <location filename="../sidebars/tabs/scaler.py" line="255" />
       <source>How crisp the scanlines look.
 Lower values give a soft glow, while higher values tighten the beam into sharp lines.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2164,43 +2182,73 @@ Lower values give a soft glow, while higher values tighten the beam into sharp l
 Los valores más bajos producen un resplandor suave, mientras que los más altos estrechan el haz en líneas definidas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="252" />
+      <location filename="../sidebars/tabs/scaler.py" line="262" />
+      <source>Mask type</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Tipo de máscara</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="270" />
+      <source>The phosphor pattern that produces the color stripes.
+• Aperture grille is sharp and studio-like
+• Slot mask is staggered like a consumer TV
+• Shadow mask uses a diagonal dot pattern like a PC monitor</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>El patrón de fósforo que produce las franjas de color.
+• La rejilla de apertura es nítida y de estudio
+• La máscara de ranuras está escalonada como un televisor de consumo
+• La máscara de sombra usa un patrón diagonal de puntos como un monitor de PC.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="279" />
       <source>Mask strength</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Intensidad de la máscara</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="260" />
-      <source>How visible the RGB aperture grille is over darker areas.
-Lower values are nearly imperceptible, while higher values make the color striping obvious.
-Only noticeable when scanlines are coarse enough (Scanline period) to show the pattern.</source>
+      <location filename="../sidebars/tabs/scaler.py" line="287" />
+      <source>How visible the RGB phosphor pattern is over darker areas.
+Lower values are nearly imperceptible, while higher values make the color striping obvious.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation>Qué tan visible es la rejilla de apertura RGB sobre las zonas más oscuras.
-Los valores más bajos son casi imperceptibles, mientras que los más altos hacen obvio el rayado de color.
-Solo se nota cuando las scanlines son lo bastante gruesas (Periodo de scanlines) para mostrar el patrón.</translation>
+      <translation>Qué tan visible es el patron de fósforo RGB sobre las zonas más oscuras.
+Los valores más bajos son casi imperceptibles, mientras que los más altos hacen obvio el rayado de color.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="268" />
-      <source>Brightness boost</source>
+      <location filename="../sidebars/tabs/scaler.py" line="294" />
+      <source>Edge falloff</source>
       <comment>Label of setting (must be short)</comment>
-      <translation>Aumento de brillo</translation>
+      <translation>Caída en los bordes</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="276" />
-      <source>Compensates for the brightness lost to scanlines and the mask.
-Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
+      <location filename="../sidebars/tabs/scaler.py" line="302" />
+      <source>How much dimmer the edges of the screen appear compared to the center.
+Lower values keep the brightness even, while higher values darken the edges like a real CRT tube.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation>Compensa el brillo perdido por las scanlines y la máscara.
-Los valores más bajos dejan la imagen más oscura, mientras que los más altos la vuelven a iluminar, aunque pueden recortar las luces altas.</translation>
+      <translation>Qué tanto más oscuros se ven los bordes de la pantalla en comparación con el centro.
+Los valores más bajos mantienen el brillo uniforme, mientras que los más altos oscurecen los bordes como un tubo CRT real.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="283" />
+      <location filename="../sidebars/tabs/scaler.py" line="309" />
+      <source>Focus falloff</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Caída de enfoque</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="317" />
+      <source>How much softer the scanlines look near the corners.
+Lower values keep them sharp everywhere, while higher values blur the edges like a real CRT beam losing focus at distance.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Qué tan suaves se ven las scanlines cerca de las esquinas.
+Los valores más bajos las mantienen nítidas en todas partes, mientras que los más altos difuminan los bordes como un haz CRT real que pierde el enfoque con la distancia.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="324" />
       <source>Halation strength</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Intensidad de halación</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="291" />
+      <location filename="../sidebars/tabs/scaler.py" line="332" />
       <source>How much bright phosphors bleed into the dark gaps between scanlines.
 Lower values keep the gaps distinct, while higher values fill them where the content is bright, mimicking the glow of a real CRT.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2208,18 +2256,32 @@ Lower values keep the gaps distinct, while higher values fill them where the con
 Los valores más bajos mantienen los espacios definidos, mientras que los más altos los rellenan donde el contenido es brillante, imitando el resplandor de un CRT real.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="298" />
+      <location filename="../sidebars/tabs/scaler.py" line="339" />
       <source>Halation threshold</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Umbral de halación</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="306" />
+      <location filename="../sidebars/tabs/scaler.py" line="347" />
       <source>How bright a pixel must be before halation kicks in.
 Lower values let dimmer content glow, while higher values restrict the effect to bright highlights and text.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Qué tan brillante debe ser un píxel para que se active la halación.
 Los valores más bajos permiten que el contenido tenue brille, mientras que los más altos restringen el efecto a las luces más brillantes y al texto.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="354" />
+      <source>Brightness boost</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Aumento de brillo</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="362" />
+      <source>Compensates for the brightness lost to scanlines and the mask.
+Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Compensa el brillo perdido por las scanlines y la máscara.
+Los valores más bajos dejan la imagen más oscura, mientras que los más altos la vuelven a iluminar, aunque pueden recortar las luces altas.</translation>
     </message>
   </context>
   <context>

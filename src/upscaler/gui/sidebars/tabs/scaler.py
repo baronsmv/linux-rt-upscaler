@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from typing import Optional, Tuple, TYPE_CHECKING
+from typing import Dict, Optional, Tuple, TYPE_CHECKING
 
 from PySide6.QtWidgets import QWidget
 
-from ..controls import SliderRow
 from ..sidebar import SettingsTab
 from ....config import DOWNSAMPLERS, UPSAMPLERS
 
@@ -12,8 +11,8 @@ if TYPE_CHECKING:
     from ...config import GUIConfig
     from ....config import Config
 
-UPSAMPLER_NAMES = {v: k for k, v in UPSAMPLERS.items()}
-DOWNSAMPLER_NAMES = {v: k for k, v in DOWNSAMPLERS.items()}
+UPSAMPLER_NAMES: Dict[str, str] = {v: k for k, v in UPSAMPLERS.items()}
+DOWNSAMPLER_NAMES: Dict[str, str] = {v: k for k, v in DOWNSAMPLERS.items()}
 
 
 class ScalingTab(SettingsTab):
@@ -28,6 +27,17 @@ class ScalingTab(SettingsTab):
         parent: Optional[QWidget] = None,
     ) -> None:
         self._profile_active = profile_active
+        self._mask_types: Dict[str, str] = {
+            "grille": self.tr(
+                "Aperture grille", "Label of a mask type, must match with the tooltip."
+            ),
+            "slot": self.tr(
+                "Slot mask", "Label of a mask type, must match with the tooltip."
+            ),
+            "shadow": self.tr(
+                "Shadow mask", "Label of a mask type, must match with the tooltip."
+            ),
+        }
         super().__init__(
             gui_config,
             title=self.tr("Scaling", "Name of a settings tab"),
@@ -89,7 +99,7 @@ class ScalingTab(SettingsTab):
             field="blur",
             help=self.tr(
                 "Kernel width (blur factor) for Lanczos and Catmull-Rom.\n"
-                "Lower values are sharper but may ring; higher values are smoother.\n"
+                "Lower values are sharper but may ring, while higher values are smoother.\n"
                 "Recommended range: 0.8 - 1.2.",
                 "Description of a setting (tooltip)",
             ),
@@ -158,7 +168,7 @@ class ScalingTab(SettingsTab):
 
         # ---- CRT options ----
         self._add_section(self.tr("CRT options", "Settings section"))
-        self._crt_widgets: Tuple[SliderRow, ...] = (
+        self._crt_widgets: Tuple[QWidget, ...] = (
             self._add_slider(
                 self.tr("Curvature", "Label of setting (must be short)"),
                 0,
@@ -248,6 +258,23 @@ class ScalingTab(SettingsTab):
                     "Description of a setting (tooltip)",
                 ),
             ),
+            self._add_combo(
+                self.tr("Mask type", "Label of setting (must be short)"),
+                list(self._mask_types.values()),
+                self._mask_types.get(self._config.crt_mask_type, "Aperture grille"),
+                self._on_crt_mask_type,
+                baseline=self._mask_types.get(
+                    self.baseline_config.crt_mask_type, "Aperture grille"
+                ),
+                field="crt_mask_type",
+                help=self.tr(
+                    "The phosphor pattern that produces the color stripes.\n"
+                    "• Aperture grille is sharp and studio-like\n"
+                    "• Slot mask is staggered like a consumer TV\n"
+                    "• Shadow mask uses a diagonal dot pattern like a PC monitor",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
             self._add_slider(
                 self.tr("Mask strength", "Label of setting (must be short)"),
                 0,
@@ -258,24 +285,38 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_mask_strength,
                 field="crt_mask_strength",
                 help=self.tr(
-                    "How visible the RGB aperture grille is over darker areas.\n"
-                    "Lower values are nearly imperceptible, while higher values make the color striping obvious.\n"
-                    "Only noticeable when scanlines are coarse enough (Scanline period) to show the pattern.",
+                    "How visible the RGB phosphor pattern is over darker areas.\n"
+                    "Lower values are nearly imperceptible, while higher values make the color striping obvious.",
                     "Description of a setting (tooltip)",
                 ),
             ),
             self._add_slider(
-                self.tr("Brightness boost", "Label of setting (must be short)"),
-                100,
-                160,
-                round(self._config.crt_brightness_boost * 100),
+                self.tr("Edge falloff", "Label of setting (must be short)"),
+                0,
+                30,
+                round(self._config.crt_edge_falloff * 100),
                 scale_factor=100,
-                float_slot=self._on_crt_brightness_boost,
-                baseline=self.baseline_config.crt_brightness_boost,
-                field="crt_brightness_boost",
+                float_slot=self._on_crt_edge_falloff,
+                baseline=self.baseline_config.crt_edge_falloff,
+                field="crt_edge_falloff",
                 help=self.tr(
-                    "Compensates for the brightness lost to scanlines and the mask.\n"
-                    "Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.",
+                    "How much dimmer the edges of the screen appear compared to the center.\n"
+                    "Lower values keep the brightness even, while higher values darken the edges like a real CRT tube.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Focus falloff", "Label of setting (must be short)"),
+                0,
+                50,
+                round(self._config.crt_focus_falloff * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_focus_falloff,
+                baseline=self.baseline_config.crt_focus_falloff,
+                field="crt_focus_falloff",
+                help=self.tr(
+                    "How much softer the scanlines look near the corners.\n"
+                    "Lower values keep them sharp everywhere, while higher values blur the edges like a real CRT beam losing focus at distance.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -306,6 +347,21 @@ class ScalingTab(SettingsTab):
                 help=self.tr(
                     "How bright a pixel must be before halation kicks in.\n"
                     "Lower values let dimmer content glow, while higher values restrict the effect to bright highlights and text.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Brightness boost", "Label of setting (must be short)"),
+                100,
+                160,
+                round(self._config.crt_brightness_boost * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_brightness_boost,
+                baseline=self.baseline_config.crt_brightness_boost,
+                field="crt_brightness_boost",
+                help=self.tr(
+                    "Compensates for the brightness lost to scanlines and the mask.\n"
+                    "Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -373,8 +429,20 @@ class ScalingTab(SettingsTab):
         self._config.crt_scanline_sharpness = value
         self.config_changed.emit()
 
+    def _on_crt_mask_type(self, text: str):
+        self._config.crt_mask_type = self._mask_types.get(text, "grille")
+        self.config_changed.emit()
+
     def _on_crt_mask_strength(self, value: float):
         self._config.crt_mask_strength = value
+        self.config_changed.emit()
+
+    def _on_crt_edge_falloff(self, value: float):
+        self._config.crt_edge_falloff = value
+        self.config_changed.emit()
+
+    def _on_crt_focus_falloff(self, value: float):
+        self._config.crt_focus_falloff = value
         self.config_changed.emit()
 
     def _on_crt_brightness_boost(self, value: float):

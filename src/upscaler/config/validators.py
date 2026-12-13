@@ -224,6 +224,8 @@ _VALIDATORS: Dict[str, Tuple] = {
     "crt_scanline_period": (validate_number, 1.0, 10.0),
     "crt_scanline_sharpness": (validate_number, 0.5, 2.0),
     "crt_mask_strength": (validate_number, 0.0, 0.3),
+    "crt_edge_falloff": (validate_number, 0.0, 0.3),
+    "crt_focus_falloff": (validate_number, 0.0, 0.5),
     "crt_brightness_boost": (validate_number, 1.0, 1.6),
     "crt_halation_strength": (validate_number, 0.0, 0.5),
     "crt_halation_threshold": (validate_number, 0.0, 1.0),

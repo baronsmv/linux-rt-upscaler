@@ -90,15 +90,18 @@ class Config:
         tight_antiring: If True, use tight anti-ringing.
         kernel_radius: Override automatic Lanczos radius.
         crt_curvature: Barrel distortion strength.
+        crt_corner_size: Corner rounding radius in warped UV.
+        crt_corner_smooth: Corner transition sharpness.
         crt_scanline_weight: Scanline darkness.
         crt_scanline_period: Output pixels per scanline.
+        crt_scanline_sharpness: Beam profile tightness.
+        crt_mask_type: Phosphor mask family: "grille", "slot", or "shadow".
         crt_mask_strength: Aperture-grille dot-mask strength.
+        crt_edge_falloff: Brightness drop toward screen edges.
+        crt_focus_falloff: Beam softness increase toward screen edges.
         crt_brightness_boost: Brightness compensation for scanlines.
         crt_halation_strength: Phosphor-glow strength.
         crt_halation_threshold: Minimum brightness for halation to fire.
-        crt_scanline_sharpness: Beam profile tightness.
-        crt_corner_size: Corner rounding radius in warped UV.
-        crt_corner_smooth: Corner transition sharpness.
         deband_enabled: If True, apply debanding before scaling.
         deband_strength: Debanding intensity.
         cas_enabled: If True, apply Contrast Adaptive Sharpening.
@@ -199,7 +202,10 @@ class Config:
     crt_scanline_weight: float = 0.4
     crt_scanline_period: float = 3.0
     crt_scanline_sharpness: float = 1.5
+    crt_mask_type: str = "grille"
     crt_mask_strength: float = 0.15
+    crt_edge_falloff: float = 0.0
+    crt_focus_falloff: float = 0.0
     crt_brightness_boost: float = 1.3
     crt_halation_strength: float = 0.0
     crt_halation_threshold: float = 0.7

@@ -1,7 +1,7 @@
 // ============================================================================
 //  CRT Scaler
 //  ----------
-//  Barrel distortion + scanlines + aperture-grille mask + hallation,
+//  Barrel distortion + scanlines + aperture-grille mask + halation,
 //  with Lanczos-2 resampling through warped coordinates.
 //
 //  Adapted (mostly simplified) from:
@@ -38,21 +38,18 @@ Texture2D<float4> InputTex : register(t0);
 RWTexture2D<float4> OutputTex : register(u0);
 
 cbuffer Constants : register(b0) {
-  float4 bgColor; // background outside the destination rect
+  float4 bgColor;
   uint srcWidth, srcHeight;
   uint dstTotalWidth, dstTotalHeight;
   int dstX, dstY, dstW, dstH;
-  float curvature;         // 0.0 = flat, 1.0 = strong barrel
-  float cornerSize;
-  float cornerSmooth;
-  float scanlineWeight;    // 0.0-0.5 (0.3 = classic)
-  float scanlinePeriod;    // output pixels per scanline (3.0 = classic)
-  float scanlineSharpness; // 0.5 = wide, 2.0 = tight beam
-  float maskStrength;      // 0.0-0.3 aperture grille
-  float brightnessBoost;   // compensates scanline+mask darkening
-  float halationStrength;
-  float halationThreshold;
+  float curvature, cornerSize, cornerSmooth, scanlineWeight;
+  float scanlinePeriod, scanlineSharpness, maskStrength, brightnessBoost;
+  float halationStrength, halationThreshold;
   float _pad0, _pad1;
+  int maskType;
+  float edgeFalloff;
+  float focusFalloff;
+  float _pad2;
 };
 
 #define PI 3.1415926535897932
@@ -90,15 +87,39 @@ float beam_profile(float frac_y, float sharpness) {
 }
 
 // ---------------------------------------------------------------------------
-//  Aperture-grille dot mask
+//  Phosphor mask families
+//  0 = aperture grille (Trinitron): vertical RGB stripes, 3-pixel period
+//  1 = slot mask (consumer TV): 6-pixel period, 2-pixel slots, row-staggered
+//  2 = shadow mask (PC monitor): 3-pixel period, diagonal dot pattern
 // ---------------------------------------------------------------------------
-float3 dot_mask(int x, float strength) {
-  int phase = x % 3;
-  if (phase == 0)
-    return float3(1.0 - strength, 1.0, 1.0);
-  if (phase == 1)
-    return float3(1.0, 1.0 - strength, 1.0);
-  return float3(1.0, 1.0, 1.0 - strength);
+float3 dot_mask(int x, int y, float strength, int maskType) {
+  float3 m = float3(1.0, 1.0, 1.0);
+  if (maskType == 0) {
+    int phase = x % 3;
+    if (phase == 0)
+      m.r = 1.0 - strength;
+    else if (phase == 1)
+      m.g = 1.0 - strength;
+    else
+      m.b = 1.0 - strength;
+  } else if (maskType == 1) {
+    int phase = (x + (y & 1) * 3) % 6;
+    if (phase < 2)
+      m.r = 1.0 - strength;
+    else if (phase < 4)
+      m.g = 1.0 - strength;
+    else
+      m.b = 1.0 - strength;
+  } else {
+    int phase = (x + (y & 1)) % 3;
+    if (phase == 0)
+      m.r = 1.0 - strength;
+    else if (phase == 1)
+      m.g = 1.0 - strength;
+    else
+      m.b = 1.0 - strength;
+  }
+  return m;
 }
 
 // ============================================================================
@@ -125,6 +146,8 @@ float3 dot_mask(int x, float strength) {
     OutputTex[outPos] = bgColor;
     return;
   }
+  float2 edgeDist = min(warpedUV, 1.0 - warpedUV);
+  float cornerFactor = edgeDist.x * edgeDist.y * 4.0;
 
   // Corner rounding
   float cval = 1.0;
@@ -167,20 +190,27 @@ float3 dot_mask(int x, float strength) {
   // Scanlines
   float scanlineCount = float(dstH) / max(scanlinePeriod, 1.0);
   float virtualRow = warpedUV.y * scanlineCount;
-  float scanMod = beam_profile(frac(virtualRow), scanlineSharpness);
+  float effectiveSharpness =
+      scanlineSharpness * (1.0 - focusFalloff * (1.0 - cornerFactor));
+  float scanMod = beam_profile(frac(virtualRow), effectiveSharpness);
   accum *= lerp(1.0 - scanlineWeight, 1.0, scanMod);
 
-  // Aperture grille
+  // Phosphor mask
   if (maskStrength > 0.0) {
     int warpedX = int(warpedUV.x * float(dstW));
-    accum *= dot_mask(warpedX, maskStrength);
+    accum *= dot_mask(warpedX, y, maskStrength, maskType);
+  }
+
+  // Edge falloff
+  if (edgeFalloff > 0.0) {
+    accum *= 1.0 - (1.0 - cornerFactor) * edgeFalloff;
   }
 
   // Halation
   if (halationStrength > 0.0) {
     float lum = dot(baseColor, float3(0.2126, 0.7152, 0.0722));
-    float glow = saturate(
-        (lum - halationThreshold) / max(1.0 - halationThreshold, 1e-4));
+    float glow = saturate((lum - halationThreshold) /
+                          max(1.0 - halationThreshold, 1e-4));
     accum += baseColor * (1.0 - scanMod) * glow * halationStrength;
   }
 
