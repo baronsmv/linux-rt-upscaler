@@ -193,13 +193,13 @@ class Config:
 
     # CRT
     crt_curvature: float = 0.3
-    crt_scanline_weight: float = 0.4
-    crt_scanline_period: float = 3.0
-    crt_mask_strength: float = 0.15
-    crt_brightness_boost: float = 1.3
-    crt_scanline_sharpness: float = 1.5
     crt_corner_size: float = 0.03
     crt_corner_smooth: float = 1000.0
+    crt_scanline_weight: float = 0.4
+    crt_scanline_period: float = 3.0
+    crt_scanline_sharpness: float = 1.5
+    crt_mask_strength: float = 0.15
+    crt_brightness_boost: float = 1.3
 
     # Debanding
     deband_enabled: bool = False

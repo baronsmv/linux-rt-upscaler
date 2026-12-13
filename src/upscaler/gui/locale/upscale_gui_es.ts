@@ -2021,7 +2021,9 @@ Rango recomendado: 0,8 - 1,2.</translation>
 Lower values preserve more detail but may allow ringing.
 Recommended range: 0.7 - 1.0.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Intensidad de la reducción de anillos (anti-ringing) para Adaptive Lanczos y Catmull-Rom.
+Los valores más bajos conservan más detalle, pero pueden permitir la aparición de anillos.
+Rango recomendado: 0.7 - 1.0.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="115" />
@@ -2093,12 +2095,40 @@ Los valores más bajos mantienen la imagen plana, mientras que los más altos la
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="178" />
+      <source>Corner size</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Tamaño de esquinas</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="186" />
+      <source>How rounded the screen corners appear.
+Lower values keep the edges squared, while higher values make the rounding more visible.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Qué tan redondeadas se ven las esquinas de la pantalla.
+Los valores más bajos mantienen los bordes cuadrados, mientras que los más altos hacen el redondeo más visible.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="193" />
+      <source>Corner smoothness</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Suavidad de esquinas</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="201" />
+      <source>How gradual the corner fade into the background is.
+Lower values soften the transition considerably, while higher values push it to a hard edge.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Qué tan gradual es el desvanecimiento de la esquina hacia el fondo.
+Los valores más bajos suavizan considerablemente la transición, mientras que los más altos la llevan a un borde duro.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="208" />
       <source>Scanline weight</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Peso de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="186" />
+      <location filename="../sidebars/tabs/scaler.py" line="216" />
       <source>How dark the horizontal scanline gaps appear.
 Lower values add a subtle texture, while higher values produce heavy bands.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2106,13 +2136,13 @@ Lower values add a subtle texture, while higher values produce heavy bands.</sou
 Los valores más bajos añaden una textura sutil, mientras que los más altos producen bandas gruesas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="193" />
+      <location filename="../sidebars/tabs/scaler.py" line="223" />
       <source>Scanline period</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Periodo de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="201" />
+      <location filename="../sidebars/tabs/scaler.py" line="231" />
       <source>How thick the scanlines appear.
 Lower values give fine lines, while higher values look coarser.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2120,13 +2150,27 @@ Lower values give fine lines, while higher values look coarser.</source>
 Los valores más bajos producen líneas finas, mientras que los más altos las vuelven más gruesas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="208" />
+      <location filename="../sidebars/tabs/scaler.py" line="238" />
+      <source>Scanline sharpness</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Nitidez de scanlines</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="246" />
+      <source>How crisp the scanlines look.
+Lower values give a soft glow, while higher values tighten the beam into sharp lines.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Qué tan nítidas se ven las scanlines.
+Los valores más bajos producen un resplandor suave, mientras que los más altos estrechan el haz en líneas definidas.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="253" />
       <source>Mask strength</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Intensidad de la máscara</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="216" />
+      <location filename="../sidebars/tabs/scaler.py" line="261" />
       <source>How visible the RGB aperture grille is over darker areas.
 Lower values are nearly imperceptible, while higher values make the color striping obvious.
 Only noticeable when scanlines are coarse enough (Scanline period) to show the pattern.</source>
@@ -2136,60 +2180,18 @@ Los valores más bajos son casi imperceptibles, mientras que los más altos hace
 Solo se nota cuando las scanlines son lo bastante gruesas (Periodo de scanlines) para mostrar el patrón.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="224" />
+      <location filename="../sidebars/tabs/scaler.py" line="269" />
       <source>Brightness boost</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Aumento de brillo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="232" />
+      <location filename="../sidebars/tabs/scaler.py" line="277" />
       <source>Compensates for the brightness lost to scanlines and the mask.
 Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Compensa el brillo perdido por las scanlines y la máscara.
 Los valores más bajos dejan la imagen más oscura, mientras que los más altos la vuelven a iluminar, aunque pueden recortar las luces altas.</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="239" />
-      <source>Scanline sharpness</source>
-      <comment>Label of setting (must be short)</comment>
-      <translation>Nitidez de scanlines</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="247" />
-      <source>How crisp the scanlines look.
-Lower values give a soft glow, while higher values tighten the beam into sharp lines.</source>
-      <comment>Description of a setting (tooltip)</comment>
-      <translation>Qué tan nítidas se ven las scanlines.
-Los valores más bajos producen un resplandor suave, mientras que los más altos estrechan el haz en líneas definidas.</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="254" />
-      <source>Corner size</source>
-      <comment>Label of setting (must be short)</comment>
-      <translation>Tamaño de esquinas</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="262" />
-      <source>How rounded the screen corners appear.
-Lower values keep the edges squared, while higher values make the rounding more visible.</source>
-      <comment>Description of a setting (tooltip)</comment>
-      <translation>Qué tan redondeadas se ven las esquinas de la pantalla.
-Los valores más bajos mantienen los bordes cuadrados, mientras que los más altos hacen el redondeo más visible.</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="269" />
-      <source>Corner smoothness</source>
-      <comment>Label of setting (must be short)</comment>
-      <translation>Suavidad de esquinas</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="277" />
-      <source>How gradual the corner fade into the background is.
-Lower values soften the transition considerably, while higher values push it to a hard edge.</source>
-      <comment>Description of a setting (tooltip)</comment>
-      <translation>Qué tan gradual es el desvanecimiento de la esquina hacia el fondo.
-Los valores más bajos suavizan considerablemente la transición, mientras que los más altos la llevan a un borde duro.</translation>
     </message>
   </context>
   <context>

@@ -481,6 +481,29 @@ fisheye look.
 """,
     )
     crt_group.add_argument(
+        "--crt-corner-size",
+        type=float,
+        default=DEFAULT_CONFIG.crt_corner_size,
+        help="""Corner rounding radius (0.0 - 0.2).
+Default: %(default)s.
+
+0.0 keeps sharp corners. 0.03 matches a classic CRT.
+0.1+ becomes visibly exaggerated.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-corner-smooth",
+        type=float,
+        default=DEFAULT_CONFIG.crt_corner_smooth,
+        help="""Corner transition sharpness (100 - 3000).
+Default: %(default)s.
+
+100 softens the corner fade. 1000 gives a defined edge.
+2000+ becomes a hard edge with light antialiasing.
+""",
+    )
+    crt_group.add_argument(
         "--crt-scanline-weight",
         type=float,
         default=DEFAULT_CONFIG.crt_scanline_weight,
@@ -501,6 +524,19 @@ Default: %(default)s.
 
 3.0 gives classic CRT density (720 scanlines at 4K).
 2.0 gives finer lines (1080 at 4K). 5.0+ looks chunky.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-scanline-sharpness",
+        type=float,
+        default=DEFAULT_CONFIG.crt_scanline_sharpness,
+        help="""Beam profile tightness (0.5 - 2.0).
+Default: %(default)s.
+
+0.5 gives a wide, soft beam. 2.0 gives a tight, crisp
+beam. Use with --crt-scanline-weight: sharpness shapes
+the beam, weight controls its darkness.
 
 """,
     )
@@ -528,42 +564,6 @@ Default: %(default)s.
 1.0 leaves the image dark. 1.3 balances the loss at
 default scanline settings. 1.5+ may clip highlights.
 
-""",
-    )
-    crt_group.add_argument(
-        "--crt-scanline-sharpness",
-        type=float,
-        default=DEFAULT_CONFIG.crt_scanline_sharpness,
-        help="""Beam profile tightness (0.5 - 2.0).
-Default: %(default)s.
-
-0.5 gives a wide, soft beam. 2.0 gives a tight, crisp
-beam. Use with --crt-scanline-weight: sharpness shapes
-the beam, weight controls its darkness.
-
-""",
-    )
-    crt_group.add_argument(
-        "--crt-corner-size",
-        type=float,
-        default=DEFAULT_CONFIG.crt_corner_size,
-        help="""Corner rounding radius (0.0 - 0.2).
-Default: %(default)s.
-
-0.0 keeps sharp corners. 0.03 matches a classic CRT.
-0.1+ becomes visibly exaggerated.
-
-""",
-    )
-    crt_group.add_argument(
-        "--crt-corner-smooth",
-        type=float,
-        default=DEFAULT_CONFIG.crt_corner_smooth,
-        help="""Corner transition sharpness (100 - 3000).
-Default: %(default)s.
-
-100 softens the corner fade. 1000 gives a defined edge.
-2000+ becomes a hard edge with light antialiasing.
 """,
     )
 

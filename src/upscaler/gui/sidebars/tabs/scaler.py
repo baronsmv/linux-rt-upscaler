@@ -175,6 +175,36 @@ class ScalingTab(SettingsTab):
                 ),
             ),
             self._add_slider(
+                self.tr("Corner size", "Label of setting (must be short)"),
+                0,
+                200,
+                round(self._config.crt_corner_size * 1000),
+                scale_factor=1000,
+                float_slot=self._on_crt_corner_size,
+                baseline=self.baseline_config.crt_corner_size,
+                field="crt_corner_size",
+                help=self.tr(
+                    "How rounded the screen corners appear.\n"
+                    "Lower values keep the edges squared, while higher values make the rounding more visible.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Corner smoothness", "Label of setting (must be short)"),
+                100,
+                3000,
+                round(self._config.crt_corner_smooth),
+                scale_factor=1,
+                float_slot=self._on_crt_corner_smooth,
+                baseline=self.baseline_config.crt_corner_smooth,
+                field="crt_corner_smooth",
+                help=self.tr(
+                    "How gradual the corner fade into the background is.\n"
+                    "Lower values soften the transition considerably, while higher values push it to a hard edge.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
                 self.tr("Scanline weight", "Label of setting (must be short)"),
                 0,
                 50,
@@ -201,6 +231,21 @@ class ScalingTab(SettingsTab):
                 help=self.tr(
                     "How thick the scanlines appear.\n"
                     "Lower values give fine lines, while higher values look coarser.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Scanline sharpness", "Label of setting (must be short)"),
+                50,
+                200,
+                round(self._config.crt_scanline_sharpness * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_scanline_sharpness,
+                baseline=self.baseline_config.crt_scanline_sharpness,
+                field="crt_scanline_sharpness",
+                help=self.tr(
+                    "How crisp the scanlines look.\n"
+                    "Lower values give a soft glow, while higher values tighten the beam into sharp lines.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -232,51 +277,6 @@ class ScalingTab(SettingsTab):
                 help=self.tr(
                     "Compensates for the brightness lost to scanlines and the mask.\n"
                     "Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.",
-                    "Description of a setting (tooltip)",
-                ),
-            ),
-            self._add_slider(
-                self.tr("Scanline sharpness", "Label of setting (must be short)"),
-                50,
-                200,
-                round(self._config.crt_scanline_sharpness * 100),
-                scale_factor=100,
-                float_slot=self._on_crt_scanline_sharpness,
-                baseline=self.baseline_config.crt_scanline_sharpness,
-                field="crt_scanline_sharpness",
-                help=self.tr(
-                    "How crisp the scanlines look.\n"
-                    "Lower values give a soft glow, while higher values tighten the beam into sharp lines.",
-                    "Description of a setting (tooltip)",
-                ),
-            ),
-            self._add_slider(
-                self.tr("Corner size", "Label of setting (must be short)"),
-                0,
-                200,
-                round(self._config.crt_corner_size * 1000),
-                scale_factor=1000,
-                float_slot=self._on_crt_corner_size,
-                baseline=self.baseline_config.crt_corner_size,
-                field="crt_corner_size",
-                help=self.tr(
-                    "How rounded the screen corners appear.\n"
-                    "Lower values keep the edges squared, while higher values make the rounding more visible.",
-                    "Description of a setting (tooltip)",
-                ),
-            ),
-            self._add_slider(
-                self.tr("Corner smoothness", "Label of setting (must be short)"),
-                100,
-                3000,
-                round(self._config.crt_corner_smooth),
-                scale_factor=1,
-                float_slot=self._on_crt_corner_smooth,
-                baseline=self.baseline_config.crt_corner_smooth,
-                field="crt_corner_smooth",
-                help=self.tr(
-                    "How gradual the corner fade into the background is.\n"
-                    "Lower values soften the transition considerably, while higher values push it to a hard edge.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -324,6 +324,14 @@ class ScalingTab(SettingsTab):
         self._config.crt_curvature = value
         self.config_changed.emit()
 
+    def _on_crt_corner_size(self, value: float):
+        self._config.crt_corner_size = value
+        self.config_changed.emit()
+
+    def _on_crt_corner_smooth(self, value: float):
+        self._config.crt_corner_smooth = value
+        self.config_changed.emit()
+
     def _on_crt_scanline_weight(self, value: float):
         self._config.crt_scanline_weight = value
         self.config_changed.emit()
@@ -332,24 +340,16 @@ class ScalingTab(SettingsTab):
         self._config.crt_scanline_period = value
         self.config_changed.emit()
 
+    def _on_crt_scanline_sharpness(self, value: float):
+        self._config.crt_scanline_sharpness = value
+        self.config_changed.emit()
+
     def _on_crt_mask_strength(self, value: float):
         self._config.crt_mask_strength = value
         self.config_changed.emit()
 
     def _on_crt_brightness_boost(self, value: float):
         self._config.crt_brightness_boost = value
-        self.config_changed.emit()
-
-    def _on_crt_scanline_sharpness(self, value: float):
-        self._config.crt_scanline_sharpness = value
-        self.config_changed.emit()
-
-    def _on_crt_corner_size(self, value: float):
-        self._config.crt_corner_size = value
-        self.config_changed.emit()
-
-    def _on_crt_corner_smooth(self, value: float):
-        self._config.crt_corner_smooth = value
         self.config_changed.emit()
 
     def _refresh_option_states(self) -> None:
