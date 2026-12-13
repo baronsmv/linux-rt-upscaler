@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from typing import Optional, TYPE_CHECKING
+from typing import Optional, Tuple, TYPE_CHECKING
 
 from PySide6.QtWidgets import QWidget
 
+from ..controls import SliderRow
 from ..sidebar import SettingsTab
 from ....config import DOWNSAMPLERS, UPSAMPLERS
 
@@ -158,133 +159,138 @@ class ScalingTab(SettingsTab):
 
         # ---- CRT options ----
         self._add_section(self.tr("CRT options", "Settings section"))
-        self._add_slider(
-            self.tr("Curvature", "Label of setting (must be short)"),
-            0,
-            100,
-            round(self._config.crt_curvature * 100),
-            scale_factor=100,
-            float_slot=self._on_crt_curvature,
-            baseline=self.baseline_config.crt_curvature,
-            field="crt_curvature",
-            help=self.tr(
-                "Barrel distortion strength.\n"
-                "0.3 mimics a typical CRT monitor. 0.7+ gives an extreme fisheye look.",
-                "Description of a setting (tooltip)",
+        self._crt_widgets: Tuple[SliderRow, ...] = (
+            self._add_slider(
+                self.tr("Curvature", "Label of setting (must be short)"),
+                0,
+                100,
+                round(self._config.crt_curvature * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_curvature,
+                baseline=self.baseline_config.crt_curvature,
+                field="crt_curvature",
+                help=self.tr(
+                    "Barrel distortion strength.\n"
+                    "0.3 mimics a typical CRT monitor. 0.7+ gives an extreme fisheye look.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Scan line weight", "Label of setting (must be short)"),
+                0,
+                50,
+                round(self._config.crt_scanline_weight * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_scanline_weight,
+                baseline=self.baseline_config.crt_scanline_weight,
+                field="crt_scanline_weight",
+                help=self.tr(
+                    "Scan line darkness.\n"
+                    "0.3 results in a classic CRT look. 0.4+ produces heavy dark bands.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Scan line period", "Label of setting (must be short)"),
+                10,
+                100,
+                round(self._config.crt_scanline_period * 10),
+                scale_factor=10,
+                float_slot=self._on_crt_scanline_period,
+                baseline=self.baseline_config.crt_scanline_period,
+                field="crt_scanline_period",
+                help=self.tr(
+                    "Scan line spacing in output pixels.\n"
+                    "3.0 gives a classic CRT density at 4K. 2.0 gives finer lines.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Mask strength", "Label of setting (must be short)"),
+                0,
+                30,
+                round(self._config.crt_mask_strength * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_mask_strength,
+                baseline=self.baseline_config.crt_mask_strength,
+                field="crt_mask_strength",
+                help=self.tr(
+                    "Aperture-grille dot mask strength.\n"
+                    "0.1 is subtle. 0.2+ is clearly visible. Requires a scanline period of 2.0 or higher.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Brightness boost", "Label of setting (must be short)"),
+                100,
+                160,
+                round(self._config.crt_brightness_boost * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_brightness_boost,
+                baseline=self.baseline_config.crt_brightness_boost,
+                field="crt_brightness_boost",
+                help=self.tr(
+                    "Brightness compensation for scan line and mask darkening.\n"
+                    "1.3 balances the loss. 1.5+ may clip highlights.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Scanline sharpness", "Label of setting (must be short)"),
+                50,
+                200,
+                round(self._config.crt_scanline_sharpness * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_scanline_sharpness,
+                baseline=self.baseline_config.crt_scanline_sharpness,
+                field="crt_scanline_sharpness",
+                help=self.tr(
+                    "Beam profile tightness.\n"
+                    "0.5 gives a wide and soft beam. 2.0 results in a tighter beam.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Corner size", "Label of setting (must be short)"),
+                0,
+                200,
+                round(self._config.crt_corner_size * 1000),
+                scale_factor=1000,
+                float_slot=self._on_crt_corner_size,
+                baseline=self.baseline_config.crt_corner_size,
+                field="crt_corner_size",
+                help=self.tr(
+                    "Corner rounding radius.\n"
+                    "0.03 matches a classic CRT. 0.1+ becomes visibly exaggerated.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
+                self.tr("Corner smoothness", "Label of setting (must be short)"),
+                100,
+                3000,
+                round(self._config.crt_corner_smooth),
+                scale_factor=1,
+                float_slot=self._on_crt_corner_smooth,
+                baseline=self.baseline_config.crt_corner_smooth,
+                field="crt_corner_smooth",
+                help=self.tr(
+                    "Corner transition sharpness (100 - 3000).\n"
+                    "Lower values soften the corner, while higher values make the edge sharper.",
+                    "Description of a setting (tooltip)",
+                ),
             ),
         )
-        self._add_slider(
-            self.tr("Scan line weight", "Label of setting (must be short)"),
-            0,
-            50,
-            round(self._config.crt_scanline_weight * 100),
-            scale_factor=100,
-            float_slot=self._on_crt_scanline_weight,
-            baseline=self.baseline_config.crt_scanline_weight,
-            field="crt_scanline_weight",
-            help=self.tr(
-                "Scan line darkness.\n"
-                "0.3 results in a classic CRT look. 0.4+ produces heavy dark bands.",
-                "Description of a setting (tooltip)",
-            ),
-        )
-        self._add_slider(
-            self.tr("Scan line period", "Label of setting (must be short)"),
-            10,
-            100,
-            round(self._config.crt_scanline_period * 10),
-            scale_factor=10,
-            float_slot=self._on_crt_scanline_period,
-            baseline=self.baseline_config.crt_scanline_period,
-            field="crt_scanline_period",
-            help=self.tr(
-                "Scan line spacing in output pixels.\n"
-                "3.0 gives a classic CRT density at 4K. 2.0 gives finer lines.",
-                "Description of a setting (tooltip)",
-            ),
-        )
-        self._add_slider(
-            self.tr("Mask strength", "Label of setting (must be short)"),
-            0,
-            30,
-            round(self._config.crt_mask_strength * 100),
-            scale_factor=100,
-            float_slot=self._on_crt_mask_strength,
-            baseline=self.baseline_config.crt_mask_strength,
-            field="crt_mask_strength",
-            help=self.tr(
-                "Aperture-grille dot mask strength.\n"
-                "0.1 is subtle. 0.2+ is clearly visible. Requires a scanline period of 2.0 or higher.",
-                "Description of a setting (tooltip)",
-            ),
-        )
-        self._add_slider(
-            self.tr("Brightness boost", "Label of setting (must be short)"),
-            100,
-            160,
-            round(self._config.crt_brightness_boost * 100),
-            scale_factor=100,
-            float_slot=self._on_crt_brightness_boost,
-            baseline=self.baseline_config.crt_brightness_boost,
-            field="crt_brightness_boost",
-            help=self.tr(
-                "Brightness compensation for scan line and mask darkening.\n"
-                "1.3 balances the loss. 1.5+ may clip highlights.",
-                "Description of a setting (tooltip)",
-            ),
-        )
-        self._add_slider(
-            self.tr("Scanline sharpness", "Label of setting (must be short)"),
-            50,
-            200,
-            round(self._config.crt_scanline_sharpness * 100),
-            scale_factor=100,
-            float_slot=self._on_crt_scanline_sharpness,
-            baseline=self.baseline_config.crt_scanline_sharpness,
-            field="crt_scanline_sharpness",
-            help=self.tr(
-                "Beam profile tightness.\n"
-                "0.5 gives a wide and soft beam. 2.0 results in a tighter beam.",
-                "Description of a setting (tooltip)",
-            ),
-        )
-        self._add_slider(
-            self.tr("Corner size", "Label of setting (must be short)"),
-            0,
-            200,
-            round(self._config.crt_corner_size * 1000),
-            scale_factor=1000,
-            float_slot=self._on_crt_corner_size,
-            baseline=self.baseline_config.crt_corner_size,
-            field="crt_corner_size",
-            help=self.tr(
-                "Corner rounding radius.\n"
-                "0.03 matches a classic CRT. 0.1+ becomes visibly exaggerated.",
-                "Description of a setting (tooltip)",
-            ),
-        )
-        self._add_slider(
-            self.tr("Corner smoothness", "Label of setting (must be short)"),
-            100,
-            3000,
-            round(self._config.crt_corner_smooth),
-            scale_factor=1,
-            float_slot=self._on_crt_corner_smooth,
-            baseline=self.baseline_config.crt_corner_smooth,
-            field="crt_corner_smooth",
-            help=self.tr(
-                "Corner transition sharpness (100 - 3000).\n"
-                "Lower values soften the corner, while higher values make the edge sharper.",
-                "Description of a setting (tooltip)",
-            ),
-        )
+        self._update_crt_enabled_state()
 
     def _on_upsampler(self, text: str):
         self._config.upsampler = UPSAMPLERS.get(text, "lanczos")
+        self._update_crt_enabled_state()
         self.config_changed.emit()
 
     def _on_downsampler(self, text: str):
         self._config.downsampler = DOWNSAMPLERS.get(text, "catmull")
+        self._update_crt_enabled_state()
         self.config_changed.emit()
 
     def _on_blur(self, value: float):
@@ -344,3 +350,9 @@ class ScalingTab(SettingsTab):
     def _on_crt_corner_smooth(self, value: float):
         self._config.crt_corner_smooth = value
         self.config_changed.emit()
+
+    def _update_crt_enabled_state(self) -> None:
+        """Enable CRT sliders only when CRT is the active up- or downsampler."""
+        active = self._config.upsampler == "crt" or self._config.downsampler == "crt"
+        for widget in self._crt_widgets:
+            widget.setEnabled(active)
