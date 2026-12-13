@@ -6,6 +6,7 @@ from .misc import Clear, OverlayBlender
 from .scalers import (
     CatmullRomScaler,
     CopyScaler,
+    CRTScaler,
     FSRScaler,
     LanczosScaler,
     NISScaler,
@@ -18,6 +19,7 @@ __all__ = [
     "CAS",
     "Clear",
     "CopyScaler",
+    "CRTScaler",
     "Deband",
     "Delinearize",
     "DitherCopy",

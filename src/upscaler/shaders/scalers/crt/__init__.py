@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+import logging
+import os
+import struct
+from typing import TYPE_CHECKING
+
+from ..scaler import Scaler
+
+if TYPE_CHECKING:
+    from ....config import BackgroundColor, Config
+
+logger = logging.getLogger(__name__)
+
+CB_FORMAT = "ffff" + "IIII" + "iiii" + "ffffff" + "ff"
+CB_SIZE = struct.calcsize(CB_FORMAT)
+
+SHADER_DIR = os.path.dirname(__file__)
+DEFAULT_SHADER_PATH = os.path.join(SHADER_DIR, "crt.spv")
+
+
+class CRTScaler(Scaler):
+    """CRT-emulation upscaler: barrel distortion + scanlines + aperture grille."""
+
+    def __init__(self, shader_path: str = DEFAULT_SHADER_PATH) -> None:
+        self.curvature: float = 0.4
+        self.scanline_weight: float = 0.3
+        self.scanline_period: float = 3.0
+        self.mask_strength: float = 0.1
+        self.brightness_boost: float = 1.2
+        self.scanline_sharpness: float = 1.0
+        self.corner_size: float = 0.03
+        self.corner_smooth: float = 1000.0
+
+        super().__init__(shader_path)
+
+    @staticmethod
+    def _cb_size() -> int:
+        return CB_SIZE
+
+    def _get_bindings(self):
+        return [self.source_texture], [self.target_texture], []
+
+    def configure(self, config: Config) -> None:
+        """Read CRT-specific settings from the global config."""
+        self.curvature = config.crt_curvature
+        self.scanline_weight = config.crt_scanline_weight
+        self.scanline_period = config.crt_scanline_period
+        self.mask_strength = config.crt_mask_strength
+        self.brightness_boost = config.crt_brightness_boost
+        self.scanline_sharpness = config.crt_scanline_sharpness
+        self.corner_size = config.crt_corner_size
+        self.corner_smooth = config.crt_corner_smooth
+
+    def update_constants(
+        self,
+        background_color: BackgroundColor,
+        src_width: int,
+        src_height: int,
+        dst_width: int,
+        dst_height: int,
+        dst_x: int,
+        dst_y: int,
+        dst_w: int,
+        dst_h: int,
+    ) -> None:
+        data = struct.pack(
+            CB_FORMAT,
+            *background_color,
+            src_width,
+            src_height,
+            dst_width,
+            dst_height,
+            dst_x,
+            dst_y,
+            dst_w,
+            dst_h,
+            self.curvature,
+            self.scanline_weight,
+            self.scanline_period,
+            self.mask_strength,
+            self.brightness_boost,
+            self.scanline_sharpness,
+            self.corner_size,
+            self.corner_smooth,
+        )
+        self._cb.upload(data)
