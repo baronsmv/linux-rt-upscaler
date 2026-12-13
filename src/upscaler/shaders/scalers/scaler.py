@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 class Scaler(Shader):
     """Common ground for all scaling passes."""
 
+    prefer_at_one_to_one: bool = False
     requires_linear_input: bool = True
     linear_output: bool = True
 

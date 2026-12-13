@@ -227,7 +227,10 @@ class Presenter:
             src.width, src.height
         )
         if r_w == src.width and r_h == src.height:
-            scaler = self._copy
+            if self._upsampler.prefer_at_one_to_one:
+                scaler = self._upsampler
+            else:
+                scaler = self._copy
         elif r_w >= src.width or r_h >= src.height:
             scaler = self._upsampler
         else:

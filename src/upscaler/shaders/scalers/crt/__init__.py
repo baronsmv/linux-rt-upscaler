@@ -22,6 +22,8 @@ DEFAULT_SHADER_PATH = os.path.join(SHADER_DIR, "crt.spv")
 class CRTScaler(Scaler):
     """CRT-emulation upscaler: barrel distortion + scanlines + aperture grille."""
 
+    prefer_at_one_to_one = True
+
     def __init__(self, shader_path: str = DEFAULT_SHADER_PATH) -> None:
         self.curvature: float = 0.4
         self.scanline_weight: float = 0.3
