@@ -377,10 +377,11 @@ input. Default: %(default)s.
   lanczos - Adaptive Lanczos (variable radius).
             Slower, best overall quality, handles extreme
             downscaling well.
-  crt     - CRT emulation (same as the upsampler option).
-            Aliasing may be visible at scale factors above
-            2.0 since its kernel is designed for upscaling
-            instead of downscaling.
+  crt     - CRT emulation.
+            Lanczos-2 resampling with barrel distortion,
+            scan lines, and an aperture grille.
+            Designed for upscaling, so aliasing appears
+            when downscaling by more than 2x.
 """,
     )
 
