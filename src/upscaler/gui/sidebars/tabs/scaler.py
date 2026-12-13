@@ -280,16 +280,17 @@ class ScalingTab(SettingsTab):
                 ),
             ),
         )
-        self._update_enabled_states()
+
+        self._refresh_option_states()
 
     def _on_upsampler(self, text: str):
         self._config.upsampler = UPSAMPLERS.get(text, "lanczos")
-        self._update_enabled_states()
+        self._refresh_option_states()
         self.config_changed.emit()
 
     def _on_downsampler(self, text: str):
         self._config.downsampler = DOWNSAMPLERS.get(text, "catmull")
-        self._update_enabled_states()
+        self._refresh_option_states()
         self.config_changed.emit()
 
     def _on_blur(self, value: float):
@@ -350,7 +351,7 @@ class ScalingTab(SettingsTab):
         self._config.crt_corner_smooth = value
         self.config_changed.emit()
 
-    def _update_enabled_states(self) -> None:
+    def _refresh_option_states(self) -> None:
         """Enable or disable option widgets based on the active samplers."""
         up = self._config.upsampler
         down = self._config.downsampler
