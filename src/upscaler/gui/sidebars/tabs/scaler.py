@@ -78,7 +78,7 @@ class ScalingTab(SettingsTab):
 
         # ---- Sampler Options ----
         self._add_section(self.tr("Sampler options", "Settings section"))
-        self._add_slider(
+        self._blur_widget = self._add_slider(
             self.tr("Blur", "Label of setting (must be short)"),
             1,
             200,
@@ -94,7 +94,7 @@ class ScalingTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
-        self._add_slider(
+        self._antiring_widget = self._add_slider(
             self.tr("Antiring strength", "Label of setting (must be short)"),
             0,
             100,
@@ -351,17 +351,26 @@ class ScalingTab(SettingsTab):
         self.config_changed.emit()
 
     def _update_enabled_states(self) -> None:
-        """Enable CRT and Lanczos-only options based on active scalers."""
+        """Enable or disable option widgets based on the active samplers."""
         up = self._config.upsampler
         down = self._config.downsampler
 
-        crt_active = up == "crt" or down == "crt"
-        for widget in self._crt_widgets:
-            widget.setEnabled(crt_active)
+        lanczos_active = "lanczos" in (up, down)
+        catmull_active = "catmull" in (up, down)
+        crt_active = "crt" in (up, down)
 
-        lanczos_active = up == "lanczos" or down == "lanczos"
+        # Lanczos + Catmull-Rom
+        filter_active = lanczos_active or catmull_active
+        for widget in (self._blur_widget, self._antiring_widget):
+            widget.setEnabled(filter_active)
+
+        # Lanczos
         self._tight_antiring_widget.setEnabled(lanczos_active)
         self._radius_override_widget.setEnabled(lanczos_active)
         self._radius_slider.setEnabled(
             lanczos_active and self._config.kernel_radius is not None
         )
+
+        # CRT
+        for widget in self._crt_widgets:
+            widget.setEnabled(crt_active)
