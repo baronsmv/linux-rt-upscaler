@@ -58,7 +58,7 @@ class AdvancedTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
-        self._add_slider(
+        self._tile_size_widget = self._add_slider(
             self.tr("Tile size", "Label of setting (must be short)"),
             16,
             128,
@@ -74,7 +74,7 @@ class AdvancedTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
-        self._add_slider(
+        self._tile_context_margin_widget = self._add_slider(
             self.tr("Context margin", "Label of setting (must be short)"),
             4,
             24,
@@ -89,7 +89,7 @@ class AdvancedTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
-        self._add_slider(
+        self._max_tile_layers_widget = self._add_slider(
             self.tr("Max tiles per frame", "Label of setting (must be short)"),
             4,
             32,
@@ -104,7 +104,7 @@ class AdvancedTab(SettingsTab):
                 "Description of a setting (tooltip)",
             ),
         )
-        self._add_slider(
+        self._area_threshold_widget = self._add_slider(
             self.tr("Area threshold", "Label of setting (must be short)"),
             0,
             100,
@@ -168,7 +168,7 @@ class AdvancedTab(SettingsTab):
             ),
         )
         self._add_slider(
-            self.tr("Pipeline idle (s)"),
+            self.tr("Pipeline idle (s)", "Label of setting (must be short)"),
             1,
             1000,
             int(self._config.pipeline_poll_interval * 100),
@@ -228,16 +228,20 @@ class AdvancedTab(SettingsTab):
             ),
         )
 
+        self._refresh_option_states()
+
     def _on_frame_timeout(self, value: int):
         self._config.frame_timeout = value * 1_000_000
         self.config_changed.emit()
 
     def _on_tile_mode(self, state: int):
         self._config.use_tile_processing = bool(state)
+        self._refresh_option_states()
         self.config_changed.emit()
 
     def _on_damage_tracking(self, state: int):
         self._config.use_damage_tracking = bool(state)
+        self._refresh_option_states()
         self.config_changed.emit()
 
     def _on_tile_size(self, value: int):
@@ -279,3 +283,13 @@ class AdvancedTab(SettingsTab):
     def _on_swapchain_recreate_debounce_changed(self, value: float):
         self._config.swapchain_debounce = value
         self.config_changed.emit()
+
+    def _refresh_option_states(self) -> None:
+        """Enable tile options based on the active processing mode."""
+        tile = self._config.use_tile_processing
+        shared = tile or self._config.use_damage_tracking
+
+        self._max_tile_layers_widget.setEnabled(tile)
+        self._area_threshold_widget.setEnabled(tile)
+        self._tile_size_widget.setEnabled(shared)
+        self._tile_context_margin_widget.setEnabled(shared)
