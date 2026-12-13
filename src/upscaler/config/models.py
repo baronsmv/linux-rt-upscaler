@@ -94,7 +94,7 @@ class Config:
         crt_scanline_weight: Scanline darkness.
         crt_scanline_period: Output pixels per scanline.
         crt_mask_strength: Aperture-grille dot-mask strength.
-        crt_brightness_boost: Brightness compensation for scan lines.
+        crt_brightness_boost: Brightness compensation for scanlines.
         crt_scanline_sharpness: Beam profile tightness.
         crt_corner_size: Corner rounding radius in warped UV.
         crt_corner_smooth: Corner transition sharpness.

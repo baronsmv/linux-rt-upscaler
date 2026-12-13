@@ -52,7 +52,7 @@ class ScalingTab(SettingsTab):
                 "• Lanczos-2 — sharp, best for 2D art and text (recommended)\n"
                 "• AMD FSR 1.0 — fast, best for 3D but may introduce artifacts on fine details\n"
                 "• NVIDIA Image Scaling — oversharpens and introduces ringing, not recommended\n"
-                "• CRT — CRT emulation with barrel distortion, scan lines, and an aperture grille",
+                "• CRT — CRT emulation with barrel distortion, scanlines, and an aperture grille",
                 "Description of a setting (tooltip). "
                 "Do not translate the filter names (Lanczos-2, FSR, NIS, CRT).",
             ),
@@ -176,7 +176,7 @@ class ScalingTab(SettingsTab):
                 ),
             ),
             self._add_slider(
-                self.tr("Scan line weight", "Label of setting (must be short)"),
+                self.tr("Scanline weight", "Label of setting (must be short)"),
                 0,
                 50,
                 round(self._config.crt_scanline_weight * 100),
@@ -185,13 +185,13 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_scanline_weight,
                 field="crt_scanline_weight",
                 help=self.tr(
-                    "Scan line darkness.\n"
+                    "Scanline darkness.\n"
                     "0.3 results in a classic CRT look. 0.4+ produces heavy dark bands.",
                     "Description of a setting (tooltip)",
                 ),
             ),
             self._add_slider(
-                self.tr("Scan line period", "Label of setting (must be short)"),
+                self.tr("Scanline period", "Label of setting (must be short)"),
                 10,
                 100,
                 round(self._config.crt_scanline_period * 10),
@@ -200,7 +200,7 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_scanline_period,
                 field="crt_scanline_period",
                 help=self.tr(
-                    "Scan line spacing in output pixels.\n"
+                    "Scanline spacing in output pixels.\n"
                     "3.0 gives a classic CRT density at 4K. 2.0 gives finer lines.",
                     "Description of a setting (tooltip)",
                 ),
@@ -230,7 +230,7 @@ class ScalingTab(SettingsTab):
                 baseline=self.baseline_config.crt_brightness_boost,
                 field="crt_brightness_boost",
                 help=self.tr(
-                    "Brightness compensation for scan line and mask darkening.\n"
+                    "Brightness compensation for scanline and mask darkening.\n"
                     "1.3 balances the loss. 1.5+ may clip highlights.",
                     "Description of a setting (tooltip)",
                 ),

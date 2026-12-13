@@ -358,7 +358,7 @@ input. Default: %(default)s.
             not recommended.
   crt     - CRT emulation.
             Lanczos-2 resampling with barrel distortion,
-            scan lines, and an aperture grille.
+            scanlines, and an aperture grille.
             Tune with --crt-* options (see --help-all).
 
 """,
@@ -379,7 +379,7 @@ input. Default: %(default)s.
             downscaling well.
   crt     - CRT emulation.
             Lanczos-2 resampling with barrel distortion,
-            scan lines, and an aperture grille.
+            scanlines, and an aperture grille.
             Designed for upscaling, so aliasing appears
             when downscaling by more than 2x.
 """,
@@ -487,7 +487,7 @@ fisheye look.
         help="""Scanline darkness (0.0 - 0.5).
 Default: %(default)s.
 
-0.0 disables scan lines. 0.2 is subtle, 0.3 is classic,
+0.0 disables scanlines. 0.2 is subtle, 0.3 is classic,
 0.4+ produces heavy dark bands.
 
 """,
@@ -499,7 +499,7 @@ Default: %(default)s.
         help="""Scanline spacing in output pixels (1.0 - 10.0).
 Default: %(default)s.
 
-3.0 gives classic CRT density (720 scan lines at 4K).
+3.0 gives classic CRT density (720 scanlines at 4K).
 2.0 gives finer lines (1080 at 4K). 5.0+ looks chunky.
 
 """,
@@ -521,7 +521,7 @@ visible as RGB striping. Only noticeable when
         "--crt-brightness-boost",
         type=float,
         default=DEFAULT_CONFIG.crt_brightness_boost,
-        help="""Brightness compensation for scan line and mask darkening
+        help="""Brightness compensation for scanline and mask darkening
 (1.0 - 1.6).
 Default: %(default)s.
 

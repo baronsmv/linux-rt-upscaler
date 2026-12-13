@@ -160,7 +160,7 @@ float3 dot_mask(int x, float strength) {
     }
   }
 
-  // Scan lines
+  // Scanlines
   float scanlineCount = float(dstH) / max(scanlinePeriod, 1.0);
   float virtualRow = warpedUV.y * scanlineCount;
   float scanMod = beam_profile(frac(virtualRow), scanlineSharpness);
