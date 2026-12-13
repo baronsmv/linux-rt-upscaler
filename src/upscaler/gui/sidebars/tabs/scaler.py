@@ -70,7 +70,7 @@ class ScalingTab(SettingsTab):
                 "Applied after SRCNN upscaling to reduce the image to the target output size (e.g., 1440p → 1080p).\n"
                 "• Catmull-Rom (bicubic) — sharp and fast, excellent tradeoff for most cases (recommended)\n"
                 "• Adaptive Lanczos — slower, best overall quality, handles extreme downscaling well\n"
-                "• CRT — CRT emulation. Aliasing may appear above 2x downscaling.",
+                "• CRT — CRT emulation. Aliasing may appear when downscaling significantly.",
                 "Description of a setting (tooltip). "
                 "Do not translate the filter names (Catmull-Rom, Adaptive Lanczos, CRT).",
             ),
