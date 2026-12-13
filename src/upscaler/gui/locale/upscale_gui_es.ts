@@ -2114,7 +2114,7 @@ Los valores más bajos mantienen los bordes cuadrados, mientras que los más alt
       <translation>Suavidad de esquinas</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="201" />
+      <location filename="../sidebars/tabs/scaler.py" line="200" />
       <source>How gradual the corner fade into the background is.
 Lower values soften the transition considerably, while higher values push it to a hard edge.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2122,13 +2122,13 @@ Lower values soften the transition considerably, while higher values push it to 
 Los valores más bajos suavizan considerablemente la transición, mientras que los más altos la llevan a un borde duro.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="208" />
+      <location filename="../sidebars/tabs/scaler.py" line="207" />
       <source>Scanline weight</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Peso de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="216" />
+      <location filename="../sidebars/tabs/scaler.py" line="215" />
       <source>How dark the horizontal scanline gaps appear.
 Lower values add a subtle texture, while higher values produce heavy bands.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2136,13 +2136,13 @@ Lower values add a subtle texture, while higher values produce heavy bands.</sou
 Los valores más bajos añaden una textura sutil, mientras que los más altos producen bandas gruesas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="223" />
+      <location filename="../sidebars/tabs/scaler.py" line="222" />
       <source>Scanline period</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Periodo de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="231" />
+      <location filename="../sidebars/tabs/scaler.py" line="230" />
       <source>How thick the scanlines appear.
 Lower values give fine lines, while higher values look coarser.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2150,13 +2150,13 @@ Lower values give fine lines, while higher values look coarser.</source>
 Los valores más bajos producen líneas finas, mientras que los más altos las vuelven más gruesas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="238" />
+      <location filename="../sidebars/tabs/scaler.py" line="237" />
       <source>Scanline sharpness</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Nitidez de scanlines</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="246" />
+      <location filename="../sidebars/tabs/scaler.py" line="245" />
       <source>How crisp the scanlines look.
 Lower values give a soft glow, while higher values tighten the beam into sharp lines.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2164,13 +2164,13 @@ Lower values give a soft glow, while higher values tighten the beam into sharp l
 Los valores más bajos producen un resplandor suave, mientras que los más altos estrechan el haz en líneas definidas.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="253" />
+      <location filename="../sidebars/tabs/scaler.py" line="252" />
       <source>Mask strength</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Intensidad de la máscara</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="261" />
+      <location filename="../sidebars/tabs/scaler.py" line="260" />
       <source>How visible the RGB aperture grille is over darker areas.
 Lower values are nearly imperceptible, while higher values make the color striping obvious.
 Only noticeable when scanlines are coarse enough (Scanline period) to show the pattern.</source>
@@ -2180,13 +2180,13 @@ Los valores más bajos son casi imperceptibles, mientras que los más altos hace
 Solo se nota cuando las scanlines son lo bastante gruesas (Periodo de scanlines) para mostrar el patrón.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="269" />
+      <location filename="../sidebars/tabs/scaler.py" line="268" />
       <source>Brightness boost</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Aumento de brillo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="277" />
+      <location filename="../sidebars/tabs/scaler.py" line="276" />
       <source>Compensates for the brightness lost to scanlines and the mask.
 Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
       <comment>Description of a setting (tooltip)</comment>
