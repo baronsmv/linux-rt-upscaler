@@ -104,7 +104,7 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.antiring_strength,
             field="antiring_strength",
             help=self.tr(
-                "Anti-ringing strength (0.0 - 1.0) for Adaptive Lanczos and Catmull-Rom.\n"
+                "Anti-ringing strength for Adaptive Lanczos and Catmull-Rom.\n"
                 "Lower values preserve more detail but may allow ringing.\n"
                 "Recommended range: 0.7 - 1.0.",
                 "Description of a setting (tooltip)",
@@ -246,7 +246,7 @@ class ScalingTab(SettingsTab):
                 field="crt_scanline_sharpness",
                 help=self.tr(
                     "Beam profile tightness.\n"
-                    "0.5 gives a wide and soft beam. 2.0 results in a tighter beam.",
+                    "0.5 gives a wide, soft beam. 2.0 gives a tight, crisp beam.",
                     "Description of a setting (tooltip)",
                 ),
             ),
@@ -276,7 +276,7 @@ class ScalingTab(SettingsTab):
                 field="crt_corner_smooth",
                 help=self.tr(
                     "Corner transition sharpness (100 - 3000).\n"
-                    "Lower values soften the corner, while higher values make the edge sharper.",
+                    "Lower values soften the corner. Higher values make the edge sharper.",
                     "Description of a setting (tooltip)",
                 ),
             ),
