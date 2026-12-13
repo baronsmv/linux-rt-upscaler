@@ -1965,8 +1965,8 @@ Puedes crear un perfil para definir la configuración de una ventana específica
       <comment>Description of a setting (tooltip). Do not translate the filter names (Lanczos-2, FSR, NIS, CRT).</comment>
       <translation>Se aplica después del escalado SRCNN para alcanzar el tamaño de salida objetivo (por ejemplo, 1440p → 4K).
 • Lanczos-2 — nítido, ideal para arte 2D y texto (recomendado)
-• AMD FSR 1.0 — rápido, ideal para 3D, pero puede introducir artefactos en los detalles finos
-• NVIDIA Image Scaling — aplica un enfoque excesivo e introduce anillos, no recomendado
+• AMD FSR 1.0 — rápido, ideal para 3D, aunque puede generar artefactos en detalles finos
+• NVIDIA Image Scaling — aplica un contraste excesivo y provoca un efecto de halo (ringing), no recomendado
 • CRT — emulación CRT con distorsión de barril, scanlines y rejilla de apertura</translation>
     </message>
     <message>
@@ -1980,12 +1980,12 @@ Puedes crear un perfil para definir la configuración de una ventana específica
       <source>Applied after SRCNN upscaling to reduce the image to the target output size (e.g., 1440p → 1080p).
 • Catmull-Rom (bicubic) — sharp and fast, excellent tradeoff for most cases (recommended)
 • Adaptive Lanczos — slower, best overall quality, handles extreme downscaling well
-• CRT — CRT emulation. Aliasing may appear when downscaling significantly.</source>
+• CRT — CRT emulation. Aliasing may appear when downscaling significantly</source>
       <comment>Description of a setting (tooltip). Do not translate the filter names (Catmull-Rom, Adaptive Lanczos, CRT).</comment>
       <translation>Se aplica después del escalado SRCNN para reducir la imagen al tamaño de salida objetivo (por ejemplo, 1440p → 1080p).
 • Catmull-Rom (bicúbica) — nítido y rápido, excelente equilibrio para la mayoría de los casos (recomendado)
-• Adaptive Lanczos — más lento, la mejor calidad general, maneja bien el submuestreo extremo
-• CRT — emulación CRT. El aliasing puede aparecer al submuestrear de forma significativa.</translation>
+• Adaptive Lanczos — más lento, pero con una mejor calidad en general, es ideal para submuestreos extremos
+• CRT — emulación CRT. Puede aparecer aliasing al submuestrear de forma significativa</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="80" />
