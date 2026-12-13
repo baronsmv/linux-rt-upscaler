@@ -193,9 +193,8 @@ class ScalingTab(SettingsTab):
                 self.tr("Corner smoothness", "Label of setting (must be short)"),
                 100,
                 3000,
-                round(self._config.crt_corner_smooth),
-                scale_factor=1,
-                float_slot=self._on_crt_corner_smooth,
+                self._config.crt_corner_smooth,
+                self._on_crt_corner_smooth,
                 baseline=self.baseline_config.crt_corner_smooth,
                 field="crt_corner_smooth",
                 help=self.tr(
@@ -328,7 +327,7 @@ class ScalingTab(SettingsTab):
         self._config.crt_corner_size = value
         self.config_changed.emit()
 
-    def _on_crt_corner_smooth(self, value: float):
+    def _on_crt_corner_smooth(self, value: int):
         self._config.crt_corner_smooth = value
         self.config_changed.emit()
 

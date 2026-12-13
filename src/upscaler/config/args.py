@@ -494,7 +494,7 @@ Default: %(default)s.
     )
     crt_group.add_argument(
         "--crt-corner-smooth",
-        type=float,
+        type=int,
         default=DEFAULT_CONFIG.crt_corner_smooth,
         help="""Corner transition sharpness (100 - 3000).
 Default: %(default)s.

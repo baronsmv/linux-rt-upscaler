@@ -194,7 +194,7 @@ class Config:
     # CRT
     crt_curvature: float = 0.3
     crt_corner_size: float = 0.03
-    crt_corner_smooth: float = 1000.0
+    crt_corner_smooth: int = 1000
     crt_scanline_weight: float = 0.4
     crt_scanline_period: float = 3.0
     crt_scanline_sharpness: float = 1.5
