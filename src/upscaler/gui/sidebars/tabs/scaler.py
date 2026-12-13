@@ -168,10 +168,8 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.crt_curvature,
             field="crt_curvature",
             help=self.tr(
-                "Barrel distortion strength (0.0 - 1.0).\n"
-                "0.0 disables curvature; 0.3 mimics a typical CRT monitor; "
-                "0.7+ gives an extreme fisheye look.\n"
-                "Only applies when CRT is the upsampler or downsampler.",
+                "Barrel distortion strength.\n"
+                "0.3 mimics a typical CRT monitor. 0.7+ gives an extreme fisheye look.",
                 "Description of a setting (tooltip)",
             ),
         )
@@ -185,14 +183,13 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.crt_scanline_weight,
             field="crt_scanline_weight",
             help=self.tr(
-                "Scan line darkness (0.0 - 0.5).\n"
-                "0.0 disables scan lines; 0.2 is subtle; 0.3 is classic; "
-                "0.4+ produces heavy dark bands.",
+                "Scan line darkness.\n"
+                "0.3 results in a classic CRT look. 0.4+ produces heavy dark bands.",
                 "Description of a setting (tooltip)",
             ),
         )
         self._add_slider(
-            self.tr("Scanline period", "Label of setting (must be short)"),
+            self.tr("Scan line period", "Label of setting (must be short)"),
             10,
             100,
             round(self._config.crt_scanline_period * 10),
@@ -201,9 +198,8 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.crt_scanline_period,
             field="crt_scanline_period",
             help=self.tr(
-                "Scanline spacing in output pixels (1.0 - 10.0).\n"
-                "3.0 gives classic CRT density (720 scan lines at 4K); "
-                "2.0 gives finer lines. Measured in output pixels, not source rows.",
+                "Scan line spacing in output pixels.\n"
+                "3.0 gives a classic CRT density at 4K. 2.0 gives finer lines.",
                 "Description of a setting (tooltip)",
             ),
         )
@@ -217,9 +213,8 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.crt_mask_strength,
             field="crt_mask_strength",
             help=self.tr(
-                "Aperture-grille dot mask strength (0.0 - 0.3).\n"
-                "0.0 disables the mask; 0.1 is subtle; 0.2+ is clearly visible. "
-                "Only noticeable when scan line period is 2.0 or higher.",
+                "Aperture-grille dot mask strength.\n"
+                "0.1 is subtle. 0.2+ is clearly visible. Requires a scanline period of 2.0 or higher.",
                 "Description of a setting (tooltip)",
             ),
         )
@@ -233,9 +228,8 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.crt_brightness_boost,
             field="crt_brightness_boost",
             help=self.tr(
-                "Brightness compensation for scan line and mask darkening (1.0 - 1.6).\n"
-                "1.0 leaves the image dark; 1.3 balances the loss; "
-                "1.5+ may clip highlights.",
+                "Brightness compensation for scan line and mask darkening.\n"
+                "1.3 balances the loss. 1.5+ may clip highlights.",
                 "Description of a setting (tooltip)",
             ),
         )
@@ -249,9 +243,8 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.crt_scanline_sharpness,
             field="crt_scanline_sharpness",
             help=self.tr(
-                "Beam profile tightness (0.5 - 2.0).\n"
-                "0.5 gives a wide, soft beam; 2.0 gives a tight, crisp beam. "
-                "Sharpness shapes the beam, weight controls darkness.",
+                "Beam profile tightness.\n"
+                "0.5 gives a wide and soft beam. 2.0 results in a tighter beam.",
                 "Description of a setting (tooltip)",
             ),
         )
@@ -265,9 +258,8 @@ class ScalingTab(SettingsTab):
             baseline=self.baseline_config.crt_corner_size,
             field="crt_corner_size",
             help=self.tr(
-                "Corner rounding radius (0.0 - 0.2).\n"
-                "0.0 keeps sharp corners; 0.03 matches a classic CRT; "
-                "0.1+ becomes visibly exaggerated.",
+                "Corner rounding radius.\n"
+                "0.03 matches a classic CRT. 0.1+ becomes visibly exaggerated.",
                 "Description of a setting (tooltip)",
             ),
         )
@@ -282,8 +274,7 @@ class ScalingTab(SettingsTab):
             field="crt_corner_smooth",
             help=self.tr(
                 "Corner transition sharpness (100 - 3000).\n"
-                "100 softens the corner fade; 1000 gives a defined edge; "
-                "2000+ becomes a hard edge.",
+                "Lower values soften the corner, while higher values make the edge sharper.",
                 "Description of a setting (tooltip)",
             ),
         )
