@@ -2006,7 +2006,7 @@ Lower values are sharper but may ring; higher values are smoother.
 Recommended range: 0.8 - 1.2.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Ancho del núcleo (factor de desenfoque) para Lanczos y Catmull-Rom.
-Valores más bajos producen mayor nitidez, pero pueden generar artefactos; valores más altos producen mayor suavidad.
+Los valores más bajos producen mayor nitidez, pero pueden generar artefactos; valores más altos producen mayor suavidad.
 Rango recomendado: 0,8 - 1,2.</translation>
     </message>
     <message>
