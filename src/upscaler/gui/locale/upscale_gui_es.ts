@@ -192,6 +192,7 @@ Rango recomendado: 17 (1/60 s) - 1000 (1 s).</translation>
     <message>
       <location filename="../sidebars/tabs/advanced.py" line="171" />
       <source>Pipeline idle (s)</source>
+      <comment>Label of setting (must be short)</comment>
       <translation>Inactividad del proceso(s)</translation>
     </message>
     <message>
@@ -1937,65 +1938,62 @@ Puedes crear un perfil para definir la configuración de una ventana específica
   <context>
     <name>ScalingTab</name>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="32" />
+      <location filename="../sidebars/tabs/scaler.py" line="33" />
       <source>Scaling</source>
       <comment>Name of a settings tab</comment>
       <translation>Escalado</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="41" />
+      <location filename="../sidebars/tabs/scaler.py" line="42" />
       <source>Sampler algorithm</source>
       <comment>Settings section</comment>
       <translation>Algoritmo de muestreo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="43" />
+      <location filename="../sidebars/tabs/scaler.py" line="44" />
       <source>Upsampler</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Sobremuestrador</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="49" />
+      <location filename="../sidebars/tabs/scaler.py" line="50" />
       <source>Applied after SRCNN upscaling to reach the target output size (for example, 1440p → 4K).
 • Lanczos-2 — sharp, best for 2D art and text (recommended)
 • AMD FSR 1.0 — fast, best for 3D but may introduce artifacts on fine details
-• NVIDIA Image Scaling — oversharpens and introduces ringing, not recommended</source>
-      <comment>Description of a setting (tooltip). Do not translate the filter names (Lanczos-2, Lanczos-3, FSR, NIS).</comment>
-      <translation>Se aplica tras el escalado SRCNN para alcanzar el tamaño de salida deseado (ej., de 1440p a 4K).
-• Lanczos-2 — nítido; ideal para arte 2D y texto (recomendado).
-• AMD FSR 1.0 — rápido; ideal para 3D, aunque puede generar artefactos en detalles finos.
-• NVIDIA Image Scaling — tiene un contraste excesivo y provoca un efecto de halo (ringing), no recomendado.</translation>
+• NVIDIA Image Scaling — oversharpens and introduces ringing, not recommended
+• CRT — CRT emulation with barrel distortion, scanlines, and an aperture grille</source>
+      <comment>Description of a setting (tooltip). Do not translate the filter names (Lanczos-2, FSR, NIS, CRT).</comment>
+      <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="59" />
+      <location filename="../sidebars/tabs/scaler.py" line="61" />
       <source>Downsampler</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Submuestrador</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="67" />
+      <location filename="../sidebars/tabs/scaler.py" line="69" />
       <source>Applied after SRCNN upscaling to reduce the image to the target output size (e.g., 1440p → 1080p).
 • Catmull-Rom (bicubic) — sharp and fast, excellent tradeoff for most cases (recommended)
-• Adaptive Lanczos — slower, best overall quality, handles extreme downscaling well</source>
-      <comment>Description of a setting (tooltip). Do not translate the filter names (Catmull-Rom, Adaptive Lanczos).</comment>
-      <translation>Se aplica tras el escalado SRCNN para reducir la imagen al tamaño de salida deseado (ej., de 1440p a 1080p).
-• Catmull-Rom (bicúbico) —  nítido y rápido, ofrece un equilibrio excelente para la mayoría de los casos (recomendado).
-• Lanczos adaptativo — más lento, pero con una mejor calidad en general; es ideal para submuestreos extremos.</translation>
+• Adaptive Lanczos — slower, best overall quality, handles extreme downscaling well
+• CRT — CRT emulation. Aliasing may appear when downscaling significantly.</source>
+      <comment>Description of a setting (tooltip). Do not translate the filter names (Catmull-Rom, Adaptive Lanczos, CRT).</comment>
+      <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="77" />
+      <location filename="../sidebars/tabs/scaler.py" line="80" />
       <source>Sampler options</source>
       <comment>Settings section</comment>
       <translation>Opciones de muestreo</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="79" />
+      <location filename="../sidebars/tabs/scaler.py" line="82" />
       <source>Blur</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Desenfoque</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="87" />
+      <location filename="../sidebars/tabs/scaler.py" line="90" />
       <source>Kernel width (blur factor) for Lanczos and Catmull-Rom.
 Lower values are sharper but may ring; higher values are smoother.
 Recommended range: 0.8 - 1.2.</source>
@@ -2005,35 +2003,33 @@ Valores más bajos producen mayor nitidez, pero pueden generar artefactos; valor
 Rango recomendado: 0,8 - 1,2.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="95" />
+      <location filename="../sidebars/tabs/scaler.py" line="98" />
       <source>Antiring strength</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Intensidad de anti-ringing</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="103" />
-      <source>Anti-ringing strength (0.0 - 1.0) for Adaptive Lanczos and Catmull-Rom.
+      <location filename="../sidebars/tabs/scaler.py" line="106" />
+      <source>Anti-ringing strength for Adaptive Lanczos and Catmull-Rom.
 Lower values preserve more detail but may allow ringing.
 Recommended range: 0.7 - 1.0.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation>Intensidad de la reducción de anillos (anti-ringing) (0.0 - 1.0) para Adaptive Lanczos y Catmull-Rom.
-Los valores más bajos conservan más detalle, pero pueden permitir la aparición de anillos.
-Rango recomendado: 0.7 - 1.0.</translation>
+      <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="112" />
+      <location filename="../sidebars/tabs/scaler.py" line="115" />
       <source>Lanczos options</source>
       <comment>Settings section</comment>
       <translation>Opciones de Lanczos</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="114" />
+      <location filename="../sidebars/tabs/scaler.py" line="117" />
       <source>Tight antiring</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Anti-ringing estricto</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="119" />
+      <location filename="../sidebars/tabs/scaler.py" line="122" />
       <source>Use only the central 2x2 area for anti-ringing.
 Keeps thin text and line art sharp. Turn off if you see ringing on high-contrast edges.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2041,13 +2037,13 @@ Keeps thin text and line art sharp. Turn off if you see ringing on high-contrast
 Mantiene nítidos el texto fino y el arte lineal. Desactívalo si ves anillos en los bordes de alto contraste.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="126" />
+      <location filename="../sidebars/tabs/scaler.py" line="129" />
       <source>Override Lanczos radius</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Forzar el radio de Lanczos</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="131" />
+      <location filename="../sidebars/tabs/scaler.py" line="134" />
       <source>Force a specific Lanczos kernel radius instead of automatic selection.
 When off, the radius is chosen automatically (2 for upscaling, variable for downscaling).</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2055,18 +2051,129 @@ When off, the radius is chosen automatically (2 for upscaling, variable for down
 Cuando está desactivado, el radio se elige automáticamente (2 para el escalado, variable para el submuestreo).</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="138" />
+      <location filename="../sidebars/tabs/scaler.py" line="141" />
       <source>Radius</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Radio</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="149" />
+      <location filename="../sidebars/tabs/scaler.py" line="152" />
       <source>Lanczos kernel radius (2 = standard Lanczos2, 3 = sharper 6-tap).
 Higher radii reduce aliasing but increase GPU load.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Radio del núcleo Lanczos (2 = Lanczos2 estándar, 3 = 6-tap más nítido).
 Los radios más altos reducen el aliasing, pero aumentan la carga de la GPU.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="160" />
+      <source>CRT options</source>
+      <comment>Settings section</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="163" />
+      <source>Curvature</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="171" />
+      <source>How strongly the image bulges outward, mimicking the curved glass of a CRT tube.
+Lower values stay flat, while higher values curve like an arcade cabinet.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="178" />
+      <source>Scanline weight</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="186" />
+      <source>How dark the horizontal scanline gaps appear.
+Lower values add a subtle texture, while higher values produce heavy bands.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="193" />
+      <source>Scanline period</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="201" />
+      <source>How thick the scanlines appear.
+Lower values give fine lines, while higher values look coarser.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="208" />
+      <source>Mask strength</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="216" />
+      <source>How visible the RGB aperture grille is over darker areas.
+Lower values are nearly imperceptible, while higher values make the color striping obvious.
+Only noticeable when scanlines are coarse enough (Scanline period) to show the pattern.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="224" />
+      <source>Brightness boost</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="232" />
+      <source>Compensates for the brightness lost to scanlines and the mask.
+Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="239" />
+      <source>Scanline sharpness</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="247" />
+      <source>How crisp the scanlines look.
+Lower values give a soft glow, while higher values tighten the beam into sharp lines.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="254" />
+      <source>Corner size</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="262" />
+      <source>How rounded the screen corners appear.
+Lower values keep the edges squared, while higher values make the rounding more visible.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="269" />
+      <source>Corner smoothness</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="277" />
+      <source>How gradual the corner fade into the background is.
+Lower values soften the transition considerably, while higher values push it to a hard edge.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -2795,25 +2902,25 @@ Utiliza «Detener» en el menú de la bandeja para volver.</translation>
   <context>
     <name>WindowTileItem</name>
     <message>
-      <location filename="../grid/item.py" line="436" />
+      <location filename="../grid/item.py" line="444" />
       <source>Open in window</source>
       <comment>Menu action</comment>
       <translation>Abrir en ventana</translation>
     </message>
     <message>
-      <location filename="../grid/item.py" line="439" />
+      <location filename="../grid/item.py" line="447" />
       <source>Create profile for this window</source>
       <comment>Menu action</comment>
       <translation>Crear perfil para esta ventana</translation>
     </message>
     <message>
-      <location filename="../grid/item.py" line="441" />
+      <location filename="../grid/item.py" line="449" />
       <source>Copy window info</source>
       <comment>Menu action</comment>
       <translation>Copiar información de la ventana</translation>
     </message>
     <message>
-      <location filename="../grid/item.py" line="559" />
+      <location filename="../grid/item.py" line="581" />
       <source>Profile: {0}</source>
       <comment>Badge tooltip</comment>
       <translation>Perfil: {0}</translation>
