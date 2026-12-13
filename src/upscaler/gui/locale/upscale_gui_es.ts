@@ -1963,7 +1963,11 @@ Puedes crear un perfil para definir la configuración de una ventana específica
 • NVIDIA Image Scaling — oversharpens and introduces ringing, not recommended
 • CRT — CRT emulation with barrel distortion, scanlines, and an aperture grille</source>
       <comment>Description of a setting (tooltip). Do not translate the filter names (Lanczos-2, FSR, NIS, CRT).</comment>
-      <translation type="unfinished" />
+      <translation>Se aplica después del escalado SRCNN para alcanzar el tamaño de salida objetivo (por ejemplo, 1440p → 4K).
+• Lanczos-2 — nítido, ideal para arte 2D y texto (recomendado)
+• AMD FSR 1.0 — rápido, ideal para 3D, pero puede introducir artefactos en los detalles finos
+• NVIDIA Image Scaling — aplica un enfoque excesivo e introduce anillos, no recomendado
+• CRT — emulación CRT con distorsión de barril, scanlines y rejilla de apertura</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="61" />
@@ -1978,7 +1982,10 @@ Puedes crear un perfil para definir la configuración de una ventana específica
 • Adaptive Lanczos — slower, best overall quality, handles extreme downscaling well
 • CRT — CRT emulation. Aliasing may appear when downscaling significantly.</source>
       <comment>Description of a setting (tooltip). Do not translate the filter names (Catmull-Rom, Adaptive Lanczos, CRT).</comment>
-      <translation type="unfinished" />
+      <translation>Se aplica después del escalado SRCNN para reducir la imagen al tamaño de salida objetivo (por ejemplo, 1440p → 1080p).
+• Catmull-Rom (bicúbica) — nítido y rápido, excelente equilibrio para la mayoría de los casos (recomendado)
+• Adaptive Lanczos — más lento, la mejor calidad general, maneja bien el submuestreo extremo
+• CRT — emulación CRT. El aliasing puede aparecer al submuestrear de forma significativa.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="80" />
@@ -2068,52 +2075,55 @@ Los radios más altos reducen el aliasing, pero aumentan la carga de la GPU.</tr
       <location filename="../sidebars/tabs/scaler.py" line="160" />
       <source>CRT options</source>
       <comment>Settings section</comment>
-      <translation type="unfinished" />
+      <translation>Opciones de CRT</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="163" />
       <source>Curvature</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Curvatura</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="171" />
       <source>How strongly the image bulges outward, mimicking the curved glass of a CRT tube.
 Lower values stay flat, while higher values curve like an arcade cabinet.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Qué tanto se abomba la imagen hacia afuera, imitando el vidrio curvo de un tubo CRT.
+Los valores más bajos mantienen la imagen plana, mientras que los más altos la curvan como una máquina arcade.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="178" />
       <source>Scanline weight</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Peso de scanlines</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="186" />
       <source>How dark the horizontal scanline gaps appear.
 Lower values add a subtle texture, while higher values produce heavy bands.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Qué tan oscuros se ven los espacios entre las scanlines horizontales.
+Los valores más bajos añaden una textura sutil, mientras que los más altos producen bandas gruesas.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="193" />
       <source>Scanline period</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Periodo de scanlines</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="201" />
       <source>How thick the scanlines appear.
 Lower values give fine lines, while higher values look coarser.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Qué tan gruesas se ven las scanlines.
+Los valores más bajos producen líneas finas, mientras que los más altos las vuelven más gruesas.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="208" />
       <source>Mask strength</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Intensidad de la máscara</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="216" />
@@ -2121,59 +2131,65 @@ Lower values give fine lines, while higher values look coarser.</source>
 Lower values are nearly imperceptible, while higher values make the color striping obvious.
 Only noticeable when scanlines are coarse enough (Scanline period) to show the pattern.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Qué tan visible es la rejilla de apertura RGB sobre las zonas más oscuras.
+Los valores más bajos son casi imperceptibles, mientras que los más altos hacen obvio el rayado de color.
+Solo se nota cuando las scanlines son lo bastante gruesas (Periodo de scanlines) para mostrar el patrón.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="224" />
       <source>Brightness boost</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Aumento de brillo</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="232" />
       <source>Compensates for the brightness lost to scanlines and the mask.
 Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Compensa el brillo perdido por las scanlines y la máscara.
+Los valores más bajos dejan la imagen más oscura, mientras que los más altos la vuelven a iluminar, aunque pueden recortar las luces altas.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="239" />
       <source>Scanline sharpness</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Nitidez de scanlines</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="247" />
       <source>How crisp the scanlines look.
 Lower values give a soft glow, while higher values tighten the beam into sharp lines.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Qué tan nítidas se ven las scanlines.
+Los valores más bajos producen un resplandor suave, mientras que los más altos estrechan el haz en líneas definidas.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="254" />
       <source>Corner size</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Tamaño de esquinas</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="262" />
       <source>How rounded the screen corners appear.
 Lower values keep the edges squared, while higher values make the rounding more visible.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Qué tan redondeadas se ven las esquinas de la pantalla.
+Los valores más bajos mantienen los bordes cuadrados, mientras que los más altos hacen el redondeo más visible.</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="269" />
       <source>Corner smoothness</source>
       <comment>Label of setting (must be short)</comment>
-      <translation type="unfinished" />
+      <translation>Suavidad de esquinas</translation>
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="277" />
       <source>How gradual the corner fade into the background is.
 Lower values soften the transition considerably, while higher values push it to a hard edge.</source>
       <comment>Description of a setting (tooltip)</comment>
-      <translation type="unfinished" />
+      <translation>Qué tan gradual es el desvanecimiento de la esquina hacia el fondo.
+Los valores más bajos suavizan considerablemente la transición, mientras que los más altos la llevan a un borde duro.</translation>
     </message>
   </context>
   <context>
