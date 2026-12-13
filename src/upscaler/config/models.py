@@ -35,6 +35,7 @@ UPSAMPLERS: Dict[str, str] = {
 DOWNSAMPLERS: Dict[str, str] = {
     "Catmull-Rom": "catmull",
     "Lanczos (adaptive)": "lanczos",
+    "CRT": "crt",
 }
 OUTPUT_GEOMETRIES = ("fit", "stretch", "cover")
 ZOOM_LEVELS = tuple(f"{level}%" for level in range(50, 801, 25))

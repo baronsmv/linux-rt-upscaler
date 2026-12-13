@@ -129,6 +129,8 @@ class Presenter:
             self._downsampler = CatmullRomScaler()
         elif config.downsampler == "lanczos":
             self._downsampler = LanczosScaler()
+        elif config.downsampler == "crt":
+            self._downsampler = CRTScaler()
         else:
             logger.warning(
                 "Downsampler '%s' not recognized. Falling back to default.",
@@ -229,6 +231,8 @@ class Presenter:
         if r_w == src.width and r_h == src.height:
             if self._upsampler.prefer_at_one_to_one:
                 scaler = self._upsampler
+            elif self._downsampler.prefer_at_one_to_one:
+                scaler = self._downsampler
             else:
                 scaler = self._copy
         elif r_w >= src.width or r_h >= src.height:
