@@ -27,6 +27,14 @@ class ScalingTab(SettingsTab):
         parent: Optional[QWidget] = None,
     ) -> None:
         self._profile_active = profile_active
+        super().__init__(
+            gui_config,
+            title=self.tr("Scaling", "Name of a settings tab"),
+            config=config,
+            baseline_config=baseline_config,
+            global_baseline=global_baseline,
+            parent=parent,
+        )
         self._mask_types: Dict[str, str] = {
             "grille": self.tr(
                 "Aperture grille", "Label of a mask type, must match with the tooltip."
@@ -38,14 +46,7 @@ class ScalingTab(SettingsTab):
                 "Shadow mask", "Label of a mask type, must match with the tooltip."
             ),
         }
-        super().__init__(
-            gui_config,
-            title=self.tr("Scaling", "Name of a settings tab"),
-            config=config,
-            baseline_config=baseline_config,
-            global_baseline=global_baseline,
-            parent=parent,
-        )
+        self._mask_labels = {v: k for k, v in self._mask_types.items()}
 
     def _build_content(self) -> None:
         # ---- Sampler Selection ----
@@ -204,7 +205,7 @@ class ScalingTab(SettingsTab):
                 100,
                 3000,
                 self._config.crt_corner_smooth,
-                self._on_crt_corner_smooth,
+                slot=self._on_crt_corner_smooth,
                 baseline=self.baseline_config.crt_corner_smooth,
                 field="crt_corner_smooth",
                 help=self.tr(
@@ -268,7 +269,7 @@ class ScalingTab(SettingsTab):
                 ),
                 field="crt_mask_type",
                 help=self.tr(
-                    "The phosphor pattern that produces the color stripes.\n"
+                    "The phosphor pattern that produces the color stripes:\n"
                     "• Aperture grille is sharp and studio-like\n"
                     "• Slot mask is staggered like a consumer TV\n"
                     "• Shadow mask uses a diagonal dot pattern like a PC monitor",
@@ -430,7 +431,7 @@ class ScalingTab(SettingsTab):
         self.config_changed.emit()
 
     def _on_crt_mask_type(self, text: str):
-        self._config.crt_mask_type = self._mask_types.get(text, "grille")
+        self._config.crt_mask_type = self._mask_labels.get(text, "grille")
         self.config_changed.emit()
 
     def _on_crt_mask_strength(self, value: float):
