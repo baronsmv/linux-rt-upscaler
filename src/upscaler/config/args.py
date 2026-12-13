@@ -318,13 +318,13 @@ Default: %(default)s.""",
         choices=UPSCALING_MODELS,
         default=DEFAULT_CONFIG.model,
         help="""Upscaling SRCNN model to use.
+Default: %(default)s.
+
 Models are ordered from lowest to highest quality. Later
 models are deeper and slower but produce better results.
 
 The value 'none' disables SRCNN processing and uses
 only the selected scaler (upsampler/downsampler).
-
-Default: %(default)s.
 
 """,
     )
@@ -348,14 +348,18 @@ screens (4k, 1440p) or low-resolution sources.""",
         help="""Spatial upscaler used when the output is larger than the
 input. Default: %(default)s.
 
-  lanczos  - Fixed Lanczos-2.
-             Sharp, best for 2D art and text (recommended).
-  fsr      - AMD FidelityFX Super Resolution 1.0.
-             Fast, best for 3D but may introduce artifacts
-             on fine details.
-  nis      - NVIDIA Image Scaling.
-             Oversharpens and introduces ringing,
-             not recommended.
+  lanczos - Fixed Lanczos-2.
+            Sharp, best for 2D art and text (recommended).
+  fsr     - AMD FidelityFX Super Resolution 1.0.
+            Fast, best for 3D but may introduce artifacts
+            on fine details.
+  nis     - NVIDIA Image Scaling.
+            Oversharpens and introduces ringing,
+            not recommended.
+  crt     - CRT emulation.
+            Includes barrel distortion, scan lines and an
+            aperture grille.
+            Tune with --crt-* options (see --help-all).
 
 """,
     )
@@ -367,12 +371,16 @@ input. Default: %(default)s.
         help="""Spatial downscaler used when the output is smaller than the
 input. Default: %(default)s.
 
-  catmull  - Catmull-Rom bicubic.
-             Sharp and fast, excellent tradeoff for most
-             cases (recommended).
-  lanczos  - Adaptive Lanczos (variable radius).
-             Slower, best overall quality, handles extreme
-             downscaling well.
+  catmull - Catmull-Rom bicubic.
+            Sharp and fast, excellent tradeoff for most
+            cases (recommended).
+  lanczos - Adaptive Lanczos (variable radius).
+            Slower, best overall quality, handles extreme
+            downscaling well.
+  crt     - CRT emulation, same as the upsampler option.
+            Aliasing may be visible at scale factors above
+            2.0 since its kernel is designed for upscaling
+            instead of downscaling.
 """,
     )
 
@@ -437,9 +445,9 @@ artifacts on high-contrast edges.
 
 When unset (default), the scaler automatically picks the
 optimal radius based on the scale factor:
-  Upscaling    - radius 2 (Lanczos2, fast and sharp).
-  Downscaling  - variable radius (up to 10), slightly
-                 slower but with better antialiasing.
+  Upscaling   - radius 2 (Lanczos2, fast and sharp).
+  Downscaling - variable radius (up to 10), slightly
+                slower but with better antialiasing.
 
 When set to a specific value (e.g., 2, 3, 4):
   - The adaptive Lanczos shader is always used.
@@ -448,9 +456,113 @@ When set to a specific value (e.g., 2, 3, 4):
   - Radii above 5 are expensive and usually unnecessary.
 
 Examples:
-  --kernel-radius 2  - force Lanczos2 (4-tap, fastest)
-  --kernel-radius 3  - force Lanczos3 (6-tap, sharper)
-  --kernel-radius 4  - force Lanczos4 (8-tap, even sharper)
+  --kernel-radius 2 - force Lanczos2 (4-tap, fastest)
+  --kernel-radius 3 - force Lanczos3 (6-tap, sharper)
+  --kernel-radius 4 - force Lanczos4 (8-tap, even sharper)
+""",
+    )
+
+    # ----------------------------------------------------------------------
+    # CRT Sampler Options
+    # ----------------------------------------------------------------------
+    crt_group = parser.add_argument_group("CRT SAMPLER OPTIONS")
+    crt_group.add_argument(
+        "--crt-curvature",
+        type=float,
+        default=DEFAULT_CONFIG.crt_curvature,
+        help="""Barrel distortion strength (0.0 - 1.0).
+Default: %(default)s.
+
+0.0 disables curvature. 0.2 is subtle, 0.3 mimics a
+typical CRT monitor, 0.7+ gives an extreme arcade
+fisheye look.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-scanline-weight",
+        type=float,
+        default=DEFAULT_CONFIG.crt_scanline_weight,
+        help="""Scanline darkness (0.0 - 0.5).
+Default: %(default)s.
+
+0.0 disables scan lines. 0.2 is subtle, 0.3 is classic,
+0.4+ produces heavy dark bands.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-scanline-period",
+        type=float,
+        default=DEFAULT_CONFIG.crt_scanline_period,
+        help="""Scanline spacing in output pixels (1.0 - 10.0).
+Default: %(default)s.
+
+3.0 gives classic CRT density (720 scan lines at 4K).
+2.0 gives finer lines (1080 at 4K). 5.0+ looks chunky.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-mask-strength",
+        type=float,
+        default=DEFAULT_CONFIG.crt_mask_strength,
+        help="""Aperture-grille dot-mask strength (0.0 - 0.3).
+Default: %(default)s.
+
+0.0 disables the mask. 0.1 is subtle, 0.2+ is clearly
+visible as RGB striping. Only noticeable when
+--crt-scanline-period is 2.0 or higher.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-brightness-boost",
+        type=float,
+        default=DEFAULT_CONFIG.crt_brightness_boost,
+        help="""Brightness compensation for scan line and mask darkening
+(1.0 - 1.6).
+Default: %(default)s.
+
+1.0 leaves the image dark. 1.3 balances the loss at
+default scanline settings. 1.5+ may clip highlights.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-scanline-sharpness",
+        type=float,
+        default=DEFAULT_CONFIG.crt_scanline_sharpness,
+        help="""Beam profile tightness (0.5 - 2.0).
+Default: %(default)s.
+
+0.5 gives a wide, soft beam. 2.0 gives a tight, crisp
+beam. Use with --crt-scanline-weight: sharpness shapes
+the beam, weight controls its darkness.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-corner-size",
+        type=float,
+        default=DEFAULT_CONFIG.crt_corner_size,
+        help="""Corner rounding radius (0.0 - 0.2).
+Default: %(default)s.
+
+0.0 keeps sharp corners. 0.03 matches a classic CRT.
+0.1+ becomes visibly exaggerated.
+
+""",
+    )
+    crt_group.add_argument(
+        "--crt-corner-smooth",
+        type=float,
+        default=DEFAULT_CONFIG.crt_corner_smooth,
+        help="""Corner transition sharpness (100 - 3000).
+Default: %(default)s.
+
+100 softens the corner fade. 1000 gives a defined edge.
+2000+ becomes a hard edge with light antialiasing.
 """,
     )
 
@@ -491,7 +603,8 @@ multi-monitor space), or monitor name/index
 (e.g., 'HDMI-1', 0).
 Default: %(default)s.
 
-Note: using 'all' requires a manual scale factor.
+Note: using 'all' requires a manual scale factor
+(see --scale-factor below).
 
 """,
     )
@@ -669,11 +782,10 @@ fog, or smooth backgrounds.
         type=float,
         default=DEFAULT_CONFIG.deband_strength,
         help="""Debanding intensity (0.0 - 1.0).
+Default: %(default)s.
 
 Low values (0.1 - 0.3) are sufficient for most content.
 Higher values risk softening fine details.
-
-Default: %(default)s.
 """,
     )
 
@@ -701,12 +813,11 @@ traditional unsharp masks.
         type=float,
         default=DEFAULT_CONFIG.cas_strength,
         help="""CAS sharpening amount (0.0 - 1.0).
+Default: %(default)s.
 
 Values between 0.2 and 0.5 provide a pleasant crispness
 without visible artifacts. Above 0.6, some ringing may
 become noticeable on high-contrast edges.
-
-Default: %(default)s.
 
 """,
     )
@@ -730,12 +841,11 @@ back onto the image.
         type=float,
         default=DEFAULT_CONFIG.bloom_strength,
         help="""Bloom intensity (0.0 - 1.0).
+Default: %(default)s.
 
 Subtle values (0.02 - 0.06) add a gentle, polished look.
 Strength above 0.1 may cause bright UI elements to halo
 noticeably.
-
-Default: %(default)s.
 
 """,
     )
@@ -744,13 +854,12 @@ Default: %(default)s.
         type=float,
         default=DEFAULT_CONFIG.bloom_threshold,
         help="""Brightness cutoff for bloom (0.0 - 1.0).
+Default: %(default)s.
 
 Only pixels whose blurred brightness exceeds this value
 will contribute. Lower thresholds (e.g., 0.7) include more
 of the scene; higher thresholds (0.9 - 0.95) restrict the
 glow to pure highlights like glowing embers or bright sky.
-
-Default: %(default)s.
 
 """,
     )
@@ -759,11 +868,10 @@ Default: %(default)s.
         type=int,
         default=DEFAULT_CONFIG.bloom_radius,
         help="""Blur radius in pixels for the bloom core (1 - 16).
+Default: %(default)s.
 
 Larger radii spread the glow further, creating a softer,
 more ethereal look. Smaller radii keep the effect tight.
-
-Default: %(default)s.
 
 """,
     )
@@ -786,11 +894,10 @@ screen and can simulate the look of a camera lens.
         type=float,
         default=DEFAULT_CONFIG.vignette_strength,
         help="""Intensity of edge darkening (0.0 - 1.0).
+Default: %(default)s.
 
 Moderate values (0.3 - 0.6) give a subtle framing effect
 without overwhelming the image.
-
-Default: %(default)s.
 
 """,
     )
@@ -799,13 +906,12 @@ Default: %(default)s.
         type=float,
         default=DEFAULT_CONFIG.vignette_radius,
         help="""Distance from center where darkening begins (0.0 - 2.0).
+Default: %(default)s.
 
 0.0 starts immediately, affecting most of the screen.
 Values around 0.7 - 0.8 keep the center bright and only
 darken the far edges. At 1.0+ the vignette is confined
 to extreme corners.
-
-Default: %(default)s.
 
 """,
     )
@@ -814,11 +920,10 @@ Default: %(default)s.
         type=float,
         default=DEFAULT_CONFIG.vignette_falloff,
         help="""Softness of the vignette transition (0.1 - 10.0).
+Default: %(default)s.
 
 Low values (1.0) create a gentle, wide-rolloff effect.
 Higher values (3.0 - 4.0) produce a sharp, distinct ring.
-
-Default: %(default)s.
 
 """,
     )
@@ -841,11 +946,10 @@ blend, mimicking the look of real film emulsion.
         type=float,
         default=DEFAULT_CONFIG.grain_strength,
         help="""Grain intensity (0.0 - 1.0).
+Default: %(default)s.
 
 Low values (0.1 - 0.2) mimic fine photochemical grain.
 Higher values (0.3+) give a more noticeable film look.
-
-Default: %(default)s.
 
 """,
     )
@@ -854,11 +958,10 @@ Default: %(default)s.
         type=float,
         default=DEFAULT_CONFIG.grain_size,
         help="""Apparent particle size of the grain (1.0 - 10.0).
+Default: %(default)s.
 
 Larger values (2.0+) produce more visible, clumpier grain
 typical of older film stocks.
-
-Default: %(default)s.
 
 """,
     )
@@ -1222,6 +1325,7 @@ Default: %(default)s (no warmup, all frames included).""",
         interval_group,
         window_detection_group,
         sampler_group,
+        crt_group,
         pre_processing_group,
         post_processing_group,
         additional_presentation_group,

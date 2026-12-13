@@ -216,6 +216,15 @@ _VALIDATORS: Dict[str, Tuple] = {
     "blur": (validate_number, 0, 2, False),
     "antiring_strength": (validate_number, 0, 1),
     "kernel_radius": (validate_number, 2, 10),
+    # CRT
+    "crt_curvature": (validate_number, 0.0, 1.0),
+    "crt_scanline_weight": (validate_number, 0.0, 0.5),
+    "crt_scanline_period": (validate_number, 1.0, 10.0),
+    "crt_mask_strength": (validate_number, 0.0, 0.3),
+    "crt_brightness_boost": (validate_number, 1.0, 1.6),
+    "crt_scanline_sharpness": (validate_number, 0.5, 2.0),
+    "crt_corner_size": (validate_number, 0.0, 0.2),
+    "crt_corner_smooth": (validate_number, 100.0, 3000.0),
     # Pre-processing
     "deband_strength": (validate_number, 0.0, 1.0),
     # Post-processing
