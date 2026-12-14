@@ -203,7 +203,7 @@ class Config:
     crt_scanline_period: float = 3.0
     crt_scanline_sharpness: float = 1.5
     crt_mask_type: str = "grille"
-    crt_mask_strength: float = 0.15
+    crt_mask_strength: float = 0.2
     crt_edge_falloff: float = 0.0
     crt_focus_falloff: float = 0.0
     crt_brightness_boost: float = 1.3
