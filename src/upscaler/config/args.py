@@ -474,9 +474,8 @@ Examples:
         help="""Barrel distortion strength (0.0 - 2.5).
 Default: %(default)s.
 
-0.0 disables curvature. 0.2 is subtle, 0.3 mimics a
-typical CRT monitor, 0.7+ gives an extreme arcade
-fisheye look.
+0.0 disables curvature. 0.2 is subtle, 0.3 mimics a typical
+CRT monitor, 0.7+ gives an extreme arcade fisheye look.
 
 """,
     )
@@ -535,8 +534,8 @@ Default: %(default)s.
 Default: %(default)s.
 
 0.5 gives a wide, soft beam. 2.0+ gives a tight, crisp
-beam. Use with --crt-scanline-weight: sharpness shapes
-the beam, weight controls its darkness.
+beam. Use with --crt-scanline-weight: sharpness shapes the
+beam, weight controls its darkness.
 
 """,
     )
@@ -578,8 +577,8 @@ visible as RGB striping. Only noticeable when
         help="""Screen edge brightness falloff (0.0 - 1.0).
 Default: %(default)s.
 
-Real CRT tubes dim toward the edges as the electron
-beam travels further from the gun.
+Real CRT tubes dim toward the edges as the electron beam
+travels further from the gun.
 
 """,
     )
@@ -590,8 +589,8 @@ beam travels further from the gun.
         help="""Beam focus variation toward the edges (0.0 - 1.0).
 Default: %(default)s.
 
-Softens the scanline beam near the corners, matching a
-real CRT where the beam defocuses slightly with distance.
+Softens the scanline beam near the corners, matching a real
+CRT where the beam defocuses slightly with distance.
 
 """,
     )
@@ -602,8 +601,8 @@ real CRT where the beam defocuses slightly with distance.
         help="""Brightness compensation for scanline darkening (1.0 - 2.0).
 Default: %(default)s.
 
-1.0 leaves the image dark. 1.3 balances the loss at
-default scanline settings. 1.5+ may clip highlights.
+1.0 leaves the image dark. 1.3 balances the loss at default
+scanline settings. 1.5+ may clip highlights.
 
 """,
     )
