@@ -197,8 +197,9 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
 
   // Phosphor mask
   if (maskStrength > 0.0) {
-    int warpedX = int(warpedUV.x * float(dstW));
-    accum *= dot_mask(warpedX, y, maskStrength, maskType);
+    int warpedX = int(warpedUV.x * float(srcWidth));
+    int warpedY = int(warpedUV.y * float(srcHeight));
+    accum *= dot_mask(warpedX, warpedY, maskStrength, maskType);
   }
 
   // Edge falloff
