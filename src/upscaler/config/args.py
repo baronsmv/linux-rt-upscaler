@@ -471,7 +471,7 @@ Examples:
         "--crt-curvature",
         type=float,
         default=DEFAULT_CONFIG.crt_curvature,
-        help="""Barrel distortion strength (0.0 - 1.0).
+        help="""Barrel distortion strength (0.0 - 2.5).
 Default: %(default)s.
 
 0.0 disables curvature. 0.2 is subtle, 0.3 mimics a
@@ -484,7 +484,7 @@ fisheye look.
         "--crt-corner-size",
         type=float,
         default=DEFAULT_CONFIG.crt_corner_size,
-        help="""Corner rounding radius (0.0 - 0.2).
+        help="""Corner rounding radius (0.0 - 0.5).
 Default: %(default)s.
 
 0.0 keeps sharp corners. 0.03 matches a classic CRT.
@@ -496,7 +496,7 @@ Default: %(default)s.
         "--crt-corner-smooth",
         type=int,
         default=DEFAULT_CONFIG.crt_corner_smooth,
-        help="""Corner transition sharpness (100 - 3000).
+        help="""Corner transition sharpness (50 - 5000).
 Default: %(default)s.
 
 100 softens the corner fade. 1000 gives a defined edge.
@@ -507,7 +507,7 @@ Default: %(default)s.
         "--crt-scanline-weight",
         type=float,
         default=DEFAULT_CONFIG.crt_scanline_weight,
-        help="""Scanline darkness (0.0 - 0.5).
+        help="""Scanline darkness (0.0 - 1.0).
 Default: %(default)s.
 
 0.0 disables scanlines. 0.2 is subtle, 0.3 is classic,
@@ -519,7 +519,7 @@ Default: %(default)s.
         "--crt-scanline-period",
         type=float,
         default=DEFAULT_CONFIG.crt_scanline_period,
-        help="""Scanline spacing in output pixels (1.0 - 10.0).
+        help="""Scanline spacing in output pixels (1.0 - 30.0).
 Default: %(default)s.
 
 3.0 gives classic CRT density (720 scanlines at 4K).
@@ -531,10 +531,10 @@ Default: %(default)s.
         "--crt-scanline-sharpness",
         type=float,
         default=DEFAULT_CONFIG.crt_scanline_sharpness,
-        help="""Beam profile tightness (0.5 - 2.0).
+        help="""Beam profile tightness (0.5 - 3.0).
 Default: %(default)s.
 
-0.5 gives a wide, soft beam. 2.0 gives a tight, crisp
+0.5 gives a wide, soft beam. 2.0+ gives a tight, crisp
 beam. Use with --crt-scanline-weight: sharpness shapes
 the beam, weight controls its darkness.
 
@@ -562,7 +562,7 @@ Only active when --crt-mask-strength is above 0.
         "--crt-mask-strength",
         type=float,
         default=DEFAULT_CONFIG.crt_mask_strength,
-        help="""Aperture-grille dot-mask strength (0.0 - 0.3).
+        help="""Aperture-grille dot-mask strength (0.0 - 0.6).
 Default: %(default)s.
 
 0.0 disables the mask. 0.1 is subtle, 0.2+ is clearly
@@ -575,7 +575,7 @@ visible as RGB striping. Only noticeable when
         "--crt-edge-falloff",
         type=float,
         default=DEFAULT_CONFIG.crt_edge_falloff,
-        help="""Screen edge brightness falloff (0.0 - 0.3).
+        help="""Screen edge brightness falloff (0.0 - 1.0).
 Default: %(default)s.
 
 Real CRT tubes dim toward the edges as the electron
@@ -587,7 +587,7 @@ beam travels further from the gun.
         "--crt-focus-falloff",
         type=float,
         default=DEFAULT_CONFIG.crt_focus_falloff,
-        help="""Beam focus variation toward the edges (0.0 - 0.5).
+        help="""Beam focus variation toward the edges (0.0 - 1.0).
 Default: %(default)s.
 
 Softens the scanline beam near the corners, matching a
@@ -600,7 +600,7 @@ real CRT where the beam defocuses slightly with distance.
         type=float,
         default=DEFAULT_CONFIG.crt_brightness_boost,
         help="""Brightness compensation for scanline and mask darkening
-(1.0 - 1.6).
+(1.0 - 2.0).
 Default: %(default)s.
 
 1.0 leaves the image dark. 1.3 balances the loss at
@@ -612,7 +612,7 @@ default scanline settings. 1.5+ may clip highlights.
         "--crt-halation-strength",
         type=float,
         default=DEFAULT_CONFIG.crt_halation_strength,
-        help="""Halation strength (0.0 - 0.5).
+        help="""Halation strength (0.0 - 1.0).
 Default: %(default)s.
 
 Simulates the glow of bright phosphors bleeding into the

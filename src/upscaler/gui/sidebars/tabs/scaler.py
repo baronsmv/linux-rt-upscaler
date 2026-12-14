@@ -173,7 +173,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Curvature", "Label of setting (must be short)"),
                 0,
-                100,
+                250,
                 round(self._config.crt_curvature * 100),
                 scale_factor=100,
                 float_slot=self._on_crt_curvature,
@@ -188,7 +188,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Corner size", "Label of setting (must be short)"),
                 0,
-                200,
+                500,
                 round(self._config.crt_corner_size * 1000),
                 scale_factor=1000,
                 float_slot=self._on_crt_corner_size,
@@ -202,8 +202,8 @@ class ScalingTab(SettingsTab):
             ),
             self._add_slider(
                 self.tr("Corner smoothness", "Label of setting (must be short)"),
-                100,
-                3000,
+                50,
+                5000,
                 self._config.crt_corner_smooth,
                 slot=self._on_crt_corner_smooth,
                 baseline=self.baseline_config.crt_corner_smooth,
@@ -217,7 +217,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Scanline weight", "Label of setting (must be short)"),
                 0,
-                50,
+                100,
                 round(self._config.crt_scanline_weight * 100),
                 scale_factor=100,
                 float_slot=self._on_crt_scanline_weight,
@@ -232,7 +232,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Scanline period", "Label of setting (must be short)"),
                 10,
-                100,
+                300,
                 round(self._config.crt_scanline_period * 10),
                 scale_factor=10,
                 float_slot=self._on_crt_scanline_period,
@@ -247,7 +247,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Scanline sharpness", "Label of setting (must be short)"),
                 50,
-                200,
+                300,
                 round(self._config.crt_scanline_sharpness * 100),
                 scale_factor=100,
                 float_slot=self._on_crt_scanline_sharpness,
@@ -279,7 +279,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Mask strength", "Label of setting (must be short)"),
                 0,
-                30,
+                60,
                 round(self._config.crt_mask_strength * 100),
                 scale_factor=100,
                 float_slot=self._on_crt_mask_strength,
@@ -294,7 +294,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Edge falloff", "Label of setting (must be short)"),
                 0,
-                30,
+                100,
                 round(self._config.crt_edge_falloff * 100),
                 scale_factor=100,
                 float_slot=self._on_crt_edge_falloff,
@@ -309,7 +309,7 @@ class ScalingTab(SettingsTab):
             self._add_slider(
                 self.tr("Focus falloff", "Label of setting (must be short)"),
                 0,
-                50,
+                100,
                 round(self._config.crt_focus_falloff * 100),
                 scale_factor=100,
                 float_slot=self._on_crt_focus_falloff,
@@ -322,9 +322,24 @@ class ScalingTab(SettingsTab):
                 ),
             ),
             self._add_slider(
+                self.tr("Brightness boost", "Label of setting (must be short)"),
+                100,
+                200,
+                round(self._config.crt_brightness_boost * 100),
+                scale_factor=100,
+                float_slot=self._on_crt_brightness_boost,
+                baseline=self.baseline_config.crt_brightness_boost,
+                field="crt_brightness_boost",
+                help=self.tr(
+                    "Compensates for the brightness lost to scanlines and the mask.\n"
+                    "Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.",
+                    "Description of a setting (tooltip)",
+                ),
+            ),
+            self._add_slider(
                 self.tr("Halation strength", "Label of setting (must be short)"),
                 0,
-                50,
+                100,
                 round(self._config.crt_halation_strength * 100),
                 scale_factor=100,
                 float_slot=self._on_crt_halation_strength,
@@ -348,21 +363,6 @@ class ScalingTab(SettingsTab):
                 help=self.tr(
                     "How bright a pixel must be before halation kicks in.\n"
                     "Lower values let dimmer content glow, while higher values restrict the effect to bright highlights and text.",
-                    "Description of a setting (tooltip)",
-                ),
-            ),
-            self._add_slider(
-                self.tr("Brightness boost", "Label of setting (must be short)"),
-                100,
-                160,
-                round(self._config.crt_brightness_boost * 100),
-                scale_factor=100,
-                float_slot=self._on_crt_brightness_boost,
-                baseline=self.baseline_config.crt_brightness_boost,
-                field="crt_brightness_boost",
-                help=self.tr(
-                    "Compensates for the brightness lost to scanlines and the mask.\n"
-                    "Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.",
                     "Description of a setting (tooltip)",
                 ),
             ),
