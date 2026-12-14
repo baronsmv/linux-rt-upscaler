@@ -229,8 +229,8 @@ matching a profile. Can be combined with --follow-focus.""",
         "--target-title-regex",
         type=str,
         default=DEFAULT_CONFIG.target_title_regex,
-        help="""Target a window whose title matches this regular"
-expression (case-insensitive).""",
+        help="""Target a window whose title matches this regular expression
+(case-insensitive).""",
     )
 
     # ----------------------------------------------------------------------
@@ -599,8 +599,7 @@ real CRT where the beam defocuses slightly with distance.
         "--crt-brightness-boost",
         type=float,
         default=DEFAULT_CONFIG.crt_brightness_boost,
-        help="""Brightness compensation for scanline and mask darkening
-(1.0 - 2.0).
+        help="""Brightness compensation for scanline darkening (1.0 - 2.0).
 Default: %(default)s.
 
 1.0 leaves the image dark. 1.3 balances the loss at
@@ -731,7 +730,7 @@ Modes:
         type=int,
         default=DEFAULT_CONFIG.cursor_size,
         metavar="PX",
-        help="""Cursor size in screen pixels (e.g. 24, 32, 48).
+        help="""Custom cursor size in screen pixels (e.g. 24, 32, 48).
 Omit to match the system cursor size (usually 24).""",
     )
 
