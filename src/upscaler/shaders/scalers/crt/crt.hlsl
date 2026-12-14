@@ -1,8 +1,8 @@
 // ============================================================================
 //  CRT Scaler
 //  ----------
-//  Barrel distortion + scanlines + aperture-grille mask + halation,
-//  with Lanczos-2 resampling through warped coordinates.
+//  Barrel distortion + scanlines + phosphor mask + halation,
+//  with anti-ringing Lanczos-2 resampling through warped coordinates.
 //
 //  Adapted (mostly simplified) from:
 //  - CRT-interlaced (cgwg, Themaister, DOLLS):
@@ -176,30 +176,53 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
   wx /= dot(wx, 1.0);
   wy /= dot(wy, 1.0);
 
-  // Sample 4x4, clamped at the source edges
+  // Sample 4x4 with anti-ringing
   float3 accum = 0.0;
+  float3 vmin = float3(1e6, 1e6, 1e6);
+  float3 vmax = float3(-1e6, -1e6, -1e6);
   [unroll] for (int j = 0; j < 4; j++) {
     [unroll] for (int i = 0; i < 4; i++) {
       int2 sc = clamp(p0 + int2(i - 1, j - 1), int2(0, 0),
                       int2(srcWidth - 1, srcHeight - 1));
-      accum += InputTex.Load(int3(sc, 0)).rgb * (wx[i] * wy[j]);
+      float3 sample_val = InputTex.Load(int3(sc, 0)).rgb;
+      accum += sample_val * (wx[i] * wy[j]);
+      vmin = min(vmin, sample_val);
+      vmax = max(vmax, sample_val);
     }
   }
+  accum = clamp(accum, vmin, vmax);
   float3 baseColor = accum;
+
+  // Precomputation for mask and halation
+  float strideX = float(srcWidth) / float(dstW);
+  float strideY = float(srcHeight) / float(dstH);
+  float phaseX = warpedUV.x * float(srcWidth);
+  float phaseY = warpedUV.y * float(srcHeight);
 
   // Scanlines
   float scanlineCount = float(dstH) / max(scanlinePeriod, 1.0);
   float virtualRow = warpedUV.y * scanlineCount;
   float effectiveSharpness =
       scanlineSharpness * (1.0 - focusFalloff * (1.0 - cornerFactor));
-  float scanMod = beam_profile(frac(virtualRow), effectiveSharpness);
+  float subStride = 1.0 / (3.0 * max(scanlinePeriod, 1.0));
+  float scanMod =
+      (beam_profile(frac(virtualRow - subStride), effectiveSharpness) +
+       beam_profile(frac(virtualRow), effectiveSharpness) +
+       beam_profile(frac(virtualRow + subStride), effectiveSharpness)) /
+      3.0;
   accum *= lerp(1.0 - scanlineWeight, 1.0, scanMod);
 
   // Phosphor mask
   if (maskStrength > 0.0) {
-    int warpedX = int(warpedUV.x * float(srcWidth));
-    int warpedY = int(warpedUV.y * float(srcHeight));
-    accum *= dot_mask(warpedX, warpedY, maskStrength, maskType);
+    float3 mask_acc = float3(0.0, 0.0, 0.0);
+    [unroll] for (int sy = 0; sy < 3; sy++) {
+      [unroll] for (int sx = 0; sx < 3; sx++) {
+        int mx = max(0, int(phaseX + (sx - 1) / 3.0 * strideX));
+        int my = max(0, int(phaseY + (sy - 1) / 3.0 * strideY));
+        mask_acc += dot_mask(mx, my, maskStrength, maskType);
+      }
+    }
+    accum *= mask_acc * (1.0 / 9.0);
   }
 
   // Edge falloff
@@ -212,7 +235,24 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
     float lum = dot(baseColor, float3(0.2126, 0.7152, 0.0722));
     float glow = saturate((lum - halationThreshold) /
                           max(1.0 - halationThreshold, 1e-4));
+
+    // Vertical
     accum += baseColor * (1.0 - scanMod) * glow * halationStrength;
+
+    // Horizontal
+    int warpY = clamp(int(phaseY), 0, srcHeight - 1);
+    int leftX = max(0, int(phaseX - strideX));
+    int rightX = min(srcWidth - 1, int(phaseX + strideX));
+    float3 leftBase = InputTex.Load(int3(leftX, warpY, 0)).rgb;
+    float3 rightBase = InputTex.Load(int3(rightX, warpY, 0)).rgb;
+    float leftLum = dot(leftBase, float3(0.2126, 0.7152, 0.0722));
+    float rightLum = dot(rightBase, float3(0.2126, 0.7152, 0.0722));
+    float leftGlow = saturate((leftLum - halationThreshold) /
+                              max(1.0 - halationThreshold, 1e-4));
+    float rightGlow = saturate((rightLum - halationThreshold) /
+                               max(1.0 - halationThreshold, 1e-4));
+    accum +=
+        (leftBase * leftGlow + rightBase * rightGlow) * 0.1 * halationStrength;
   }
 
   // Brightness compensation
