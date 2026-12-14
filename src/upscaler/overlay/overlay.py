@@ -505,6 +505,18 @@ class OverlayWindow(QMainWindow):
         """Set the logical content size for the window."""
         self._mapper.set_content_dimensions(w, h)
 
+    @Slot(bool, float, float, float)
+    def update_crt_params(
+        self, active: bool, curvature: float, corner_size: float, corner_smooth: float
+    ) -> None:
+        """Receive the pipeline's CRT state for click-to-pixel mapping."""
+        self._mapper.set_crt_params(
+            active=active,
+            curvature=curvature,
+            corner_size=corner_size,
+            corner_smooth=corner_smooth,
+        )
+
     # ----------------------------------------------------------------------
     # Mouse event forwarding
     # ----------------------------------------------------------------------

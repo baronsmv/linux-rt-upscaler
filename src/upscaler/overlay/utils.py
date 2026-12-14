@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import Tuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from PySide6.QtCore import QSize
@@ -20,3 +20,20 @@ def is_valid_overlay_size(size: QSize) -> bool:
     if size.width() > 16384 or size.height() > 16384:
         return False
     return True
+
+
+def barrel_distort(
+    uv_x: float, uv_y: float, k: float, aspect: float
+) -> Tuple[float, float]:
+    """Mirror of the CRT shader's barrel distortion."""
+    if k <= 0.0:
+        return uv_x, uv_y
+    cx = uv_x - 0.5
+    cy = uv_y - 0.5
+    cx *= aspect
+    r2 = cx * cx + cy * cy
+    factor = 1.0 + k * 0.35 * r2
+    cx *= factor
+    cy *= factor
+    cx /= aspect
+    return cx + 0.5, cy + 0.5

@@ -1,5 +1,7 @@
 from typing import List, Tuple
 
+from .utils import barrel_distort
+
 
 class CoordinateMapper:
     """
@@ -42,6 +44,12 @@ class CoordinateMapper:
         # Actual target window size (for clamping)
         self.client_width: int = 0
         self.client_height: int = 0
+
+        # CRT warp state
+        self.crt_active: bool = False
+        self.crt_curvature: float = 0.0
+        self.crt_corner_size: float = 0.0
+        self.crt_corner_smooth: float = 1000.0
 
     def set_scaling_rect(self, rect: List[int]) -> None:
         """
@@ -98,6 +106,41 @@ class CoordinateMapper:
         self.client_width = width
         self.client_height = height
 
+    def set_crt_params(
+        self,
+        active: bool,
+        curvature: float,
+        corner_size: float,
+        corner_smooth: float,
+    ) -> None:
+        """Set CRT warp parameters.
+
+        When ``active`` is False the mapper uses linear mapping regardless of
+        the other parameters, matching what the shader does when CRT isn't
+        the active scaler.
+        """
+        self.crt_active = active
+        self.crt_curvature = curvature
+        self.crt_corner_size = corner_size
+        self.crt_corner_smooth = corner_smooth
+
+    def _corner_fade_alpha(self, uv_x: float, uv_y: float, aspect: float) -> float:
+        """Mirror of the CRT shader's corner fade factor."""
+        if self.crt_corner_size <= 0.0:
+            return 1.0
+        ex = min(uv_x, 1.0 - uv_x)
+        ey = min(uv_y, 1.0 - uv_y)
+        if aspect >= 1.0:
+            ey /= aspect
+        else:
+            ex *= aspect
+        cs = self.crt_corner_size
+        dx = cs - min(ex, cs)
+        dy = cs - min(ey, cs)
+        corner_dist = (dx * dx + dy * dy) ** 0.5
+        cval = (cs - corner_dist) * self.crt_corner_smooth
+        return max(0.0, min(1.0, cval))
+
     def map(self, screen_x: int, screen_y: int) -> Tuple[int, int, bool]:
         """
         Transform overlay screen coordinates to target window coordinates.
@@ -132,12 +175,25 @@ class CoordinateMapper:
             return 0, 0, False
 
         # Normalize within scaling rect (0..1)
-        norm_x = (screen_x - rx) / rw
-        norm_y = (screen_y - ry) / rh
+        local_x = (screen_x - rx) / rw
+        local_y = (screen_y - ry) / rh
+
+        # Apply CRT warp if active
+        if self.crt_active:
+            aspect = rw / rh
+            local_x, local_y = barrel_distort(
+                local_x, local_y, self.crt_curvature, aspect
+            )
+            # Bezel: warped UV out of [0,1] means there's no content there
+            if local_x < 0.0 or local_x > 1.0 or local_y < 0.0 or local_y > 1.0:
+                return 0, 0, False
+            # Corner fade: treat as outside content
+            if self._corner_fade_alpha(local_x, local_y, aspect) < 0.5:
+                return 0, 0, False
 
         # Map to content coordinates
-        content_x = int(norm_x * self.content_width)
-        content_y = int(norm_y * self.content_height)
+        content_x = int(local_x * self.content_width)
+        content_y = int(local_y * self.content_height)
 
         # Clamp to content bounds (should not be necessary, but safe)
         content_x = max(0, min(content_x, self.content_width - 1))

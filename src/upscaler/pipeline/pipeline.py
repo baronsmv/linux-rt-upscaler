@@ -74,6 +74,7 @@ class Pipeline(QObject):
 
     # Signals (emitted from pipeline thread, automatically queued to main thread)
     overlay_content_updated = Signal(int, int)
+    overlay_crt_state_changed = Signal(bool, float, float, float)
     daemon_scan_start = Signal()
     daemon_target_acquired = Signal()
     finished = Signal()
@@ -181,6 +182,7 @@ class Pipeline(QObject):
         )
         self._last_present_state_hash: Optional[int] = None
         self._presenter_params_stale = True
+        self._last_crt_state: Optional[Tuple[bool, float, float, float]] = None
 
         # Upscaler manager: full-frame or tile processing
         self.upscaler_mgr: Optional[UpscalerLike] = None
@@ -397,6 +399,18 @@ class Pipeline(QObject):
         self.overlay.update_config.emit(new_config)
         self.presenter.update_config(new_config)
 
+    def _check_crt_state(self) -> None:
+        """Emit overlay_crt_state_changed if the shader's CRT state changed."""
+        state = (
+            self.presenter.last_scaler_is_crt,
+            self.config.crt_curvature,
+            self.config.crt_corner_size,
+            self.config.crt_corner_smooth,
+        )
+        if state != self._last_crt_state:
+            self._last_crt_state = state
+            self.overlay_crt_state_changed.emit(*state)
+
     # ----------------------------------------------------------------------
     # Core frame processing
     # ----------------------------------------------------------------------
@@ -495,6 +509,7 @@ class Pipeline(QObject):
                     -1,
                 )
             )
+            self._check_crt_state()
             return
 
         # OSD changed, while source didn't
@@ -527,6 +542,7 @@ class Pipeline(QObject):
                     -1,
                 )
             )
+            self._check_crt_state()
             return
 
         # Full render (fall-through)
@@ -625,6 +641,7 @@ class Pipeline(QObject):
                 -1,
             )
         )
+        self._check_crt_state()
 
     # ----------------------------------------------------------------------
     # Window change / resize handling
@@ -892,6 +909,19 @@ class Pipeline(QObject):
                 round(c.blur, 6),
                 round(c.antiring_strength, 6),
                 c.tight_antiring,
+                c.crt_curvature,
+                c.crt_corner_size,
+                c.crt_corner_smooth,
+                c.crt_scanline_weight,
+                c.crt_scanline_period,
+                c.crt_scanline_sharpness,
+                c.crt_mask_strength,
+                c.crt_mask_type,
+                c.crt_edge_falloff,
+                c.crt_focus_falloff,
+                c.crt_brightness_boost,
+                c.crt_halation_strength,
+                c.crt_halation_threshold,
                 c.cas_enabled,
                 c.bloom_enabled,
                 c.vignette_enabled,

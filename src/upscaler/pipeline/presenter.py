@@ -148,6 +148,8 @@ class Presenter:
             sampler.set_target_texture(self.screen_tex)
             sampler.configure(self.config)
 
+        self._last_scaler_was_crt: bool = False
+
         # --- Post-processing passes (only created if config enables them) ------
         # Debanding
         self._deband: Optional[Deband] = None
@@ -351,6 +353,11 @@ class Presenter:
         # Reset cached compute pipelines that reference the old screen texture
         self.osd.clear_compute_cache()
 
+    @property
+    def last_scaler_is_crt(self) -> bool:
+        """True if the most recent present() dispatched through CRTScaler."""
+        return self._last_scaler_was_crt
+
     def get_scaling_rect(self, scale_factor: Optional[float]) -> List[float]:
         """
         Return the rectangle (in overlay widget coordinates) where content is
@@ -452,6 +459,8 @@ class Presenter:
         r_w: int,
         r_h: int,
     ) -> None:
+        self._last_scaler_was_crt = isinstance(scaler, CRTScaler)
+
         # Remember whether the output is linear
         self._needs_delinearize = scaler.linear_output
 

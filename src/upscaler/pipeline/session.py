@@ -131,6 +131,7 @@ def create_pipeline_session(
     pipeline.start()
     overlay.resized.connect(pipeline.request_overlay_resize)
     pipeline.overlay_content_updated.connect(overlay.update_content_dims)
+    pipeline.overlay_crt_state_changed.connect(overlay.update_crt_params)
     pipeline.update_content_dimensions()
 
     # ---- Focus monitor ---------------------------------------------------
