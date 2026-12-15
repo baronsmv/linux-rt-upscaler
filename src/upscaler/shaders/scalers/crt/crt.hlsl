@@ -196,6 +196,16 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
   // Precomputation for mask and halation
   float strideX = float(srcWidth) / float(dstW);
   float strideY = float(srcHeight) / float(dstH);
+  if (curvature > 0.0) {
+    float invDstW = 1.0 / float(dstW);
+    float invDstH = 1.0 / float(dstH);
+    float2 wpX =
+        barrel_distort(localUV + float2(invDstW, 0.0), curvature, aspect);
+    float2 wpY =
+        barrel_distort(localUV + float2(0.0, invDstH), curvature, aspect);
+    strideX = abs(wpX.x - warpedUV.x) * float(srcWidth);
+    strideY = abs(wpY.y - warpedUV.y) * float(srcHeight);
+  }
   float phaseX = warpedUV.x * float(srcWidth);
   float phaseY = warpedUV.y * float(srcHeight);
 
@@ -215,14 +225,16 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
   // Phosphor mask
   if (maskStrength > 0.0) {
     float3 mask_acc = float3(0.0, 0.0, 0.0);
-    [unroll] for (int sy = 0; sy < 3; sy++) {
-      [unroll] for (int sx = 0; sx < 3; sx++) {
-        int mx = max(0, int(phaseX + (sx - 1) / 3.0 * strideX));
-        int my = max(0, int(phaseY + (sy - 1) / 3.0 * strideY));
+    [unroll] for (int sy = 0; sy < 4; sy++) {
+      [unroll] for (int sx = 0; sx < 4; sx++) {
+        float ox = (sx - 1.5) * (1.0 / 3.0) * strideX;
+        float oy = (sy - 1.5) * (1.0 / 3.0) * strideY;
+        int mx = max(0, int(phaseX + ox));
+        int my = max(0, int(phaseY + oy));
         mask_acc += dot_mask(mx, my, maskStrength, maskType);
       }
     }
-    accum *= mask_acc * (1.0 / 9.0);
+    accum *= mask_acc * (1.0 / 16.0);
   }
 
   // Edge falloff
