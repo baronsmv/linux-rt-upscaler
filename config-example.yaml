@@ -96,12 +96,14 @@ double_upscale: false
 #   - lanczos : Fixed Lanczos-2 (hardware gather, linear-light). Best for 2D art.
 #   - fsr     : AMD FidelityFX Super Resolution 1.0 (edge-adaptive, linear-light).
 #   - nis     : NVIDIA Image Scaling (directional sharpening, sRGB). May oversharpen.
+#   - crt     : CRT emulation (Lanczos-2 with CRT effects).
 # Default: lanczos
 upsampler: lanczos
 
 # Spatial downsampler used when the output is smaller than the input.
 #  - catmull : Catmull-Rom bicubic (9-tap, linear-light). Sharper & faster for mild downscales.
 #  - lanczos : Adaptive Lanczos (variable radius, linear-light). High quality for any ratio.
+#   - crt    : CRT emulation (Lanczos-2 with CRT effects).
 # Default: catmull
 downsampler: catmull
 
@@ -135,6 +137,87 @@ tight_antiring: true
 #   - 4+   : higher quality but significantly heavier.
 # Default: null (automatic)
 kernel_radius: null
+
+# ------------------------------------------------------------------------------
+# CRT Options
+# ------------------------------------------------------------------------------
+# All options below are only applied when "crt" is the active upsampler or
+# downsampler.
+
+# Barrel distortion strength (0.0 - 2.5).
+#   0.0 = flat screen, 0.3 = typical CRT, 0.7+ = arcade fisheye.
+# Default: 0.3
+crt_curvature: 0.3
+
+# Scanline darkness (0.0 - 1.0).
+#   0.0 = no scanlines, 0.2 = subtle, 0.3 = classic, 0.4 = visible,
+#   1.0 = fully black gaps.
+# Default: 0.4
+crt_scanline_weight: 0.4
+
+# Scanline spacing in output pixels (1.0 - 30.0).
+#   3.0 = classic CRT density at 4K (720 scanlines), 2.0 = finer lines.
+# Default: 3.0
+crt_scanline_period: 3.0
+
+# Beam profile tightness (0.5 - 3.0).
+#   0.5 = wide, soft beam, 2.0+ = tight, crisp beam.
+# Default: 1.5
+crt_scanline_sharpness: 1.5
+
+# Phosphor mask family.
+#   - "grille" : Aperture grille (Trinitron): vertical RGB stripes, 3-px period.
+#   - "slot"   : Slot mask (consumer TV): 6-px period, staggered per row.
+#   - "shadow" : Shadow mask (PC monitor): 3-px period, diagonal dot pattern.
+# Default: grille
+crt_mask_type: grille
+
+# Phosphor mask strength (0.0 - 0.6).
+#   0.0 = no mask, 0.15 = subtle, 0.2 = visible, 0.4+ = strong RGB striping.
+# Only noticeable when scanline_period is >= 2.0.
+# Default: 0.15
+crt_mask_strength: 0.15
+
+# Screen-edge brightness falloff (0.0 - 1.0).
+# Mimics the darker edges of a real CRT tube as the beam travels further
+# from the electron gun.
+#   0.0 = even brightness, 0.3 = subtle edge darkening.
+# Default: 0.0
+crt_edge_falloff: 0.0
+
+# Beam focus softening toward the edges (0.0 - 1.0).
+# Widens scanlines and softens the mask near the corners, mimicking beam
+# defocus at the edges of a real tube.
+# Default: 0.0
+crt_focus_falloff: 0.0
+
+# Halation strength (0.0 - 1.0).
+# Bright phosphors bleed into the dark gaps between scanlines and into
+# neighboring pixels, mimicking the glow of a real CRT. 0.0 disables it.
+#   0.3 = subtle glow around bright text and highlights.
+# Default: 0.0
+crt_halation_strength: 0.0
+
+# Brightness threshold for halation (0.0 - 1.0).
+# Lower = more content glows, higher = only the brightest highlights.
+# Only used when crt_halation_strength > 0.
+# Default: 0.7
+crt_halation_threshold: 0.7
+
+# Corner rounding radius in warped UV (0.0 - 0.5).
+#   0.0 = sharp corners, 0.03 = classic CRT, 0.1+ = exaggerated.
+# Default: 0.03
+crt_corner_size: 0.03
+
+# Corner transition sharpness (50 - 5000).
+#   Lower = soft fade into the background, higher = hard edge.
+# Default: 1000
+crt_corner_smooth: 1000
+
+# Brightness compensation for scanline and mask darkening (1.0 - 2.0).
+#   1.0 = no compensation, 1.3 = balanced, 1.5+ = may clip highlights.
+# Default: 1.3
+crt_brightness_boost: 1.3
 
 # ------------------------------------------------------------------------------
 # GPU Device
