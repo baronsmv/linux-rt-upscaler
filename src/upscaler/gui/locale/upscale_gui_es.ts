@@ -1200,31 +1200,31 @@ Desactiva esta opción para seleccionar manualmente una ventana de la cuadrícul
     <name>OSD messages</name>
     <message>
       <location filename="../../pipeline/controller.py" line="294" />
-      <location filename="../../pipeline/pipeline.py" line="152" />
+      <location filename="../../pipeline/pipeline.py" line="153" />
       <source>Model: {0}</source>
       <translation>Modelo: {0}</translation>
     </message>
     <message>
       <location filename="../../pipeline/controller.py" line="191" />
-      <location filename="../../pipeline/pipeline.py" line="156" />
+      <location filename="../../pipeline/pipeline.py" line="157" />
       <source>Geometry: {0}</source>
       <translation>Geometría: {0}</translation>
     </message>
     <message>
       <location filename="../../pipeline/controller.py" line="323" />
-      <location filename="../../pipeline/pipeline.py" line="160" />
+      <location filename="../../pipeline/pipeline.py" line="161" />
       <source>Zoom: {0}</source>
       <translation>Zoom: {0}</translation>
     </message>
     <message>
       <location filename="../../pipeline/controller.py" line="218" />
-      <location filename="../../pipeline/pipeline.py" line="164" />
+      <location filename="../../pipeline/pipeline.py" line="165" />
       <source>View restored</source>
       <translation>Vista restaurada</translation>
     </message>
     <message>
       <location filename="../../pipeline/controller.py" line="423" />
-      <location filename="../../pipeline/pipeline.py" line="165" />
+      <location filename="../../pipeline/pipeline.py" line="166" />
       <source>Screenshot saved</source>
       <translation>Captura guardada</translation>
     </message>
@@ -1232,7 +1232,7 @@ Desactiva esta opción para seleccionar manualmente una ventana de la cuadrícul
       <location filename="../../pipeline/controller.py" line="463" />
       <location filename="../../pipeline/controller.py" line="437" />
       <location filename="../../pipeline/controller.py" line="425" />
-      <location filename="../../pipeline/pipeline.py" line="166" />
+      <location filename="../../pipeline/pipeline.py" line="167" />
       <source>Screenshot failed</source>
       <translation>Captura fallida</translation>
     </message>
@@ -2243,12 +2243,26 @@ Los valores más bajos las mantienen nítidas en todas partes, mientras que los 
     </message>
     <message>
       <location filename="../sidebars/tabs/scaler.py" line="325" />
+      <source>Brightness boost</source>
+      <comment>Label of setting (must be short)</comment>
+      <translation>Aumento de brillo</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="333" />
+      <source>Compensates for the brightness lost to scanlines and the mask.
+Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
+      <comment>Description of a setting (tooltip)</comment>
+      <translation>Compensa el brillo perdido por las scanlines y la máscara.
+Los valores más bajos dejan la imagen más oscura, mientras que los más altos la vuelven a iluminar, aunque pueden recortar las luces altas.</translation>
+    </message>
+    <message>
+      <location filename="../sidebars/tabs/scaler.py" line="340" />
       <source>Halation strength</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Intensidad de halación</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="333" />
+      <location filename="../sidebars/tabs/scaler.py" line="348" />
       <source>How much bright phosphors bleed into the dark gaps between scanlines.
 Lower values keep the gaps distinct, while higher values fill them where the content is bright, mimicking the glow of a real CRT.</source>
       <comment>Description of a setting (tooltip)</comment>
@@ -2256,32 +2270,18 @@ Lower values keep the gaps distinct, while higher values fill them where the con
 Los valores más bajos mantienen los espacios definidos, mientras que los más altos los rellenan donde el contenido es brillante, imitando el resplandor de un CRT real.</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="340" />
+      <location filename="../sidebars/tabs/scaler.py" line="355" />
       <source>Halation threshold</source>
       <comment>Label of setting (must be short)</comment>
       <translation>Umbral de halación</translation>
     </message>
     <message>
-      <location filename="../sidebars/tabs/scaler.py" line="348" />
+      <location filename="../sidebars/tabs/scaler.py" line="363" />
       <source>How bright a pixel must be before halation kicks in.
 Lower values let dimmer content glow, while higher values restrict the effect to bright highlights and text.</source>
       <comment>Description of a setting (tooltip)</comment>
       <translation>Qué tan brillante debe ser un píxel para que se active la halación.
 Los valores más bajos permiten que el contenido tenue brille, mientras que los más altos restringen el efecto a las luces más brillantes y al texto.</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="355" />
-      <source>Brightness boost</source>
-      <comment>Label of setting (must be short)</comment>
-      <translation>Aumento de brillo</translation>
-    </message>
-    <message>
-      <location filename="../sidebars/tabs/scaler.py" line="363" />
-      <source>Compensates for the brightness lost to scanlines and the mask.
-Lower values leave the image darker, while higher values brighten it back up, though they may clip highlights.</source>
-      <comment>Description of a setting (tooltip)</comment>
-      <translation>Compensa el brillo perdido por las scanlines y la máscara.
-Los valores más bajos dejan la imagen más oscura, mientras que los más altos la vuelven a iluminar, aunque pueden recortar las luces altas.</translation>
     </message>
   </context>
   <context>
