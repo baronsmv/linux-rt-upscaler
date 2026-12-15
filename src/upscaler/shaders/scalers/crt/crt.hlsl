@@ -196,7 +196,7 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
   // Precomputation for mask and halation
   float strideX = float(srcWidth) / float(dstW);
   float strideY = float(srcHeight) / float(dstH);
-  if (curvature > 0.0) {
+  if (curvature > 0.0 && (maskStrength > 0.0 || halationStrength > 0.0)) {
     float invDstW = 1.0 / float(dstW);
     float invDstH = 1.0 / float(dstH);
     float2 wpX =
@@ -206,6 +206,9 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
     strideX = abs(wpX.x - warpedUV.x) * float(srcWidth);
     strideY = abs(wpY.y - warpedUV.y) * float(srcHeight);
   }
+  float focusWidening = 1.0 + focusFalloff * (1.0 - cornerFactor) * 2.0;
+  strideX *= focusWidening;
+  strideY *= focusWidening;
   float phaseX = warpedUV.x * float(srcWidth);
   float phaseY = warpedUV.y * float(srcHeight);
 
@@ -224,25 +227,36 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
 
   // Phosphor mask
   if (maskStrength > 0.0) {
-    int n = (maskStrength > 0.4) ? 6 : 4;
-    float stepX = strideX / float(n);
-    float stepY = strideY / float(n);
-    float halfN = float(n - 1) * 0.5;
     float3 mask_acc = float3(0.0, 0.0, 0.0);
-    [unroll] for (int sy = 0; sy < 6; sy++) {
-      if (sy >= n)
-        break;
-      [unroll] for (int sx = 0; sx < 6; sx++) {
-        if (sx >= n)
-          break;
-        float ox = (float(sx) - halfN) * stepX;
-        float oy = (float(sy) - halfN) * stepY;
-        int mx = max(0, int(phaseX + ox));
-        int my = max(0, int(phaseY + oy));
-        mask_acc += dot_mask(mx, my, maskStrength, maskType);
+    if (maskStrength > 0.4) {
+      // 6x6 mask
+      float stepX = strideX / 6.0;
+      float stepY = strideY / 6.0;
+      [unroll] for (int sy = 0; sy < 6; sy++) {
+        [unroll] for (int sx = 0; sx < 6; sx++) {
+          float ox = (float(sx) - 2.5) * stepX;
+          float oy = (float(sy) - 2.5) * stepY;
+          int mx = max(0, int(phaseX + ox));
+          int my = max(0, int(phaseY + oy));
+          mask_acc += dot_mask(mx, my, maskStrength, maskType);
+        }
       }
+      accum *= mask_acc * (1.0 / 36.0);
+    } else {
+      // 4x4 mask
+      float stepX = strideX / 4.0;
+      float stepY = strideY / 4.0;
+      [unroll] for (int sy = 0; sy < 4; sy++) {
+        [unroll] for (int sx = 0; sx < 4; sx++) {
+          float ox = (float(sx) - 1.5) * stepX;
+          float oy = (float(sy) - 1.5) * stepY;
+          int mx = max(0, int(phaseX + ox));
+          int my = max(0, int(phaseY + oy));
+          mask_acc += dot_mask(mx, my, maskStrength, maskType);
+        }
+      }
+      accum *= mask_acc * (1.0 / 16.0);
     }
-    accum *= mask_acc / float(n * n);
   }
 
   // Edge falloff
