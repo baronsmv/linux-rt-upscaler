@@ -224,17 +224,25 @@ float3 dot_mask(int x, int y, float strength, int maskType) {
 
   // Phosphor mask
   if (maskStrength > 0.0) {
+    int n = (maskStrength > 0.4) ? 6 : 4;
+    float stepX = strideX / float(n);
+    float stepY = strideY / float(n);
+    float halfN = float(n - 1) * 0.5;
     float3 mask_acc = float3(0.0, 0.0, 0.0);
-    [unroll] for (int sy = 0; sy < 4; sy++) {
-      [unroll] for (int sx = 0; sx < 4; sx++) {
-        float ox = (sx - 1.5) * (1.0 / 3.0) * strideX;
-        float oy = (sy - 1.5) * (1.0 / 3.0) * strideY;
+    [unroll] for (int sy = 0; sy < 6; sy++) {
+      if (sy >= n)
+        break;
+      [unroll] for (int sx = 0; sx < 6; sx++) {
+        if (sx >= n)
+          break;
+        float ox = (float(sx) - halfN) * stepX;
+        float oy = (float(sy) - halfN) * stepY;
         int mx = max(0, int(phaseX + ox));
         int my = max(0, int(phaseY + oy));
         mask_acc += dot_mask(mx, my, maskStrength, maskType);
       }
     }
-    accum *= mask_acc * (1.0 / 16.0);
+    accum *= mask_acc / float(n * n);
   }
 
   // Edge falloff
