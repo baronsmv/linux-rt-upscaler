@@ -209,7 +209,6 @@ def _generic_signature(program: Sequence[str]) -> LaunchSignature:
 
 
 def extract_signature(program: Sequence[str]) -> LaunchSignature:
-    """Return a :class:`LaunchSignature` describing how program launches."""
     if not program:
         return LaunchSignature()
 
@@ -219,7 +218,7 @@ def extract_signature(program: Sequence[str]) -> LaunchSignature:
 
     if basenames & _WINE_BASENAMES:
         return _wine_signature(program)
-    if "umu_run.py" in joined:
+    if "umu_run.py" in joined or basenames & {"umu-run", "umu_run"}:
         return _umu_signature(program)
     if "steam://" in joined or looks_like_steam_context(program):
         app_id = _extract_steam_appid(program)

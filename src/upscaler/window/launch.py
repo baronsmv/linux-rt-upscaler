@@ -176,7 +176,6 @@ def _scan_for_new_window(
             # Wine fallback
             if (
                 fallback_win is None
-                and signature.launcher == "wine"
                 and win not in baseline
                 and (cls_lower.endswith(".exe") or inst_lower.endswith(".exe"))
                 and not LAUNCHER_EXE_RE.match(cls_lower)
