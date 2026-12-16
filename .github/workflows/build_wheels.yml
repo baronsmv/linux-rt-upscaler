@@ -55,7 +55,7 @@ jobs:
             fi
           CIBW_ARCHS_LINUX: x86_64
           CIBW_BUILD: cp${{ matrix.pyver }}-*
-          CIBW_TEST_COMMAND: "python -c 'import upscaler.capture'"
+          CIBW_TEST_COMMAND: python {project}/.github/test_import.py
           CIBW_BUILD_VERBOSITY: 3
           CIBW_SKIP: "*-musllinux*"
           # Pre-install PySide6 with uv to avoid build problems with Python 3.14
