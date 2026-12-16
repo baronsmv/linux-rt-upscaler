@@ -1,9 +1,5 @@
 from __future__ import annotations
 
-from ..env import setup_environment
-
-setup_environment()
-
 import copy
 import logging
 from typing import Any, Dict, Optional

@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 
-from .env import setup_environment
-
-setup_environment()
-
 import logging
 import signal
 import sys
